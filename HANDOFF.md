@@ -21,18 +21,33 @@ taken, all reversible:
 
 1. Refresh ESPN cookies in the gitignored `.env` (`ESPN_SWID` / `ESPN_S2`
    expire; harvest per `.env.example`) and confirm the new league year.
-2. Bump `SEASON_YEAR` in `src/plv_clone/league_config.py` — the single
-   rollover switch by design (issue #59).
-3. Check the `espn-api>=0.35,<0.47` pin still works against the new season;
-   bump the ceiling deliberately if not.
-4. Re-verify league settings (scoring, roster slots, SP cap, RP floor)
+2. Bump `SEASON_YEAR` in `src/plv_clone/league_config.py`. It is NOT the
+   whole rollover: as of 2026-12-06, 379 season literals in 92 nightly-path
+   files still name 2026 (substrate file names `*_2018_2026.csv`,
+   `pitcher_schedule_2026.csv`, `SEASON_END = date(2026, 9, 28)` in
+   `build_matchup_dashboard.py`, `SEASON_STARTS` dicts, the cap_math ASG
+   period). Run `python scripts/ci/rollover_scan.py` for the current list;
+   the 2026 snapshot is `docs/rollover_inventory_2026.md`.
+3. Add the 2027 opening day to `scripts/xfp/lib/season_dates._OPENING_DAY`
+   (and the per-script `SEASON_STARTS` dicts). MLB scheduled 2027-03-24, but
+   the owners locked the players out on 2026-12-01, so confirm the date once
+   a CBA is signed. Re-read the ESPN matchup-period calendar and update
+   `cap_math` period 15 (ASG block) dates.
+4. espn-api: the pin is `>=0.35,<0.47`; PyPI is at 1.0.1 (checked
+   2026-12-06). Test 1.0.x against the live 2027 league before raising the
+   ceiling. pybaseball is still 2.2.7 (unchanged since 2023): smoke-test a
+   one-day Statcast pull before bootstrapping caches.
+5. Re-verify league settings (scoring, roster slots, SP cap, RP floor)
    against `docs/memory/league_rules.md` — edit `cap_math.py` constants only
    if the league actually changed.
-5. Bootstrap the new year's caches: `scripts/xfp/refresh_xfp_statcast.py`
+6. Decide (owner): add 2026 to `TRAIN_YEARS` in rh3/rp3 (both stop at 2025).
+   That is a retrain, so it goes through `/validate-feature` + `golden_run`.
+7. Bootstrap the new year's caches: `scripts/xfp/refresh_xfp_statcast.py`
    for the new season, then one manual `refresh_dashboards.py`.
-6. Re-enable automation: `gh workflow enable <name>.yml` × 5; re-enable the
-   two recurring Claude scheduled tasks if wanted.
-7. `python scripts/ci/smoke.py` + a `/matchup-audit` on the first built
+8. Re-enable automation: `gh workflow enable <name>.yml` for the 4 that
+   exist (daily-refresh, live-matchup, monday-brief, pl-cache); re-enable
+   the two recurring Claude scheduled tasks if wanted.
+9. `python scripts/ci/smoke.py` + a `/matchup-audit` on the first built
    dashboard before trusting anything.
 
 The offseason is the right window for the P1/P2 items below — especially
