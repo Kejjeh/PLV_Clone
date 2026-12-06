@@ -115,6 +115,7 @@ def main():
         'n_train': len(train),
         'training_years': TRAIN_YEARS,
         'version': 'v12',
+        'ip_resid_mode': 'point_in_time',  # since 2026-12-06; earlier bundles used the leaky 'loo'
         'alpha': float(pipe.named_steps['r'].alpha_),
         'note': 'V12 = pruned V11 + il_60_stints_lag1. The IL feature is the only injury signal that survived BE.',
     }
