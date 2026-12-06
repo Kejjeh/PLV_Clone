@@ -27,7 +27,10 @@ V11_FULL  = V85_FEATS + ['pitching_plus','fp_strike_pct']
 
 def load_data():
     df = pd.read_csv(CACHE / 'sp_multiyr_2015_2025.csv')
-    df = derive_features(df); df = add_ip_resid_lag(df); df = derive_v8_features(df)
+    df = derive_features(df)
+    # point_in_time: the IP model scoring year Y is fit only on years < Y (xfp-model audit D2).
+    # This substrate feeds V12 nightly; 'loo' leaked future seasons into ip_resid_lag1.
+    df = add_ip_resid_lag(df, mode='point_in_time'); df = derive_v8_features(df)
     pt = build_pitch_type_panel(sorted(df['year'].unique()))
     if not pt.empty: df = df.merge(pt, on=['pitcher','year'], how='left')
     pfxz = build_pfxz_panel(sorted(df['year'].unique()))
