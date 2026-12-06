@@ -271,8 +271,17 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
         if pd.isna(r.get('player_name')):
             # Rookie / minor-leaguer with no MLB name source — drop quietly
             continue
-        gs_val = int(r['gs_2026']) if pd.notna(r.get('gs_2026')) else None
-        fp_actual_val = num(r.get('fp_per_start_actual_2026'), 2)
+        # Season-to-date starts and FP/start come from rp3 (rebuilt nightly,
+        # data through yesterday). The V11 file's gs_2026 / fp_per_start_actual
+        # _2026 froze at its 2026-05-04 inputs (xfp-model audit D5/D9) while
+        # the page claimed data through August; keep them only as a fallback
+        # for a pitcher rp3 does not score. (Dashboard audit 2026-12-06.)
+        if pd.notna(r.get('gs_to')):
+            gs_val = int(r['gs_to'])
+            fp_actual_val = num(r.get('fp_per_start_to'), 2)
+        else:
+            gs_val = int(r['gs_2026']) if pd.notna(r.get('gs_2026')) else None
+            fp_actual_val = num(r.get('fp_per_start_actual_2026'), 2)
         # Cumulative FP for the season (≥ 5 GS gate so the number is meaningful).
         fp_total_val = (
             round(gs_val * fp_actual_val, 1)
