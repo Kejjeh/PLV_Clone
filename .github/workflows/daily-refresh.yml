@@ -430,6 +430,7 @@ jobs:
     if: always() && needs.refresh.outputs.staged == 'true'
     runs-on: ubuntu-latest
     permissions:
+      contents: read      # job-level permissions replace the workflow's; checkout needs this
       pages: write
       id-token: write
     environment:
