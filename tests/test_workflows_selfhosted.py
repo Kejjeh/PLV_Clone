@@ -32,6 +32,11 @@ WORKFLOW_DIR = ROOT / ".github" / "workflows"
 # The jobs that run on Josh's PC in his real working tree.
 SELF_HOSTED = ("daily-refresh.yml", "monday-brief.yml", "pl-cache.yml")
 
+#: The ONLY jobs in those workflows allowed off Josh's PC. daily-refresh's
+#: `deploy` publishes the pages the self-hosted job staged: the Pages actions
+#: expect a Linux runner (2026-12-06). It reads no local data, only the artifact.
+GITHUB_HOSTED_JOBS = {("daily-refresh.yml", "deploy")}
+
 
 def _load(name: str) -> dict:
     path = WORKFLOW_DIR / name
@@ -89,6 +94,8 @@ def test_powershell_run_blocks_are_ascii_only(name):
 @pytest.mark.parametrize("name", SELF_HOSTED)
 def test_runs_on_self_hosted_windows_in_joshs_tree(name):
     for job, spec in _jobs(_load(name)).items():
+        if (name, job) in GITHUB_HOSTED_JOBS:
+            continue
         assert spec.get("runs-on") == ["self-hosted", "Windows"], (
             f"{name}[{job}] must target the self-hosted Windows runner")
         run_defaults = spec.get("defaults", {}).get("run", {})
@@ -232,3 +239,12 @@ def test_daily_refresh_commit_message_carries_the_alert_marker():
                   if "Commit" in s.get("name", ""))
     assert "$alert = $env:SCORECARD_ALERT" in commit["run"]
     assert 'git commit -m "${alert}refresh: daily auto-refresh $stamp"' in commit["run"]
+
+
+def test_the_pages_deploy_job_is_github_hosted_and_gated_on_staging():
+    deploy = _jobs(_load("daily-refresh.yml"))["deploy"]
+    assert deploy["runs-on"] == "ubuntu-latest"
+    assert deploy["needs"] == "refresh"
+    assert "needs.refresh.outputs.staged == 'true'" in deploy["if"], (
+        "a gated or SUITE_RED run stages nothing and must not deploy")
+    assert deploy["permissions"]["pages"] == "write"

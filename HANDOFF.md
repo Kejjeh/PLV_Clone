@@ -44,10 +44,16 @@ taken, all reversible:
    That is a retrain, so it goes through `/validate-feature` + `golden_run`.
 7. Bootstrap the new year's caches: `scripts/xfp/refresh_xfp_statcast.py`
    for the new season, then one manual `refresh_dashboards.py`.
-8. Re-enable automation: `gh workflow enable <name>.yml` for the 4 that
+8. Pages (moved 2026-12-06): the dashboards now deploy from THIS repo as a
+   GitHub Pages artifact, not by committing into xfp-model. One-time setup:
+   Settings → Pages → Source = "GitHub Actions". Run "Daily full refresh"
+   by hand once, check https://kejjeh.github.io/PLV_Clone/site_manifest.json,
+   then merge the xfp-model PR that turns its pages into redirects. The
+   `XFP_MODEL_DEPLOY_KEY` secret is no longer used.
+9. Re-enable automation: `gh workflow enable <name>.yml` for the 4 that
    exist (daily-refresh, live-matchup, monday-brief, pl-cache); re-enable
    the two recurring Claude scheduled tasks if wanted.
-9. `python scripts/ci/smoke.py` + a `/matchup-audit` on the first built
+10. `python scripts/ci/smoke.py` + a `/matchup-audit` on the first built
    dashboard before trusting anything.
 
 The offseason is the right window for the P1/P2 items below — especially

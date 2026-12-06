@@ -2,7 +2,9 @@ name: Daily full refresh (self-hosted)
 
 # Runs the FULL pipeline once a day on a self-hosted runner installed on
 # Josh's PC: statcast pull -> rh3/rp3/rprs2 model retrain -> all dashboards
-# -> publish xfp-model (GitHub Pages). This is the heavy job that keeps the
+# -> GitHub Pages deploy from THIS repo (since 2026-12-06; the dashboards used
+# to be committed into xfp-model). The refresh stages its pages in .cache/site;
+# the `deploy` job below fills the rest from the live site and deploys. This is the heavy job that keeps the
 # projection NUMBERS fresh; the cloud live-matchup job only refreshes
 # rosters/scores on top of these committed projections.
 #
@@ -24,6 +26,8 @@ permissions:
 jobs:
   refresh:
     runs-on: [self-hosted, Windows]
+    outputs:
+      staged: ${{ steps.stage.outputs.staged }}
     timeout-minutes: 180
     defaults:
       run:
@@ -119,6 +123,29 @@ jobs:
             python scripts/xfp/refresh_dashboards.py
           }
           exit $LASTEXITCODE
+
+      - name: Upload staged dashboards for the Pages deploy
+        # refresh_dashboards.py step 5 stages ONLY pages that built cleanly,
+        # and stages nothing on a gated or --no-push (SUITE_RED) run, so an
+        # absent directory is the "do not deploy" signal.
+        id: stage
+        if: always()
+        run: |
+          if (Test-Path '.cache/site/*.html') {
+            "staged=true" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+          } else {
+            Write-Host "nothing staged - no Pages deploy this run."
+            "staged=false" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
+          exit 0
+
+      - name: Upload staged pages artifact
+        if: always() && steps.stage.outputs.staged == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: staged-site
+          path: C:\Users\Joshua\plv_clone\.cache\site
+          retention-days: 3
 
       - name: Surface a GATED publish (alert only - never gates)
         # WHY THIS STEP EXISTS (audit 2026-08-01 item 16)
@@ -393,3 +420,36 @@ jobs:
               "- WARN: local HEAD NOT on origin (commit left local or push failed)" | Out-File $sum -Append -Encoding utf8
             }
           }
+
+  # ── Pages deploy (GitHub-hosted) ─────────────────────────────────────────────
+  # Separate job because upload-pages-artifact / deploy-pages expect a Linux
+  # runner. Fills every page the nightly did not stage from the live site, so a
+  # withheld page keeps its last good version instead of disappearing.
+  deploy:
+    needs: refresh
+    if: always() && needs.refresh.outputs.staged == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: staged-site
+          path: staged-site
+      - name: Assemble the full site
+        run: python3 scripts/ci/assemble_site.py --staged staged-site --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

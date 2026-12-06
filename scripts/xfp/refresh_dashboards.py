@@ -5,7 +5,7 @@ without renumbering the world; when a step IS renumbered the old number is kept
 in its label (e.g. '4.91 (was 4.09)'). `run()` never raises — a timeout kills
 the step's whole process tree, and a timeout or nonzero exit prints a warning
 and the pipeline continues. Only step 2 (model rebuild) gates: if it fails, the
-git publish steps are skipped AND .cache/PUBLISH_GATED is written so the
+publish (staging) step is skipped AND .cache/PUBLISH_GATED is written so the
 nightly workflow can mark its commit (the process still exits 0 on purpose —
 see publish_gated_marker()).
 
@@ -23,7 +23,7 @@ Bands, in execution order:
   4.8-4.93  history panels (boom stack, PL rank), volume pipelines
   4.94-4.97 snapshot logger + decision log/panel/settle, FG RoS, IL txns,
             model scorecard, verdict scorecard (some Monday-only)
-  5-7       git commit + push xfp-model (gated on step 2), PL freshness notice
+  5-7       stage pages for the Pages deploy (gated on step 2), PL freshness notice
 
 Docstring last reconciled with main() 2026-07-29 (it had described a long-since
 superseded 6-step pipeline).
@@ -72,6 +72,20 @@ def season_year():
     """
     override = os.environ.get('PLV_SEASON_YEAR')
     return int(override) if override else datetime.now().year
+
+
+SITE_URL = 'https://kejjeh.github.io/PLV_Clone/'
+
+
+def site_staging_dir():
+    """Where step 5 stages the built pages for the Pages deploy (gitignored).
+
+    daily-refresh.yml uploads this directory; scripts/ci/assemble_site.py fills
+    every page it lacks from the live site before deploying. A gated or
+    --no-push run never stages, and the stale directory from a previous night is
+    removed first so the workflow cannot deploy yesterday's pages.
+    """
+    return ROOT / '.cache' / 'site'
 
 
 def publish_gated_marker():
@@ -1121,13 +1135,17 @@ def main():
     else:
         print('\n  ✓ no failed steps this run')
 
+    # Never let a previous night's staged pages survive into this run's deploy.
+    import shutil as _shutil
+    _shutil.rmtree(site_staging_dir(), ignore_errors=True)
+
     if not args.no_push:
         _marker = publish_gated_marker()
         if not ok_models:
             print('\n  ✖ PUBLISH GATED: the model rebuild (step 2) FAILED, so the '
                   'dashboards above were rendered from STALE projections.\n'
-                  '    Nothing was committed or pushed to xfp-model. Fix the model '
-                  'rebuild and re-run refresh_dashboards.py (or push manually if '
+                  '    Nothing was staged for the Pages deploy. Fix the model '
+                  'rebuild and re-run refresh_dashboards.py (or run the Daily full refresh workflow by hand if '
                   'the staleness is understood and acceptable).')
             try:
                 _marker.parent.mkdir(parents=True, exist_ok=True)
@@ -1142,8 +1160,8 @@ def main():
             _marker.unlink(missing_ok=True)
         except OSError:
             pass
-        if not XFP_MODEL.exists():
-            print(f'\n  ⚠ xfp-model repo not found at {XFP_MODEL}')
+        if not (XFP_MODEL / 'docs').exists():
+            print(f'\n  ⚠ build directory not found at {XFP_MODEL / "docs"}')
             return
         # Dynamic publish list (audit 2026-07-04): one failed page must not
         # block the other five dashboards from publishing — withhold ONLY the
@@ -1168,25 +1186,19 @@ def main():
         else:
             print('\n  ⚠ player_profiles build failed — WITHHOLDING profiles from '
                   'the publish; other dashboards still ship')
-        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M')
-        commit_cmd = (
-            f'git add {" ".join(pages)} && '
-            f'git commit -m "refresh: {timestamp} dashboards"'
-        )
-        # explicit timeouts (audit 2026-07-19 item 16): the implicit default is
-        # banned for publish-critical steps — git ops get a tighter 300s.
-        run('5. Commit xfp-model dashboards', commit_cmd, cwd=XFP_MODEL,
-            timeout=300)
-        # Pull-before-push: the cloud live-matchup job also pushes to xfp-model
-        # throughout game days, so this local clone is often behind. Reconcile
-        # first (this full build wins on conflict) so the push can't be rejected.
-        run('6. Push to GitHub Pages',
-            'git fetch origin && git merge -X ours --no-edit origin/main && '
-            'git push origin main', cwd=XFP_MODEL, timeout=300)
+        # 5. Stage for the GitHub Pages deploy (2026-12-06). The dashboards no
+        # longer publish by committing into xfp-model: daily-refresh.yml
+        # uploads .cache/site and deploys it as a Pages artifact from PLV_Clone,
+        # filling any withheld page from the live site (scripts/ci/
+        # assemble_site.py). Builders still write into the local xfp-model/docs
+        # checkout, which is now only a build directory.
+        run('5. Stage dashboards for the Pages deploy',
+            f'python scripts/ci/stage_site.py --src "{XFP_MODEL / "docs"}" '
+            f'--out "{site_staging_dir()}" {" ".join(pages)}',
+            cwd=ROOT, timeout=300)
 
     print(f'\n{"="*70}\n  ALL DONE — {datetime.now().strftime("%Y-%m-%d %H:%M")}\n{"="*70}')
-    print(f'  Live: https://kejjeh.github.io/xfp-model/live_dashboard.html')
-    print(f'  Matchup: https://kejjeh.github.io/xfp-model/matchup.html')
+    print(f'  Site (after the workflow deploys .cache/site): {SITE_URL}')
 
 
 if __name__ == '__main__':
