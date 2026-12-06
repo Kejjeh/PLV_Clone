@@ -81,6 +81,7 @@ def test_a_gated_publish_announces_itself_to_the_caller(driver, tmp_path):
     rec = driver(MODEL_REBUILD)
 
     assert "git push" not in rec.commands, "a gated run must not publish"
+    assert "stage_site.py" not in rec.commands, "a gated run must not stage pages"
 
     marker = R.publish_gated_marker()
     assert marker.exists(), (
@@ -96,6 +97,7 @@ def test_a_failed_model_rebuild_publishes_nothing(driver):
     assert "git add" not in rec.commands
     assert "git commit" not in rec.commands
     assert "git push" not in rec.commands
+    assert "stage_site.py" not in rec.commands
 
 
 def test_a_failed_model_rebuild_still_runs_the_fail_soft_builds(driver):
@@ -110,20 +112,31 @@ def test_a_failed_model_rebuild_still_runs_the_fail_soft_builds(driver):
     assert "build_xfp_board_dashboard.py" in rec.commands
 
 
-def test_a_failed_profiles_build_withholds_only_the_profiles_pages(driver):
+def test_a_failed_profiles_build_withholds_only_the_profiles_pages(driver, monkeypatch, tmp_path):
     """One broken page must not withhold the other five dashboards."""
+    (tmp_path / "xfp-model" / "docs").mkdir(parents=True)
+    monkeypatch.setattr(R, "XFP_MODEL", tmp_path / "xfp-model")
     rec = driver("4.35")
 
-    adds = [c for c in rec.commands.splitlines() if c.startswith("git add")]
-    if not adds:
-        pytest.skip("publish block emitted no git add — the untracked "
-                    "xfp-model/ sibling is absent on this checkout")
-    add = adds[0]
+    stages = [c for c in rec.commands.splitlines() if "stage_site.py" in c]
+    assert stages, "a clean-models run must stage pages for the Pages deploy"
+    stage = stages[0]
     for page in R.PUBLISH_PAGES_CORE:
-        assert page in add, f"{page} must still publish"
+        assert page in stage, f"{page} must still publish"
     for page in R.PUBLISH_PAGES_PROFILES:
-        assert page not in add, (
+        assert page not in stage, (
             f"{page} came from a failed build and must be withheld")
+
+
+def test_a_gated_run_leaves_no_staged_site(driver, tmp_path):
+    """Yesterday's staged pages must not survive into a gated run's deploy."""
+    staged = R.site_staging_dir()
+    staged.mkdir(parents=True)
+    (staged / "index.html").write_text("yesterday", encoding="utf-8")
+
+    driver(MODEL_REBUILD)
+
+    assert not staged.exists(), "a gated run must clear the staging directory"
 
 
 def test_no_step_outcome_is_overwritten_by_a_later_step():

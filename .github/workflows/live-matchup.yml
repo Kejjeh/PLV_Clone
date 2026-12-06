@@ -48,13 +48,24 @@ jobs:
 
   # ── Build + publish, only when games are live ──────────────────────────────
   # Build is decoupled from the publish target: dashboards are built into the
-  # workspace first, then copied into the xfp-model checkout and pushed. So the
+  # workspace first, then assembled with the rest of the live site and deployed
+  # to this repo's GitHub Pages. So the
   # whole build (imports + ESPN auth + MLB API) is exercised before anything
   # token-gated runs.
   publish:
     needs: gate
     if: needs.gate.outputs.live == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     steps:
       - name: Checkout plv_clone (scripts + committed model CSVs)
         uses: actions/checkout@v5
@@ -85,29 +96,19 @@ jobs:
           python -X utf8 scripts/xfp/live_monitor.py --dashboard
           python -X utf8 scripts/xfp/build_matchup_dashboard.py
 
-      - name: Checkout xfp-model (GitHub Pages target)
-        uses: actions/checkout@v5
-        with:
-          repository: Kejjeh/xfp-model
-          ssh-key: ${{ secrets.XFP_MODEL_DEPLOY_KEY }}
-          path: xfp-model-pages
-          fetch-depth: 0   # full history so the pull-merge before push works
-
-      - name: Publish dashboards to GitHub Pages
+      - name: Stage and assemble the site
+        # Only matchup + live are rebuilt here; assemble_site.py fills every
+        # other page from the live site (the nightly's last deploy). Replaced
+        # the commit-and-push into xfp-model on 2026-12-06.
         run: |
-          cp data/outputs/matchup.html        xfp-model-pages/docs/matchup.html
-          cp data/outputs/live_dashboard.html xfp-model-pages/docs/live_dashboard.html
-          cd xfp-model-pages
-          git config user.name  "plv-live-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add docs/matchup.html docs/live_dashboard.html
-          if git diff --staged --quiet; then
-            echo "No dashboard changes to publish this tick."
-          else
-            git commit -m "live: in-game matchup + live refresh ($(date -u +'%Y-%m-%d %H:%MZ'))"
-            # Reconcile in case the daily refresh pushed in between (this live
-            # build wins on conflict — it's the most current during games).
-            git fetch origin
-            git merge -X ours --no-edit origin/main
-            git push
-          fi
+          mkdir -p staged-site
+          cp data/outputs/matchup.html        staged-site/matchup.html
+          cp data/outputs/live_dashboard.html staged-site/live_dashboard.html
+          python3 scripts/ci/assemble_site.py --staged staged-site --out _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

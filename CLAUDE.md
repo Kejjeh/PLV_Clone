@@ -37,7 +37,7 @@ loaded from the gitignored `.env`. Never write credential values into a file.
   imported library; treat its public names as API.
 - `scripts/ci/` — `run_summary.py` (test-log compactor), `smoke.py`,
   `golden_run.py` (A/B verifier for behavior-preserving refactors).
-- `xfp-model/` — nested public repo → GitHub Pages; `/safe-commit` checks it.
+- `xfp-model/` — nested repo: frozen V11 audit + local build dir; Pages deploys from THIS repo (`scripts/ci/assemble_site.py`).
 - Exploration: `.codegraph/` is live — spawn an Explore agent with the block
   in `docs/memory/codegraph.md`; main session uses only codegraph_search/
   callers/callees/impact/node. Don't re-derive with grep.
