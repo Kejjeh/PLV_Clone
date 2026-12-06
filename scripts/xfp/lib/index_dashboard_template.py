@@ -1124,7 +1124,7 @@ function Dashboard({ dark }) {
 
       <div style={{ padding:'24px 32px', borderTop:`1px solid ${colors.border}`, marginTop:32,
                     fontSize:10, fontFamily:MONO, color:colors.dim, letterSpacing:1, textTransform:'uppercase' }}>
-        Pitchers: V11 (SP only, Statcast + FG Pitching+) · Hitters: H2 (Ridge, 13 features) ·
+        SP: rp3 (rest of season) · V12 (cross-year, comparison) · Hitters: rh3 · RP: rprs2 ·
         <a href="https://github.com/Kejjeh/xfp-model" style={{ color:colors.accent, marginLeft:6 }}>github.com/Kejjeh/xfp-model</a>
       </div>
     </div>
@@ -2210,7 +2210,7 @@ function ModelTab({ meta, h2Meta, colors }) {
   const versions = [
     { v: 'V8',   feats: '4-feat core (swstr, c_plus_swstr, xwoba_per_pa, xwoba_x_swstr)', r: 0.558, status: 'frozen' },
     { v: 'V8.5', feats: 'V8 + bb_pfxz + pfxz_spread + pitch_entropy + ip_resid_lag1 + k_pct_lag1 (+ lag interactions)',  r: 0.600, status: 'superseded' },
-    { v: 'V11',  feats: 'V8.5 + pitching_plus + fp_strike_pct (14 features total)', r: 0.614, status: 'production' },
+    { v: 'V11',  feats: 'V8.5 + pitching_plus + fp_strike_pct (14 features total)', r: 0.614, status: 'archived (r built with the leaky ip_resid; not point-in-time)' },
   ];
 
   return (
