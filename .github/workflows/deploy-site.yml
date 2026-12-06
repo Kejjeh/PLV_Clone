@@ -1,0 +1,39 @@
+name: Deploy site (redeploy current pages)
+
+# Manual redeploy of the dashboard site with NO rebuild: assemble_site.py fills
+# every page from the live site (or, before the first deploy, from the legacy
+# xfp-model copy) and deploys it to this repo's GitHub Pages. Use it to
+# bootstrap the move off xfp-model in the offseason, or to restore the site
+# after a Pages hiccup. The nightly and live jobs deploy on their own.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/ci
+      - name: Assemble the current site (nothing rebuilt)
+        run: |
+          mkdir -p staged-site
+          python3 scripts/ci/assemble_site.py --staged staged-site --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
