@@ -226,7 +226,7 @@ def main():
     print(f'\n=== IL-Aware Calibrated MC (N={N_SIMS:,}) ===')
     print(df.to_string(index=False))
 
-    payload = {'n_sims': N_SIMS, 'sigma_per_week': round(sigma, 1),
+    payload = {'as_of': str(date.today()), 'n_sims': N_SIMS, 'sigma_per_week': round(sigma, 1),
                'league_wk_mean': round(league_wk_mean, 1), 'il_aware': True,
                'standings_sim': df.to_dict(orient='records')}
     (OUT / 'monte_carlo.json').write_text(

@@ -164,7 +164,8 @@ def main():
         d = json.loads(sp.read_text(encoding='utf-8'))
         cumulative.append({'week': d['week_start'],
                             'left_on_bench': d.get('left_on_bench', 0)})
-    payload = {'snapshots': cumulative,
+    payload = {'as_of': str(date.today()),
+                'snapshots': cumulative,
                 'cumulative_left_on_bench': sum(c['left_on_bench'] for c in cumulative),
                 'this_week_detail': df.to_dict(orient='records')}
     with open(OUT / 'bench_tracker.json', 'w', encoding='utf-8') as f:

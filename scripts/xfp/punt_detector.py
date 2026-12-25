@@ -105,6 +105,7 @@ def main():
         print(f'  ⚠ {a}')
 
     payload = {
+        'as_of': str(date.today()),
         'period': period, 'opp_name': opp_team.team_name,
         'cap': WEEKLY_SP_CAP,
         'my_starts': my_starts, 'opp_starts': opp_starts,
