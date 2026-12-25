@@ -30,19 +30,19 @@ import numpy as np
 import re
 
 from plv_clone.paths import ROOT
-from plv_clone.fantasy.scoring import pitcher_fp
+from plv_clone.fantasy.scoring import hitter_fp, pitcher_fp
 EXT = ROOT / 'data' / 'research' / 'external_projections'
 OUT = ROOT / 'data' / 'outputs'
 
-
+# Projected GS / G below which a pitcher's season line is not a starter's.
+MIN_START_SHARE = 0.5
 
 
 def hitter_fp_per_pa(row) -> float:
-    """Convert a projection row's slash line into expected core_fp per PA.
+    """Convert a projection row's season line into BrownU FP per PA.
 
-    core_fp = TB + BB + HBP - K. Expected per PA:
-      = AVG*(SLG/AVG)*AB/PA + BB/PA + HBP/PA - K/PA  [TB ≈ SLG*AB]
-    Most projection systems publish PA, AB, H, 2B, 3B, HR, BB, HBP, SO.
+    Full league scoring (R + TB + RBI + BB + HBP + SB - K), the same scale as
+    the rh3 per-PA number it is compared and blended with.
     """
     pa = row.get('PA') or row.get('pa')
     if not pa or pa <= 0:
@@ -56,16 +56,19 @@ def hitter_fp_per_pa(row) -> float:
     so = row.get('SO', row.get('K', 0))
     singles = h - d2 - d3 - hr
     tb = singles + 2 * d2 + 3 * d3 + 4 * hr
-    return float((tb + bb + hbp - so) / pa)
+    fp = hitter_fp(r=row['R'], tb=tb, rbi=row['RBI'], bb=bb, hbp=hbp, sb=row['SB'], k=so)
+    return float(fp / pa)
 
 
 def pitcher_fp_per_g(row) -> float:
-    """Approx pitcher FP/game. Our SP fp = K + IP*3.3 - H - 2*ER - BB - HBP.
+    """Approx pitcher FP/start. Our SP fp = K + IP*3.3 - H - 2*ER - BB - HBP.
 
-    Projections give per-season totals; divide by GS or G.
+    Projections give season totals over starts AND relief, so total / GS is
+    only a per-start number for an arm who mostly starts. A reliever with a
+    fraction of a projected start came out in the hundreds; he gets no value.
     """
-    g = row.get('GS') or row.get('G') or 0
-    if not g:
+    gs, g = row.get('GS', 0), row.get('G', 0)
+    if not gs > 0 or gs / g < MIN_START_SHARE:
         return np.nan
     ip = row.get('IP', 0)
     k = row.get('SO', row.get('K', 0))
@@ -74,7 +77,7 @@ def pitcher_fp_per_g(row) -> float:
     bb = row.get('BB', 0)
     hbp = row.get('HBP', 0)
     fp = pitcher_fp(k=k, ip=ip, h=h, er=er, bb=bb, hbp=hbp)
-    return float(fp / g)
+    return float(fp / gs)
 
 
 def load_external(kind: str) -> pd.DataFrame:
