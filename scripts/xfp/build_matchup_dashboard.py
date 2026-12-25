@@ -1203,38 +1203,51 @@ def remaining_cap(period_cap, banked) -> int:
     return max(int(period_cap) - int(banked), 0)
 
 
+def _newest_name_rows(csv, id_col):
+    """(name, id) rows of a multi-year cache, newest season first.
+
+    The files run oldest to newest, so taking the first row for a name handed a
+    shared name to the RETIRED player: the 2026 hitter Jose Fernandez (699912)
+    resolved to the pitcher who last batted in 2016 (605228). Within a season
+    the file order is kept; two ACTIVE namesakes (the Max Muncys) still need the
+    KNOWN_COLLISIONS gate."""
+    cols = pd.read_csv(csv, nrows=1).columns.tolist()
+    ncol = 'player_name' if 'player_name' in cols else 'name'
+    df = pd.read_csv(csv, usecols=[id_col, ncol, 'year'])
+    df = df.sort_values('year', ascending=False, kind='stable')
+    return df[[ncol, id_col]].itertuples(index=False, name=None)
+
+
 def player_mlbam_lookup(name, cache={}):
     if not cache:
         for csv, col in [(CACHE / 'hitters_multiyr_2015_2026.csv', 'batter'),
                           (CACHE / 'sp_multiyr_2015_2025.csv', 'pitcher'),
                           (CACHE / 'relievers_multiyr_2018_2026.csv', 'pitcher')]:
             try:
-                cols = pd.read_csv(csv, nrows=1).columns.tolist()
-                ncol = 'player_name' if 'player_name' in cols else 'name'
-                df = pd.read_csv(csv, usecols=[col, ncol])
-                df['_nk'] = df[ncol].map(_norm)
-                for _, r in df.drop_duplicates('_nk').iterrows():
-                    cache.setdefault(r['_nk'], int(r[col]))
+                for nm, pid in _newest_name_rows(csv, col):
+                    cache.setdefault(_norm(nm), int(pid))
             except Exception as e:
                 _warn_except('mlbam_csv_cache', e)
     return cache.get(_norm(name))
 
 
-def _resolve_mlbam_via_api(name, cache={}):
+def _resolve_mlbam_via_api(name, kind='pitcher', cache={}):
     """Fallback MLBAM resolution when player not in cached multi-year CSVs.
 
     Thin wrapper around `plv_clone.mlb_stats.resolve_mlbam` that retains the
-    in-process per-name cache so repeated lookups don't re-hit the API.
+    in-process (name, kind) cache so repeated lookups don't re-hit the API.
+    Pass kind='batter' for a hitter, or a pitcher with his name wins.
     """
-    if name in cache:
-        return cache[name]
+    key = (name, kind)
+    if key in cache:
+        return cache[key]
     try:
-        result = resolve_mlbam([name])
+        result = resolve_mlbam([name], kind=kind)
     except Exception as e:
         _warn_except('resolve_mlbam_api', e)
         result = {}
     pid = result.get(name)
-    cache[name] = pid
+    cache[key] = pid
     return pid
 
 
@@ -1251,14 +1264,11 @@ def _pitcher_mlbam_lookup(name, cache={}):
         for csv, col in [(CACHE / 'sp_multiyr_2015_2025.csv', 'pitcher'),
                          (CACHE / 'relievers_multiyr_2018_2026.csv', 'pitcher')]:
             try:
-                cols = pd.read_csv(csv, nrows=1).columns.tolist()
-                ncol = 'player_name' if 'player_name' in cols else 'name'
-                df = pd.read_csv(csv, usecols=[col, ncol])
                 # _norm is name_match.join_key (order-independent), so the
                 # 'Last, First' spelling already keys identically to
                 # 'First Last' — no hand-rolled flip needed (audit item 9).
-                for _, r in df.drop_duplicates(ncol).iterrows():
-                    cache.setdefault(_norm(str(r[ncol])), int(r[col]))
+                for nm, pid in _newest_name_rows(csv, col):
+                    cache.setdefault(_norm(str(nm)), int(pid))
             except Exception as e:
                 _warn_except('pitcher_mlbam_csv_cache', e)
     return cache.get(_norm(name))
@@ -3158,7 +3168,7 @@ def render_boom_bust_scan(my_lineup, opp_lineup):
                 if p.name in _KNOWN_COLLISIONS:
                     pid = resolve_id(p.name, kind='batter', team=(team_abbr or None),
                                      position=(p.position or None))
-                pid = pid or player_mlbam_lookup(p.name) or _resolve_mlbam_via_api(p.name)
+                pid = pid or player_mlbam_lookup(p.name) or _resolve_mlbam_via_api(p.name, kind='batter')
                 if not pid:
                     continue
                 hitters.append({'side': side, 'name': p.name, 'team': team_abbr,

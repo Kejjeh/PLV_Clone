@@ -462,7 +462,7 @@ def main():
         from build_matchup_dashboard import player_mlbam_lookup, _resolve_mlbam_via_api
     except Exception:
         player_mlbam_lookup = lambda x: None
-        _resolve_mlbam_via_api = lambda x: None
+        _resolve_mlbam_via_api = lambda x, **kw: None
 
     results = []
     for n in names:
@@ -474,7 +474,7 @@ def main():
         # W3: staleness
         stale = None
         if rh3_info:
-            mlbam = player_mlbam_lookup(n) or _resolve_mlbam_via_api(n)
+            mlbam = player_mlbam_lookup(n) or _resolve_mlbam_via_api(n, kind='batter')
             stale = staleness_score(mlbam, rh3_info.get('per_game'),
                                      rh3_info.get('sigma'),
                                      last_n_games=args.staleness_window)
@@ -494,7 +494,7 @@ def main():
             if rh3_info and ros and 'ev' in ros:
                 sig, _ = divergence_signal(ros['ev'], rh3_info.get('per_game'),
                                             cls.get('bucket'))
-            mlbam_for_log = (player_mlbam_lookup(n) or _resolve_mlbam_via_api(n)) if rh3_info else None
+            mlbam_for_log = (player_mlbam_lookup(n) or _resolve_mlbam_via_api(n, kind='batter')) if rh3_info else None
             log_call(
                 scope=args.scope or 'adhoc',
                 player_id=mlbam_for_log,
