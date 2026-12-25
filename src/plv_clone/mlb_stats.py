@@ -503,14 +503,16 @@ def fetch_week_probables(
                               "slide": meta["slide"], "gap": meta["gap"]})
 
     # One starter per team-game. A game MLB has already assigned to ANY starter
-    # is closed to predictions; among competing predictions the
-    # least-speculative wins — no +/-1 slide first, then the shorter inferred
-    # rotation gap, then pitcher id purely so the result is deterministic.
+    # is closed to predictions. Turns are placed in date order, so when an early
+    # one has to move, the turns behind it move too. Among predictions for the
+    # same day the least-speculative wins — no +/-1 slide first, then the
+    # shorter inferred rotation gap, then pitcher id purely so the result is
+    # deterministic.
     def rested(pid: int, day: date) -> bool:
         return all(abs((day - d).days) >= MIN_DAYS_BETWEEN_STARTS
                    for p, d in confirmed if p == pid)
 
-    for r in sorted(pred_rows, key=lambda r: (r["slide"], r["gap"], r["pid"])):
+    for r in sorted(pred_rows, key=lambda r: (r["date"], r["slide"], r["gap"], r["pid"])):
         if r["tid"] is None:
             confirmed.setdefault((r["pid"], r["date"]), r["opp"])
             continue

@@ -617,3 +617,22 @@ def test_bench_mc_next_turn_counts_from_the_moved_start(monkeypatch):
     out = sp_bench_mc._predict_rotation_starts_robust(
         686613, 117, {117: games}, [], date(2026, 5, 24), date(2026, 5, 31))
     assert [g["date"] for g in out] == ["2026-05-26", "2026-05-31"]
+
+
+def test_early_turn_that_moves_twice_keeps_its_start():
+    """Four-day cadence, due 5/24 (off-day), 5/25 assigned. The first turn ends
+    up on 5/26, so the second moves from 5/29 to 5/30. Placing the second turn
+    first used to delete the first one."""
+    log = {"stats": [{"splits": [
+        {"date": d, "stat": {"gamesStarted": "1"}}
+        for d in ("2026-05-20", "2026-05-16", "2026-05-12")]}]}
+    starts = fetch_week_probables(
+        week_start=date(2026, 5, 24), week_end=date(2026, 5, 30),
+        pitcher_ids=[686613],
+        http_get=_make_http_get({
+            "schedule?sportId=1": {"dates": _hou_week([25], [26, 27, 28, 29, 30])},
+            "people/686613?hydrate": {"people": [{"id": 686613, "currentTeam": {"id": 117}}]},
+            "people/686613/stats": log,
+        }),
+    ).starts
+    assert sorted(d for _, d in starts) == [date(2026, 5, 26), date(2026, 5, 30)]
