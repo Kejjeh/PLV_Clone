@@ -109,7 +109,7 @@ always verify via `league.teams` roster scan (Sheehan error, 2026-05-25).
 
 ```python
 import sys
-sys.path.insert(0, r'c:\Users\Joshua\plv_clone')
+sys.path.insert(0, r'%USERPROFILE%\plv_clone')
 from app.espn_connector import _get_league
 import unicodedata, re
 
@@ -157,7 +157,7 @@ import duckdb
 import pandas as pd
 from pathlib import Path
 
-REPO = Path(r'c:\Users\Joshua\plv_clone')
+REPO = Path(r'%USERPROFILE%\plv_clone')
 PARQ = (REPO / 'data/research/xfp_cache/statcast_2026.parquet').as_posix()
 rp3 = pd.read_csv(REPO / 'data/outputs/xfp_rp3_projections.csv')
 
@@ -512,7 +512,7 @@ import duckdb
 import pandas as pd
 from pathlib import Path
 
-REPO = Path(r'c:\Users\Joshua\plv_clone')
+REPO = Path(r'%USERPROFILE%\plv_clone')
 PARQ = (REPO / 'data/research/xfp_cache/statcast_2026.parquet').as_posix()
 rp3 = pd.read_csv(REPO / 'data/outputs/xfp_rp3_projections.csv')
 
@@ -639,7 +639,7 @@ import duckdb
 import pandas as pd
 from pathlib import Path
 
-REPO = Path(r'c:\Users\Joshua\plv_clone')
+REPO = Path(r'%USERPROFILE%\plv_clone')
 PARQ = (REPO / 'data/research/xfp_cache/statcast_2026.parquet').as_posix()
 rh3 = pd.read_csv(REPO / 'data/outputs/xfp_rh3_projections.csv')
 

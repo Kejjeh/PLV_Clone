@@ -59,7 +59,7 @@ Machine-readable output: `data/outputs/matchup_leverage.json`
    `detect_pitcher_role` (gotcha #8), banked SP starts from the boxscore
    parquet (role-correct `gs` flag), cap_remaining = sp_cap - banked
    (sp_cap is period-resolved: 10 std / 16 ASG / 20 playoff 2-week).
-   BE slots count as active (gotcha #7 — Josh activates healthy bench
+   BE slots count as active (gotcha #7 — the owner activates healthy bench
    daily; only IL/IR slots and IL injuryStatus zero a player).
 2. **MONTE CARLO** — ~10k sims. Hitters: n remaining games, each game FP
    drawn from the player's last-25 empirical game log (boxscore parquet,

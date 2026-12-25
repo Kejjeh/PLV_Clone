@@ -79,7 +79,7 @@ IL, not yet debuted) get flagged, not chased.
 via Bash instead, using a real browser UA (see `UA` in `backfill_pl_streamers.py`); `requests`
 in Python also 403s here even with the same UA header (TLS-fingerprint issue), so this must be
 `curl`, not a Python HTTP client. One `curl` call per edition into a scratch file; ~20 calls at
-Josh's home directory scratchpad, politely paced.
+the owner's home directory scratchpad, politely paced.
 
 **Step C — parse per-pitcher blurbs.** Roundup entries are
 `<h[2-4]>...<a class="player-tag">Name</a>...</h[2-4]>` followed by the recap prose up to the

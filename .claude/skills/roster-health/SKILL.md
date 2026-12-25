@@ -60,7 +60,7 @@ If the call fails, STOP and surface the error. Do not fall back to a cached rost
 ```python
 import pandas as pd
 from pathlib import Path
-REPO = Path(r'c:\Users\Joshua\plv_clone')
+REPO = Path(r'%USERPROFILE%\plv_clone')
 
 hit_m = pd.read_csv(REPO / 'data/research/hitter_ratings_master.csv')
 sp_m  = pd.read_csv(REPO / 'data/research/sp_ratings_master.csv')

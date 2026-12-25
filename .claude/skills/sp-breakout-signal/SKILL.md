@@ -106,7 +106,7 @@ membership from session context.
 import duckdb
 from pathlib import Path
 
-REPO = Path(r"c:\Users\Joshua\plv_clone")
+REPO = Path(r"%USERPROFILE%\plv_clone")
 
 def get_sp_rolling_signal(pitcher_id: int, n_starts: int = 5) -> dict:
     con = duckdb.connect()

@@ -7,7 +7,7 @@ description: Delta briefing of everything notable since the user's LAST LOOK —
 
 ## What this is
 
-Josh opens most sessions with "bring in everything through yesterday — what's
+the owner opens most sessions with "bring in everything through yesterday — what's
 new, any standouts?". This engine answers that in one pass: a compact
 sectioned briefing of everything that changed since `last_seen`, joined from
 stores the nightly refresh already writes. **No model math, no
@@ -41,7 +41,7 @@ Engine: `scripts/xfp/run_whats_new.py`. State:
 | 4 | Injury changes (diff vs stored IL map) | `xfp_cache/injury_status.json` |
 | 5 | PL rank deltas (SP100 / H150 / Closers) | `pl_cache/pl_*_<date>.json` editions |
 | 6 | FA standouts: volume risers + velo risers | `volume_watch.csv` + `lib/trend_signal` |
-| 7 | Josh's inbox (Obsidian vault trial 2026-07-20) | `C:\Users\Joshua\Obsidian\Brain\inbox.md` |
+| 7 | the owner's inbox (Obsidian vault trial 2026-07-20) | `%USERPROFILE%\Obsidian\Brain\inbox.md` |
 
 > **No xwOBA section — deliberate (2026-08-10).** A section 8 for rolling
 > xwOBA L225 movers was added and removed the same day, alongside its nightly
@@ -77,6 +77,6 @@ Engine: `scripts/xfp/run_whats_new.py`. State:
    engine only prints the note. When items appear: user vetoes →
    `/decision-gates add` (manual gate), lessons/standing rules → CLAUDE.md
    with a linked enforcement artifact, questions → answer them in the
-   briefing. Then mark items ✔ (edit the note) or tell Josh they're
+   briefing. Then mark items ✔ (edit the note) or tell the owner they're
    handled. The vault is capture-only — nothing decision-binding may live
    ONLY there (see the vault's Home.md contract).

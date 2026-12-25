@@ -194,7 +194,7 @@ Verify all three master CSVs were modified within the last 36 hours. If stale, s
 ```python
 import pandas as pd
 from pathlib import Path
-REPO = Path(r'c:\Users\Joshua\plv_clone')
+REPO = Path(r'%USERPROFILE%\plv_clone')
 
 hit = pd.read_csv(REPO / 'data/research/hitter_ratings_master.csv')
 sp  = pd.read_csv(REPO / 'data/research/sp_ratings_master.csv')
