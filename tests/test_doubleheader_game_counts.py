@@ -145,7 +145,7 @@ def test_games_per_day_marks_the_dh_date_as_two():
 
 def test_games_per_day_is_per_team_max_not_a_league_total():
     """Two teams playing the same day is still ONE game per slot-day — the
-    constraint is one of Josh's slots, and it follows ONE team's schedule."""
+    constraint is one of the owner's slots, and it follows ONE team's schedule."""
     other = [dict(g, opp_team="X") for g in _nyy_schedule()
              if g["date"] != "2026-08-29"]
     gpd = LE._games_per_day({NYY_MLB_ID: _nyy_schedule(), 999: other}, *WEEK)

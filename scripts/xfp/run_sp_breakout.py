@@ -100,7 +100,7 @@ def _window_tier(k: int, n: int) -> tuple[str, float | None]:
 def _roster_healthy_sps() -> list[tuple[str, str]]:
     """Live my-roster healthy SPs as (name, pro_team) — detect_pitcher_role
     is the role truth (gotcha #8), IL/IR slot is the health truth (gotcha #7:
-    BE = active for Josh)."""
+    BE = active for the owner)."""
     from app.espn_connector import get_my_roster_with_injuries
     from lib.pitcher_role import detect_pitcher_role
     roster = get_my_roster_with_injuries()

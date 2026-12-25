@@ -7,7 +7,7 @@ realized FP/unit against what we projected. Real question, and the verdict
 scorecard already answers it.
 
 This module asks the question that actually decides a season: *was the CHOICE
-right?* Josh executed one move out of a surface of alternatives, and the only
+right?* The owner executed one move out of a surface of alternatives, and the only
 honest grade is
 
     fp_gained = realized_total(chosen) - realized_total(rejected)

@@ -59,7 +59,7 @@ period-awareness but were outside this task's editable set.
 
 - **Full suite:** 638 passed (incl. 11 new period-aware tests). No regressions.
 - **Banked cross-check (the anchor):** engine `banked_mine = 3`, `banked_opp = 6`
-  — **matches ESPN exactly**. (Boxscore cross-check said 6 for Josh; the 3-start
+  — **matches ESPN exactly**. (Boxscore cross-check said 6 for the owner; the 3-start
   gap is starts made from the bench that don't count toward the cap — ESPN's
   count is authoritative and now used.)
 - **`--calibrate auto`:** periods 13 & 14 (regular 1-week) both land INSIDE the
@@ -76,22 +76,22 @@ period-awareness but were outside this task's editable set.
 
 The old 69.6% collapsed to a truthful **20.6%** once the window included the
 opponent's *second-week* (Jul 16–19) games and SP starts: opp has **10** remaining
-cap-eligible starts to Josh's **7**, and projects to out-score him the rest of the
-way (proj final 567 vs 616, median margin −50). Actionable read: Josh is a
+cap-eligible starts to the owner's **7**, and projects to out-score him the rest of the
+way (proj final 567 vs 616, median margin −50). Actionable read: the owner is a
 variance-hungry underdog this period and should **stream an extra SP start**, not
 sit one.
 
-### Season-sim (Josh), same seed — small, sane shift
+### Season-sim (the owner), same seed — small, sane shift
 
 | | P(playoffs) | P(title) | P(final) |
 |---|---|---|---|
 | OLD (current period = 1 week) | 91.7% | 10.9% | 22.7% |
 | **NEW (current period = 2-week ASG span)** | **92.5%** | **10.8%** | **23.1%** |
 
-Title odds barely move (the current period is 1 of ~6 remaining and Josh's spot
+Title odds barely move (the current period is 1 of ~6 remaining and the owner's spot
 is ~93% secure) — confirming the change is correct **and** conservative.
 
-## How Josh maintains the override
+## How the owner maintains the override
 
 Regular + playoff periods need **nothing** — `10×weeks` is automatic. Only add an
 override for another ASG-style block where the calendar span and the game-day

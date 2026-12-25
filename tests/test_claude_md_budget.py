@@ -124,7 +124,7 @@ def test_claude_md_does_not_send_the_reader_to_the_unreachable_windows_path():
     """The header used to name a `C:\\Users\\...` memory dir as THE place detail
     belongs. It is unreachable from these containers, so the instruction could
     not be followed and everything accumulated inline instead. The path may
-    still be MENTIONED — it exists on Josh's host — but not as the destination
+    still be MENTIONED — it exists on the owner's host — but not as the destination
     for new detail."""
     text = _text()
     if "C:\\Users" not in text:

@@ -129,5 +129,5 @@ construction requires its own registration before it can gate.
 - Pipeline (scratchpad, session-local): `fetch_il_transactions.py`,
   `build_pa_tables.py`, `run_study_c.py`.
 
-Run by Claude (Fable 5) subagent at Josh's direction, 2026-08-14. Gates judged
+Run by Claude (Fable 5) subagent at the owner's direction, 2026-08-14. Gates judged
 exactly as registered on 2026-08-12; no gate revised after results.

@@ -2,7 +2,7 @@
 
 Reads all three validated volume projections (steps 4.91/4.92/4.93 — hitter,
 SP, RP) and flags:
-  ROLE_LOSS  a player Josh OWNS whose recent pace has collapsed vs his season
+  ROLE_LOSS  a player the owner OWNS whose recent pace has collapsed vs his season
              pace (the Matt-Chapman case: 0 PA in 21 days while naive season
              pace still said 3.20 PA/team-game)
   IL_ZERO    same shape, but the player is flagged IL — known, not news

@@ -97,7 +97,7 @@ def test_my_team_merge_matches_by_mlbid_not_collapsed_name_dict():
     """Review round 2 (2026-07-30): the MY_TEAM merge path still joined by a
     bare (last, first) name dict — with two Max Muncy records, last-write-wins
     kept only one, and find_xfp_record('Max Muncy') returned whichever
-    survived (the WRONG player when Josh rosters the other). The contract:
+    survived (the WRONG player when the owner rosters the other). The contract:
     when the ESPN payload row carries an mlbId and the records do too, the
     merge matches BY ID and the name dict never decides."""
     records = [
@@ -106,7 +106,7 @@ def test_my_team_merge_matches_by_mlbid_not_collapsed_name_dict():
     ]
     by_key = {bid.plv_name_key(r['name']): r for r in records}   # collapsed!
     by_id = {r['mlbId']: r for r in records}
-    # Josh rosters the LAD Muncy (571970) — the name dict kept the ATH one.
+    # the owner rosters the LAD Muncy (571970) — the name dict kept the ATH one.
     rec = bid.find_xfp_record('Max Muncy', by_key, mlbam=571970, by_id=by_id)
     assert rec is not None and rec['mlbId'] == 571970, (
         'the merge must return the ID-matched record, not the name-dict '

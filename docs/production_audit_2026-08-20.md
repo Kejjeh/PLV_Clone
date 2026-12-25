@@ -2,7 +2,7 @@
 
 Method: the /production-audit 4-surface Explore fan-out, deduped against the
 2026-07-19 and 2026-07-30 backlogs, top claims spot-verified in the main
-session (all spot-checks confirmed this round). Per Josh's instruction the
+session (all spot-checks confirmed this round). Per the owner's instruction the
 output is GitHub ISSUES, not same-day fixes — only one trivial hygiene fix
 shipped inline.
 

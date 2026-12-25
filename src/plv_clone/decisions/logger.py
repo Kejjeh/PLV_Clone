@@ -58,7 +58,7 @@ class DecisionRecord:
     # WHY v3 EXISTS. v1/v2 record a VERDICT on a player ("BUY Cam Smith") and the
     # settler asks "was the projection right?" — residual vs realized FP/unit.
     # That is a real question but it is not the one that decides a season. The
-    # question that does is "was the CHOICE right?": Josh executed one move out of
+    # question that does is "was the CHOICE right?": the owner executed one move out of
     # a surface of alternatives, and the only honest grade is
     # realized(chosen) - realized(rejected) over a common window. Those are
     # different comparisons and both blocks can coexist on one record —

@@ -83,7 +83,7 @@ days before week_start). Matched difference:
 hold pool are dropped (counted).
 
 **Covariates recorded**: add day-of-week, position bucket, adder identity
-(team_id; Josh = team_id 8, New York Ligers), days_remaining, SP
+(team_id; the owner = team_id 8, New York Ligers), days_remaining, SP
 started-in-window flag.
 
 ## Hypotheses (signs declared BEFORE computing outcomes)
@@ -95,7 +95,7 @@ started-in-window flag.
   mean d greater than non-starting SP adds, and their mean d is not
   significantly negative (CI does not sit wholly below 0).
 - **H3** (late-week adds worse): mean d(add Thu–Sun) < mean d(add Mon–Wed).
-- **Slice** (descriptive, no declared sign): Josh (team 8) vs the other 7.
+- **Slice** (descriptive, no declared sign): the owner (team 8) vs the other 7.
 
 ## Analysis (declared)
 
@@ -140,7 +140,7 @@ mlbam, 1 unbucketable, 25 empty same-bucket hold pools). n ≥ 60 → powered.
 | H2 diff started − not-started | +5.025 | [+3.204, +6.812] | 68 | **VALIDATED** |
 | (SP adds w/o start) | −2.111 | [−3.079, −1.371] | 17 | sign-only (negative) |
 | H3 Thu–Sun worse than Mon–Wed (Δ<0) | Δ=+0.902 | [−0.273, +2.151] | 162 | **NULL** (point opposite sign) |
-| Slice: Josh adds (descriptive) | +1.802 | [+0.409, +3.555] | 35 | CI>0 |
+| Slice: the owner adds (descriptive) | +1.802 | [+0.409, +3.555] | 35 | CI>0 |
 | Slice: other 7 teams | +0.235 | [−0.480, +0.995] | 127 | NULL |
 
 **Registry verdict**: midweek churn is NOT chase-y in this league. The only

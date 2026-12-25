@@ -238,12 +238,12 @@ IL_LINEUP_SLOTS = frozenset({'IL', 'IL10', 'IL15', 'IL60'})
 # "Bench/IL/IR", and this set originally CONTAINED the bench slots. It does
 # not any more, and the wording is corrected here because two stale
 # references to bench-as-inactive is exactly how the fix gets undone. For
-# THIS league bench is active — Josh sets his lineup daily, so every healthy
-# bench player is activated before lock (CLAUDE.md gotcha #7: never tell Josh
+# THIS league bench is active — the owner sets his lineup daily, so every healthy
+# bench player is activated before lock (CLAUDE.md gotcha #7: never tell the owner
 # a bench player "won't score"). The 2026-06-03 measurement stands for IL/IR;
 # only the bench clause was wrong. tests/test_inactive_lineup_slots.py pins it.
 INACTIVE_LINEUP_SLOTS = frozenset({
-    # BE/BENCH intentionally excluded: Josh manages lineup daily, so every
+    # BE/BENCH intentionally excluded: the owner manages lineup daily, so every
     # healthy bench player will be activated before lock. Only true IL slots
     # and IR should count as non-scoring. DTD/injury zeroing is handled
     # separately inside project_player via injuryStatus — not by slot.
@@ -263,7 +263,7 @@ def _player_slot(player) -> str:
 def _is_active_slot(player) -> bool:
     """True if the player's lineup_slot is a SCORING (active) slot.
 
-    Active = anything NOT in {IL*, IR}. **Bench counts as ACTIVE** — Josh sets
+    Active = anything NOT in {IL*, IR}. **Bench counts as ACTIVE** — the owner sets
     his lineup daily, so every healthy bench player is activated before lock
     (gotcha #7). Until 2026-08-27 this docstring listed the bench slot among
     the inactive ones, describing behaviour from before the 2026-06-15 fix and

@@ -3,7 +3,7 @@
 WHY THESE EXIST (all three traced to live failures on 2026-08-01/02)
 
 --scratch  The engine models an UNCONFIRMED start as ~0.80 likely to happen.
-           Jose Soriano's 8/1 start was scratched (trade deadline), which Josh
+           Jose Soriano's 8/1 start was scratched (trade deadline), which the owner
            knew and the model did not. With the phantom start assumed, the SP
            cap read as full, so an added streamer scored ZERO in ~80% of trials
            and Jax priced at -0.32pp. Conditioned on the scratch he priced at
