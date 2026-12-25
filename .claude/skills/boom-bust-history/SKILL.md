@@ -495,7 +495,7 @@ playing-hurt slumps). The process gate is the load-bearing check that
 distinguishes signal from noise.
 
 This is mandatory per
-`~/.claude/projects/c--Users-Joshua-plv-clone/memory/reference_xwoba_l21d_vs_2025_diagnostic.md`
+`~/.claude/projects/c--Users-<user>-plv-clone/memory/reference_xwoba_l21d_vs_2025_diagnostic.md`
 and feedback memory `feedback_check_il_before_decline_call.md`.
 
 ### Per-position gate specification
@@ -562,7 +562,7 @@ hand off to:
 <!-- LENS_MERGE_PROTOCOL_BLOCK_START -->
 Every drop/add/hold recommendation issued from this skill MUST be
 rendered using the confidence-weighted output block defined in
-`~/.claude/projects/c--Users-Joshua-plv-clone/memory/reference_lens_merge_protocol.md`.
+`~/.claude/projects/c--Users-<user>-plv-clone/memory/reference_lens_merge_protocol.md`.
 The template merges all 8 lenses (model, process gate, variance,
 context) into a single block with explicit Tier B veto status and
 conflict-rule provenance:

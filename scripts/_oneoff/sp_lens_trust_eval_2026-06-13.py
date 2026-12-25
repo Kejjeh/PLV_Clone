@@ -26,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import GroupKFold
 
-ROOT = Path(r"c:\Users\Joshua\plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PANEL = ROOT / "data/research/xfp_cache/rolling_pitchers_2018_2026.csv"
 MULTIYR = ROOT / "data/research/xfp_cache/sp_multiyr.csv"
 ARCH = ROOT / "data/research/sp_archetype_career_panel.parquet"

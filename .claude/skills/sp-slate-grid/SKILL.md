@@ -453,7 +453,7 @@ so the user gets the decision baked, not just data dumped.
 Every per-player recommendation in the slate-grid synthesis output MUST
 end with a confidence-weighted block following the 8-lens agreement
 protocol defined in
-`~/.claude/projects/c--Users-Joshua-plv-clone/memory/reference_lens_merge_protocol.md`.
+`~/.claude/projects/c--Users-<user>-plv-clone/memory/reference_lens_merge_protocol.md`.
 
 The block is mandatory — eyeballing the 15 displayed layers and writing
 a free-text verdict is not allowed. Use this template verbatim:
@@ -486,7 +486,7 @@ and the 5 conflict resolution rules.
 
 ## Tier B hard veto enforcement
 
-Per `~/.claude/projects/c--Users-Joshua-plv-clone/memory/reference_lens_merge_protocol.md`:
+Per `~/.claude/projects/c--Users-<user>-plv-clone/memory/reference_lens_merge_protocol.md`:
 if ANY of the Tier B lenses (xwOBA L21d, xwOBACON YoY, sustainability
 bucket) returns **REAL_DECLINE / DECLINING / REGRESS with HIGH
 confidence**, the slate-grid synthesis MUST downgrade the verdict by
@@ -879,7 +879,7 @@ acknowledge the trade is RoS-negative (and explain WHY anyway — e.g.,
 - **Shipping a synthesis verdict without the confidence-weighted block
   and Tier B veto check.** The slate-grid displays 15 layers; synthesis
   MUST use the merge protocol in
-  `~/.claude/projects/c--Users-Joshua-plv-clone/memory/reference_lens_merge_protocol.md`,
+  `~/.claude/projects/c--Users-<user>-plv-clone/memory/reference_lens_merge_protocol.md`,
   not eyeball it. Canonical violation: any drop/add recommendation that
   doesn't enumerate the 8 lens votes (Tier A/B/C/D) and explicitly state
   whether the Tier B veto passed or downgraded.

@@ -23,8 +23,9 @@ import pandas as pd
 import pyarrow.dataset as ds
 from sklearn.linear_model import LinearRegression
 from scipy.stats import norm, t as student_t
+from pathlib import Path
 
-ROOT = "c:/Users/Joshua/plv_clone"
+ROOT = str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()))
 PF_GLOB = f"{ROOT}/data/processed/pitch_features/year=*/*.parquet"
 SP_MASTER = f"{ROOT}/data/research/sp_ratings_master.csv"
 OUT = f"{ROOT}/scripts/xfp/_research/test_A1_results.json"

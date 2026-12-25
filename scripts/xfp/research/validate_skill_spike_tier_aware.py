@@ -692,7 +692,7 @@ def main():
 
     # JSON dump
     payload = {
-        'pre_registration_path': str(PREREG),
+        'pre_registration_path': PREREG.relative_to(ROOT).as_posix(),
         'ace_window_choice': ace_window_choice,
         'ace_calib_3g_edge': float(edge_ace_3g_calib) if not np.isnan(edge_ace_3g_calib) else None,
         'ace_calib_5g_edge': float(edge_ace_5g_calib) if not np.isnan(edge_ace_5g_calib) else None,

@@ -12,7 +12,7 @@ from pathlib import Path
 import warnings
 warnings.filterwarnings("ignore")
 
-REPO = Path(r"c:\Users\Joshua\plv_clone")
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CACHE = REPO / "data/research/xfp_cache"
 OUTPUT = REPO / "data/research/mc_rolling_window_results.txt"
 

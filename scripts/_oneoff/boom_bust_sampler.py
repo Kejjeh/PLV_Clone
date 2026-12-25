@@ -5,6 +5,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 import pandas as pd
+from pathlib import Path
+_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 
 SEASON = 2025
 TOP_N_SP = 250
@@ -90,9 +92,9 @@ def collect(ids, group, label):
     return results
 
 def main():
-    sp = pd.read_csv('c:/Users/Joshua/plv_clone/data/outputs/xfp_rp3_projections.csv')
-    hi = pd.read_csv('c:/Users/Joshua/plv_clone/data/outputs/xfp_rh3_projections.csv')
-    rp = pd.read_csv('c:/Users/Joshua/plv_clone/data/outputs/xfp_rprs2_projections.csv')
+    sp = pd.read_csv(str(_ROOT / "data" / "outputs" / "xfp_rp3_projections.csv"))
+    hi = pd.read_csv(str(_ROOT / "data" / "outputs" / "xfp_rh3_projections.csv"))
+    rp = pd.read_csv(str(_ROOT / "data" / "outputs" / "xfp_rprs2_projections.csv"))
 
     sp_ids = sp.sort_values('rank').head(TOP_N_SP)['pitcher'].astype(int).tolist()
     h_ids  = hi.sort_values('rank').head(TOP_N_H)['batter'].astype(int).tolist()

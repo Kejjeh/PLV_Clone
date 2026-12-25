@@ -16,15 +16,15 @@ Pitchers with < 15 BIP at cutoff: NaN → filled with per-year-split mean.
 from __future__ import annotations
 import sys
 import warnings
+from pathlib import Path
 warnings.filterwarnings('ignore')
-sys.path.insert(0, r'c:\Users\Joshua\plv_clone')
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())))
 
 import duckdb
 import pandas as pd
 import numpy as np
-from pathlib import Path
 
-REPO = Path(r'c:\Users\Joshua\plv_clone')
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CACHE = REPO / 'data' / 'research' / 'xfp_cache'
 SCHED_CSV = CACHE / 'ros_schedule_features_2018_2026.csv'
 

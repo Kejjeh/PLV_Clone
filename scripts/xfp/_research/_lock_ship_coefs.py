@@ -6,8 +6,10 @@
 """
 import pandas as pd
 import numpy as np
+from pathlib import Path
+_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 
-s = pd.read_csv(r'c:\Users\Joshua\plv_clone\data\research\sp_ratings_master.csv')
+s = pd.read_csv(str(_ROOT / "data" / "research" / "sp_ratings_master.csv"))
 sf = s[s['data_tier'] == 'FULL'].copy()
 
 s_sorted = sf.sort_values(['pitcher', 'year']).reset_index(drop=True)
@@ -52,7 +54,7 @@ for k, v in betas_t2.items():
 
 # === Park factor — load + sanity-check ===
 import os
-pf_path = r'c:\Users\Joshua\plv_clone\data\research\xfp_cache\park_factors_2018_2026.csv'
+pf_path = str(_ROOT / "data" / "research" / "xfp_cache" / "park_factors_2018_2026.csv")
 if os.path.exists(pf_path):
     pf = pd.read_csv(pf_path)
     print(f'\n=== Park factors ===')

@@ -1,14 +1,14 @@
 # The owner's host memory dir — index (full text)
 
 <!-- Extracted VERBATIM from CLAUDE.md on 2026-08-28 (issue #46). This
-indexes `~/.claude/projects/c--Users-Joshua-plv-clone/memory/`, a WINDOWS
+indexes `~/.claude/projects/c--Users-<user>-plv-clone/memory/`, a WINDOWS
 path on the owner's host that is NOT reachable from the Linux containers these
 sessions run in. Cite these files; don't try to read them. New detail goes
 in docs/memory/ instead, which every platform can reach. -->
 
 ## Memory pointers (for context-dense lookups)
 
-All in `~/.claude/projects/c--Users-Joshua-plv-clone/memory/`:
+All in `~/.claude/projects/c--Users-<user>-plv-clone/memory/`:
 
 - `MEMORY.md` — index, always loaded
 - `reference_league_rules.md` — full BrownU scoring + roster spec

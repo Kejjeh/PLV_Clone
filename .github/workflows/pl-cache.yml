@@ -27,21 +27,25 @@ jobs:
     defaults:
       run:
         shell: powershell
-        working-directory: C:\Users\Joshua\plv_clone
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: "utf-8"
     steps:
       - name: Pull PL rankings (cadence-gated)
-        run: python scripts/xfp/build_pl_cache.py
+        run: |
+          # Keep this machine's profile path out of the run log.
+          Write-Host "::add-mask::$(Split-Path -Leaf $env:USERPROFILE)"
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
+          python scripts/xfp/build_pl_cache.py
 
       - name: Commit & push refreshed PL cache
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           git add data/research/pl_cache
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             $stamp = Get-Date -Format 'yyyy-MM-dd'
-            # BRANCH-AWARE (root-caused 2026-07-21): this job runs in Josh's
+            # BRANCH-AWARE (root-caused 2026-07-21): this job runs in the owner's
             # live working tree, which usually sits on a FEATURE branch. The
             # old `pull --rebase origin main` + `push origin main` combo (a)
             # rebased the feature branch onto main, re-hashing every already-
@@ -78,6 +82,7 @@ jobs:
         # earlier step failed.
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           $head   = (git rev-parse --short HEAD)
           $branch = (git branch --show-current)
           $remote = (git rev-parse --short "origin/$branch" 2>$null)
