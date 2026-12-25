@@ -18,6 +18,11 @@ from plv_clone.cap_math import WeekProbables
 _STATSAPI = "https://statsapi.mlb.com/api/v1"
 
 
+# Fewest days between two starts by one pitcher. Same floor as the inferred
+# gap's 4-7 clamp: sliding a turn to fit the schedule must not go under it.
+MIN_DAYS_BETWEEN_STARTS = 4
+
+
 def predict_rotation_starts(
     *,
     gamelog_dates: list[date],
@@ -79,6 +84,7 @@ def predict_rotation_starts(
     out: list[tuple[date, str]] = []
     next_date = anchor
     for _ in range(n_predictions):
+        previous = next_date
         next_date = next_date + timedelta(days=gap)
         if next_date > week_end:
             break
@@ -89,6 +95,8 @@ def predict_rotation_starts(
         match: tuple[date, str] | None = None
         for offset in (0, 1, -1):
             cand = next_date + timedelta(days=offset)
+            if (cand - previous).days < MIN_DAYS_BETWEEN_STARTS:
+                continue
             if week_start <= cand <= week_end and cand in sched:
                 match = (cand, sched[cand])
                 break
@@ -495,15 +503,22 @@ def fetch_week_probables(
                               "slide": meta["slide"], "gap": meta["gap"]})
 
     # One starter per team-game. A game MLB has already assigned to ANY starter
-    # is closed to predictions; among competing predictions the
-    # least-speculative wins — no +/-1 slide first, then the shorter inferred
-    # rotation gap, then pitcher id purely so the result is deterministic.
-    for r in sorted(pred_rows, key=lambda r: (r["slide"], r["gap"], r["pid"])):
+    # is closed to predictions. Turns are placed in date order, so when an early
+    # one has to move, the turns behind it move too. Among predictions for the
+    # same day the least-speculative wins — no +/-1 slide first, then the
+    # shorter inferred rotation gap, then pitcher id purely so the result is
+    # deterministic.
+    def rested(pid: int, day: date) -> bool:
+        return all(abs((day - d).days) >= MIN_DAYS_BETWEEN_STARTS
+                   for p, d in confirmed if p == pid)
+
+    for r in sorted(pred_rows, key=lambda r: (r["date"], r["slide"], r["gap"], r["pid"])):
         if r["tid"] is None:
             confirmed.setdefault((r["pid"], r["date"]), r["opp"])
             continue
         game_date, opp = r["date"], r["opp"]
-        if open_games[(r["tid"], game_date)] <= 0:
+        # An earlier turn that moved can also leave this one too soon after it.
+        if open_games[(r["tid"], game_date)] <= 0 or not rested(r["pid"], game_date):
             # Losing the coin-flip for a team-game does NOT mean he sits the
             # week. A rotation has as many slots as the club has games, so the
             # runner-up takes the next OPEN one — bounded, because a slot that
@@ -514,8 +529,8 @@ def fetch_week_probables(
             for cand_date, cand_opp in sorted(team_schedule_by_pid.get(r["pid"], [])):
                 if cand_date <= r["date"] or open_games[(r["tid"], cand_date)] <= 0:
                     continue
-                if (r["pid"], cand_date) in confirmed:
-                    continue  # he already starts that day (split doubleheader)
+                if not rested(r["pid"], cand_date):
+                    continue
                 if (cand_date - r["date"]).days > _MAX_ROTATION_SLIDE_DAYS:
                     break
                 game_date, opp = cand_date, cand_opp
