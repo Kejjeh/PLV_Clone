@@ -284,6 +284,7 @@ Daily-use (born from July's recurring workflows):
 Maintenance:
 | Skill | Status | Role |
 |---|---|---|
+| verify | active | End-to-end check of the real nightly commands, the site package and all six pages on an invented Saturday, offline. Run after any change; owns "does the product work". Engine `scripts/ci/verify.py`. |
 | golden-run | active | A/B output-equivalence verifier for behavior-preserving refactors (manifest + input-drift refusal + --cold pkl stash + always-restore). **Owner of "output-equivalence verification."** Engine `scripts/ci/golden_run.py`. |
 | production-audit | active | Repeatable multi-agent CODE audit (4-surface fan-out; the 2026-07-19 five-wave process). Owns CODE/SKILL/registry drift; /model-health owns DATA/PIPELINE runtime health. |
 
