@@ -64,6 +64,7 @@ PL_SPS = [
 # _norm was join_key's exact algorithm (NFD-Mn + sorted alpha tokens); routed to
 # the name_match owner (item 10, 2026-07-04). Proven byte-identical → pure move.
 from plv_clone.utils.name_match import join_key as _norm  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 
 def main():
@@ -151,8 +152,8 @@ def main():
             'xfp_ros': round(r['xfp_ros'], 1),
             'role_lag1': r.get('role_lag1', '?'),
             'sv_lag1': r.get('sv_lag1', 0),
-            'sv_2026': r.get('sv_2026', 0),
-            'ytd': r.get('fp_actual_2026', 0),
+            f'sv_{SEASON_YEAR}': r.get(f'sv_{SEASON_YEAR}', 0),
+            'ytd': r.get(f'fp_actual_{SEASON_YEAR}', 0),
             'diff': i - int(r['my_rank']),
         })
     rp_df = pd.DataFrame(rp_rows)
@@ -170,7 +171,7 @@ def main():
         ros = f'{r["xfp_ros"]:.1f}' if pd.notna(r["xfp_ros"]) else '—'
         role = str(r.get('role_lag1', '')) if pd.notna(r.get('role_lag1')) else '?'
         sv25 = f'{int(r["sv_lag1"])}' if pd.notna(r.get('sv_lag1')) else '?'
-        sv26 = f'{int(r["sv_2026"])}' if pd.notna(r.get('sv_2026')) else '?'
+        sv26 = f'{int(r[f"sv_{SEASON_YEAR}"])}' if pd.notna(r.get(f'sv_{SEASON_YEAR}')) else '?'
         print(f'  {r["PL_rank"]:>4d} {r["name"]:<24s} {my_rank:>5s} {diff_s:>6s} {role:<8s} {sv25:>5s} {sv26:>5s} {ros:>7s}')
         if pd.notna(r['diff']):
             if r['diff'] >= 15:
@@ -181,12 +182,12 @@ def main():
     print(f'\n  --- CLOSERS PL ranks LOW, I rank HIGH ---')
     for r in sorted(big_disagree_rp_higher_me, key=lambda x: -x['diff'])[:15]:
         print(f'    PL#{r["PL_rank"]:>3d} → my#{int(r["my_rank"]):>3d}: {r["name"]:<24s} '
-              f'(SV25 {r.get("sv_lag1",0):.0f}, SV26 {r.get("sv_2026",0):.0f}, role {r.get("role_lag1","?")})')
+              f'(SV25 {r.get("sv_lag1",0):.0f}, SV26 {r.get(f"sv_{SEASON_YEAR}",0):.0f}, role {r.get("role_lag1","?")})')
 
     print(f'\n  --- CLOSERS PL ranks HIGH, I rank LOW ---')
     for r in sorted(big_disagree_rp_lower_me, key=lambda x: x['diff'])[:15]:
         print(f'    PL#{r["PL_rank"]:>3d} → my#{int(r["my_rank"]):>3d}: {r["name"]:<24s} '
-              f'(SV25 {r.get("sv_lag1",0):.0f}, SV26 {r.get("sv_2026",0):.0f}, role {r.get("role_lag1","?")})')
+              f'(SV25 {r.get("sv_lag1",0):.0f}, SV26 {r.get(f"sv_{SEASON_YEAR}",0):.0f}, role {r.get("role_lag1","?")})')
 
     # Rank correlation
     sp_join = sp_df.dropna(subset=['my_rank']).copy()

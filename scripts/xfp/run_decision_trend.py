@@ -272,7 +272,7 @@ def main() -> int:
     for name, bid in ids.items():
         sub = sc[sc['batter'] == bid]
         if sub.empty:
-            print(f"{name:<22}  — no 2026 pitches"); continue
+            print(f"{name:<22}  — no {SEASON_YEAR} pitches"); continue
         l21 = _metrics(sub[sub['game_date'] > today - pd.Timedelta(days=21)])
         l7 = _metrics(sub[sub['game_date'] > today - pd.Timedelta(days=7)])
         base = _metrics(sub[sub['game_date'] <= today - pd.Timedelta(days=21)])

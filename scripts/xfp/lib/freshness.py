@@ -24,10 +24,12 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from plv_clone.league_config import SEASON_YEAR
+
 _ROOT = Path(__file__).resolve().parents[3]
 _XFP = _ROOT / "scripts" / "xfp"
 _CACHE = _ROOT / "data" / "research" / "xfp_cache"
-_STATCAST = _CACHE / "statcast_2026.parquet"
+_STATCAST = _CACHE / f"statcast_{SEASON_YEAR}.parquet"
 _BOX_P = _CACHE / "boxscore_pitchers.parquet"
 PROJECTION_META = _ROOT / "data" / "outputs" / "xfp_projections_meta.json"
 

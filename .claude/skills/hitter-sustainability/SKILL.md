@@ -49,7 +49,7 @@ python scripts/xfp/hitter_sustainability.py --players "Aaron Judge,Bo Bichette,T
 python scripts/xfp/hitter_sustainability.py --scope my-roster
 
 # FA pool sweep for buy-low candidates
-python scripts/xfp/hitter_sustainability.py --scope fa-pool --min-2026-fp 2.0
+python scripts/xfp/hitter_sustainability.py --scope fa-pool --min-season-fp 2.0
 
 # Universe for fa-pool sweeps: prefer LeagueState.available_fa_meaningful()
 # over available_fa() — drops zero-PA callup / fringe noise (returns a

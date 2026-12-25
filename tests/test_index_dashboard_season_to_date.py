@@ -20,8 +20,8 @@ def test_gs_and_fp_actual_come_from_rp3_when_present(tmp_path, monkeypatch):
     # Two real V11 rows (all columns the builder reads), one of them scored by rp3.
     v11 = pd.read_csv(OUT / "xfp_v11_projections.csv").head(2).copy()
     ids = v11["pitcher"].tolist()
-    v11["gs_2026"] = [7, 6]
-    v11["fp_per_start_actual_2026"] = [10.0, 9.0]
+    v11[f"gs_{B.SEASON_YEAR}"] = [7, 6]
+    v11[f"fp_per_start_actual_{B.SEASON_YEAR}"] = [10.0, 9.0]
     rp3 = pd.read_csv(OUT / "xfp_rp3_projections.csv").head(1).copy()
     rp3["pitcher"] = ids[0]
     rp3["gs_to"] = 29

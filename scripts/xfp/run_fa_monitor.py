@@ -11,7 +11,7 @@ Signals:
 
 RP archetype-layer signals (added 2026-05-30):
   J - LEVERAGE_RISE_FA    (leverage_tier {LOW,MID} -> {HIGH,ELITE}, gmLI_26 >= 1.2)
-  K - NEW_CLOSER_FA       (sv_2026 >= 3, no CLOSER tag in 2025)
+  K - NEW_CLOSER_FA       (3+ saves this season, no CLOSER tag last season)
   L - FIREMAN_BREAKOUT    (FIREMAN_26 True, FIREMAN_25 False)
   M - VELO_SPIKE_RP       (VELO rating +5 vs 2025 AND swstr_pct +0.5pp)
   N - MULTI_INNING_BULK_VALUE (MIB tag in 2026, rprs2 per-game rate at replacement closer)
@@ -27,6 +27,8 @@ Usage:
 """
 
 import sys
+
+from plv_clone.league_config import SEASON_YEAR
 # Windows cp1252 console guard — signal lines print —/→ etc. (item 23)
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -43,7 +45,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO))
 
-PARQ = (REPO / "data/research/xfp_cache/statcast_2026.parquet").as_posix()
+PARQ = (REPO / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet").as_posix()
 DRAFT_2024 = REPO / "data/reference/league_history/draft_2024.csv"
 DRAFT_2025 = REPO / "data/reference/league_history/draft_2025.csv"
 RP3 = REPO / "data/outputs/xfp_rp3_projections.csv"
@@ -526,7 +528,7 @@ def signal_f(fa_rps, rprs2):
 
 
 def load_rp_archetype_join():
-    """Return a DataFrame joining 2025 and 2026 RP ratings on pitcher ID.
+    """Return a DataFrame joining last season's and this season's RP ratings on pitcher ID.
 
     Columns suffixed _25 / _26. Returns empty DataFrame if the master CSV is
     missing — caller should skip signals that depend on it.
@@ -542,8 +544,8 @@ def load_rp_archetype_join():
         "sv", "hld", "fp_per_g",
     ]
     keep = [c for c in keep if c in d.columns]
-    d25 = d[d["year"] == 2025][keep].copy()
-    d26 = d[d["year"] == 2026][keep].copy()
+    d25 = d[d["year"] == SEASON_YEAR - 1][keep].copy()
+    d26 = d[d["year"] == SEASON_YEAR][keep].copy()
     if d25.empty or d26.empty:
         return pd.DataFrame()
     joined = d26.merge(d25, on="pitcher", suffixes=("_26", "_25"), how="left")
@@ -609,7 +611,7 @@ def signal_j_leverage_rise(fa_rps, rp_join, rprs2):
 
 
 def signal_k_new_closer(fa_rps, rp_join, rprs2):
-    """NEW_CLOSER_FA — FA RP with sv_2026 >= 3 AND no CLOSER tag in 2025.
+    """NEW_CLOSER_FA — FA RP with 3+ saves this season AND no CLOSER tag last season.
     Proxy for 'just took the job' — they're stockpiling saves but weren't
     rostered as a closer last year.
     """
@@ -626,7 +628,7 @@ def signal_k_new_closer(fa_rps, rp_join, rprs2):
             continue
         sv26 = row.get("sv_26", 0) or 0
         closer25 = row.get("CLOSER_25")
-        # NaN closer25 = no 2025 data — treat as non-closer (rookie / first-time)
+        # NaN closer25 = no data last season — treat as non-closer (rookie / first-time)
         was_closer_25 = bool(closer25) if not pd.isna(closer25) else False
         if was_closer_25:
             continue
@@ -644,22 +646,22 @@ def signal_k_new_closer(fa_rps, rp_join, rprs2):
         results.append({
             "signal": "K",
             "player": fa_match,
-            "sv_2025": sv25_v,
-            "sv_2026": float(sv26),
+            "sv_prior": sv25_v,
+            "sv_season": float(sv26),
             "rprs2_rank": rank,
             "priority": priority,
             "note": (
-                f"SV {sv25_v:.0f}->{float(sv26):.0f}, was non-closer in 2025, "
+                f"SV {sv25_v:.0f}->{float(sv26):.0f}, was not a closer last year, "
                 f"rprs2 #{rank}"
             ),
         })
     pri_rank = {"HIGH": 0, "MED": 1, "LOW": 2}
-    results.sort(key=lambda x: (pri_rank.get(x["priority"], 9), -x["sv_2026"]))
+    results.sort(key=lambda x: (pri_rank.get(x["priority"], 9), -x["sv_season"]))
     return results
 
 
 def signal_l_fireman_breakout(fa_rps, rp_join, rprs2):
-    """FIREMAN_BREAKOUT — FA RP newly tagged FIREMAN in 2026 (was not in 2025).
+    """FIREMAN_BREAKOUT — FA RP newly tagged FIREMAN this season (was not last season).
     FIREMAN definition (from rp_archetype build): IS% >= 80, IR >= 20.
     """
     if rp_join.empty:
@@ -685,12 +687,12 @@ def signal_l_fireman_breakout(fa_rps, rp_join, rprs2):
         results.append({
             "signal": "L",
             "player": fa_match,
-            "ir_2026": float(ir26),
-            "gmli_2026": gmli_v,
+            "ir_season": float(ir26),
+            "gmli_season": gmli_v,
             "rprs2_rank": rank,
             "priority": priority,
             "note": (
-                f"FIREMAN tag NEW for 2026, IR={float(ir26):.0f}, "
+                f"FIREMAN tag new this year, IR={float(ir26):.0f}, "
                 f"gmLI={gmli_v:.2f}, rprs2 #{rank}"
             ),
         })
@@ -804,7 +806,7 @@ def signal_n_mib_value(fa_rps, rp_join, rprs2):
             "signal": "N",
             "player": fa_match,
             "ip_per_appearance": float(ip_per),
-            "gmli_2026": gmli_v,
+            "gmli_season": gmli_v,
             "new_mib": new_mib,
             "rprs2_rank": rank,
             "priority": priority,
@@ -1089,7 +1091,7 @@ def main():
 
     # RP archetype-layer signals (J, K, L, M, N) — share one joined frame
     if active & {"J", "K", "L", "M", "N"}:
-        print("Loading RP archetype panel (2025 vs 2026 join)...")
+        print("Loading RP archetype panel (last season vs this one)...")
         rp_join = load_rp_archetype_join()
     else:
         rp_join = pd.DataFrame()

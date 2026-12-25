@@ -60,10 +60,10 @@ def main():
         rows.append({
             'pitcher': int(pid),
             'starts_n': int(len(sub)),
-            'starts_2026': int(len(sub_cur)),
+            f'starts_{SEASON_YEAR}': int(len(sub_cur)),
             'career_velo': round(career_velo, 2),
             'last5_velo': round(last5_velo, 2),
-            'last5_2026_velo': round(last_2026_velo, 2) if not np.isnan(last_2026_velo) else None,
+            f'last5_{SEASON_YEAR}_velo': round(last_2026_velo, 2) if not np.isnan(last_2026_velo) else None,
             'velo_drop_mph': round(drop, 2),
             'last_start_date': sub['game_date'].max().strftime('%Y-%m-%d'),
         })

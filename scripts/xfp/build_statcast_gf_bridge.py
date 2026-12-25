@@ -27,9 +27,11 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "research" / "xfp_cache"
-STATCAST = CACHE / "statcast_2026.parquet"
+STATCAST = CACHE / f"statcast_{SEASON_YEAR}.parquet"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.gf_statcast import map_gf_pitch, build_xwoba_lookup  # noqa: E402

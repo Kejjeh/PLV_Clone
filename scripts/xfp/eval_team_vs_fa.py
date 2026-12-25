@@ -193,7 +193,7 @@ def main():
         my_covered_rps.append(rec)
         ci = f'{rec["rpRoSFpP25"]:.0f}-{rec["rpRoSFpP75"]:.0f}' if rec.get('rpRoSFpP25') is not None else '—'
         print(f'{rp["name"]:<22} {(rec.get("rpRolePrior") or "—"):<10} '
-              f'{rec.get("gToDate","—"):<4} {rec.get("sv2026","—"):<4} {rec.get("hld2026","—"):<4} '
+              f'{rec.get("gToDate","—"):<4} {rec.get("svThisYr","—"):<4} {rec.get("hldThisYr","—"):<4} '
               f'{rec.get("fpActual","—"):<7} {rec.get("rpRoSFp","—"):<7} {ci:<13} '
               f'{(rec.get("rpSignal") or "hold").upper():<5} {fmt_signed(rec.get("rpReplDelta"),1):<7}')
 

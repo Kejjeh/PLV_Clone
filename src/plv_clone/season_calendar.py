@@ -84,3 +84,18 @@ def fantasy_calendar(year: int = SEASON_YEAR) -> tuple[date, date]:
     start = opening_day(year)
     monday = start - timedelta(days=start.weekday())
     return monday + timedelta(weeks=21), monday + timedelta(weeks=26, days=-1)
+
+
+def require_season_switch(today: date | None = None) -> None:
+    """Stop a nightly or hourly build that would mix two seasons.
+
+    The Statcast pull follows the calendar and everything else follows
+    ``SEASON_YEAR``. From March of a new year with the switch still on last
+    season, the pull would fill the new season's file while the models and pages
+    went on reading the old one.
+    """
+    today = today or date.today()
+    if today >= date(SEASON_YEAR + 1, 3, 1):
+        raise SystemExit(
+            f"SEASON_YEAR is still {SEASON_YEAR}, but it is {today}. Follow the "
+            "restart checklist in HANDOFF.md before building anything.")

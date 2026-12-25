@@ -17,6 +17,8 @@ from collections import Counter
 from datetime import datetime, timezone
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 # Force UTF-8 for stdout on Windows so arrows / accents don't crash
 if sys.platform == 'win32' and sys.stdout is sys.__stdout__:
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
@@ -653,7 +655,7 @@ def format_card(player, pl_main, pl_main_date, pl_stream, pl_stream_date, model,
                     f"the in-season dip alone fired this tag; season-level "
                     f"stuff is holding. Treat as WATCH, not a structural sell")
         lines.append(f"\n{_ic} **Stuff-vs-command ({scd['tag']}):** SwStr {scd['swstr_d']:+.1f}pp · "
-                     f"FBvelo {scd['velo_d']:+.1f} · BB {scd['bb_d']:+.1f}pp (early→recent 2026){_yoystr} — {_nt}")
+                     f"FBvelo {scd['velo_d']:+.1f} · BB {scd['bb_d']:+.1f}pp (early→recent {SEASON_YEAR}){_yoystr} — {_nt}")
     nxt = model.get('next_start') or {}
     if bucket == 'SP' and nxt.get('date'):
         _pk = {'EXTREME-HITTER': '⚠ Coors-class extreme hitter park (high variance — cap-bench candidate)',

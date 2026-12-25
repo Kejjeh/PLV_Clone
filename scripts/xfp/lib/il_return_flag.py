@@ -40,9 +40,11 @@ from typing import Optional
 
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-_STATCAST_2026 = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'statcast_2026.parquet')
-_PITCHER_SCHEDULE = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'pitcher_schedule_2026.csv')
+_STATCAST_CUR = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', f'statcast_{SEASON_YEAR}.parquet')
+_PITCHER_SCHEDULE = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', f'pitcher_schedule_{SEASON_YEAR}.csv')
 
 # Validated threshold from bust_stack_v2_context_validation.md.
 IL_RETURN_DAYS_THRESHOLD = 30
@@ -58,11 +60,11 @@ def _load_last_start_per_pitcher_2026() -> dict[int, pd.Timestamp]:
     >= 5 PA — matches the per_start panel filter used throughout the
     repo. We derive it from statcast_2026.parquet so the module has no
     external dependency at import-time."""
-    if not os.path.exists(_STATCAST_2026):
+    if not os.path.exists(_STATCAST_CUR):
         return {}
     try:
         sc = pd.read_parquet(
-            _STATCAST_2026,
+            _STATCAST_CUR,
             columns=['pitcher', 'game_date', 'events'],
         )
     except Exception:
@@ -148,7 +150,7 @@ def compute_il_return_flag(pitcher_id: int) -> dict:
         return out
     last = last_map.get(pid)
     if last is None:
-        out['reason'] = 'no_2026_start'
+        out['reason'] = 'no_start_this_season'
         return out
     try:
         sched_map = _load_next_scheduled_start()

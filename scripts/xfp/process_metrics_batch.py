@@ -4,8 +4,8 @@ process_metrics_batch.py
 Batch compute discipline / contact-quality / bat-tracking metrics for a list
 of batters across three windows:
 
-  - "2025"     : full 2025 Statcast season
-  - "2026_szn" : 2026 season-to-date
+  - "prior"     : full 2025 Statcast season
+  - "season" : 2026 season-to-date
   - "l21d"     : last 21 PA events (event-based) from the 2026 parquet
 
 Returns a dict[batter_id, {...}] with per-window metrics, deltas (l21d vs 2025),
@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 sys.path.insert(0, str(ROOT))
 
 import duckdb
@@ -26,8 +27,8 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Parquet paths
 # ---------------------------------------------------------------------------
-P2025 = (ROOT / "data/research/xfp_cache/statcast_2025.parquet").as_posix()
-P2026 = (ROOT / "data/research/xfp_cache/statcast_2026.parquet").as_posix()
+P2025 = (ROOT / f"data/research/xfp_cache/statcast_{SEASON_YEAR - 1}.parquet").as_posix()
+P2026 = (ROOT / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet").as_posix()
 
 # ---------------------------------------------------------------------------
 # Description column sets
@@ -243,7 +244,7 @@ def _compute_verdict(l21d: dict, s2025: dict) -> tuple[str, str]:
 def batch_process_metrics(batter_ids: list[int]) -> dict[int, dict]:
     """
     Compute discipline / contact-quality / bat-tracking metrics for each batter
-    across three windows (2025, 2026_szn, l21d).
+    across three windows (2025, season, l21d).
 
     Parameters
     ----------
@@ -252,8 +253,8 @@ def batch_process_metrics(batter_ids: list[int]) -> dict[int, dict]:
     Returns
     -------
     dict[batter_id, {
-        "2025": {...},
-        "2026_szn": {...},
+        "prior": {...},
+        "season": {...},
         "l21d": {...},
         "deltas": {...},
         "process_verdict": str,
@@ -275,7 +276,7 @@ def batch_process_metrics(batter_ids: list[int]) -> dict[int, dict]:
 
     # ------------------------------------------------------------------
     # 2. Pull ALL 2026 pitch-level rows for these batters, then split
-    #    into 2026_szn (all) and l21d (last 21 PA events per batter)
+    #    into season (all) and l21d (last 21 PA events per batter)
     # ------------------------------------------------------------------
     sql_2026_raw = f"""
         SELECT
@@ -294,9 +295,9 @@ def batch_process_metrics(batter_ids: list[int]) -> dict[int, dict]:
     # 2a. 2026 season aggregate — register df and query with duckdb
     # ------------------------------------------------------------------
     con2 = duckdb.connect()
-    con2.register("raw2026", df_raw)
+    con2.register("raw_season", df_raw)
 
-    sql_2026_szn_agg = f"""
+    sql_season_agg = f"""
         SELECT
             batter,
             SUM(is_swing)        AS n_swings,
@@ -310,10 +311,10 @@ def batch_process_metrics(batter_ids: list[int]) -> dict[int, dict]:
             PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY bip_speed) AS ev90,
             AVG(bat_speed_val)   AS avg_bat_speed,
             SUM(is_pa)           AS n_pa
-        FROM raw2026
+        FROM raw_season
         GROUP BY batter
     """
-    df_2026_szn = con2.execute(sql_2026_szn_agg).df().set_index("batter")
+    df_season = con2.execute(sql_season_agg).df().set_index("batter")
 
     # ------------------------------------------------------------------
     # 2b. L21d — last 21 PA events per batter (event-based, not date-based)
@@ -362,7 +363,7 @@ def batch_process_metrics(batter_ids: list[int]) -> dict[int, dict]:
     results = {}
     for bid in batter_ids:
         m_2025 = _row_to_metrics(df_2025.loc[bid]) if bid in df_2025.index else _empty_metrics()
-        m_2026 = _row_to_metrics(df_2026_szn.loc[bid]) if bid in df_2026_szn.index else _empty_metrics()
+        m_season = _row_to_metrics(df_season.loc[bid]) if bid in df_season.index else _empty_metrics()
         m_l21d = _row_to_metrics(df_l21d.loc[bid]) if not df_l21d.empty and bid in df_l21d.index else _empty_metrics()
 
         # Deltas: l21d vs 2025
@@ -379,8 +380,8 @@ def batch_process_metrics(batter_ids: list[int]) -> dict[int, dict]:
         verdict, notes = _compute_verdict(m_l21d, m_2025)
 
         results[bid] = {
-            "2025": m_2025,
-            "2026_szn": m_2026,
+            "prior": m_2025,
+            "season": m_season,
             "l21d": m_l21d,
             "deltas": deltas,
             "process_verdict": verdict,
@@ -425,8 +426,8 @@ if __name__ == "__main__":
     for bid, name in TEST_IDS.items():
         r = results.get(bid, {})
         print(f"\n--- {name} (ID: {bid}) ---")
-        print(f"  2025 season : {r.get('2025')}")
-        print(f"  2026 season : {r.get('2026_szn')}")
+        print(f"  prior season : {r.get('prior')}")
+        print(f"  this season  : {r.get('season')}")
         print(f"  L21d        : {r.get('l21d')}")
         print(f"  Deltas      : {r.get('deltas')}")
         print(f"  VERDICT     : {r.get('process_verdict')}")

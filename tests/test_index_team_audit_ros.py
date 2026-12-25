@@ -48,6 +48,8 @@ def _audit(monkeypatch, *, team_games_to, left, starts):
         return real(path, *args, **kwargs)
 
     monkeypatch.setattr(ls, "LeagueState", League)
+    monkeypatch.setattr(bid, "_pitcher_names", lambda: pd.DataFrame(
+        {"pitcher": [695243], "name": ["Mason Miller"]}))
     monkeypatch.setattr(bid.pd, "read_csv", read_csv)
     audit = bid.build_team_audit()
     assert "error" not in audit, audit

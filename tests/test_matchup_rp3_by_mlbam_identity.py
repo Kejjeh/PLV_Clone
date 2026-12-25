@@ -64,7 +64,7 @@ def synthetic_outputs(tmp_path, monkeypatch):
                   "player_name": ["Allen, Logan", "Old Vet"]}
                  ).to_csv(cache / "sp_multiyr_2015_2025.csv", index=False)
     pd.DataFrame({"team": ["NYY"], "bat_index": [1.0], "pit_index": [1.0]}
-                 ).to_csv(cache / "team_strength_2026.csv", index=False)
+                 ).to_csv(cache / f"team_strength_{bmd.SEASON_YEAR}.csv", index=False)
     monkeypatch.setattr(proj_mod, "PROJECTIONS", proj_mod.ProjectionStore(out))
     monkeypatch.setattr(bmd, "CACHE", cache)
     return out

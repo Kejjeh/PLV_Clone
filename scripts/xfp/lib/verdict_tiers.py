@@ -68,7 +68,7 @@ def ros_expectation(bucket: str, fp_cur: float, fp_prior: float) -> dict:
 
     Scale-free positional scalars: fp_cur/fp_prior are FP/start (SP) or FP/game
     (H). bull = form sustains, bear = full revert to prior, base = halfway. The
-    caller pre-checks sentinel buckets (NO_2026_DATA / NO_BASELINE) and returns {}.
+    caller pre-checks sentinel buckets (NO_CURRENT_DATA / NO_BASELINE) and returns {}.
     """
     p = ROS_BUCKET_P.get(bucket, _ROS_DEFAULT)
     bull, base, bear = fp_cur, 0.5 * fp_cur + 0.5 * fp_prior, fp_prior

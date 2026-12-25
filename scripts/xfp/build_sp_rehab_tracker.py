@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT))
 # league_state migration 2026-07-04: get_my_roster_with_injuries was imported
 # but never used; all_teams() is now a schema superset of get_all_teams().
 from plv_clone.league_state import default_state
+from plv_clone.league_config import SEASON_YEAR
 
 
 def get_all_teams():
@@ -81,7 +82,7 @@ def fb_baseline_from_parquet(mlbam: int, year: int) -> dict | None:
         return None
 
 
-def most_recent_mlb_game_date(mlbam: int, year: int = 2026) -> 'pd.Timestamp | None':
+def most_recent_mlb_game_date(mlbam: int, year: int = SEASON_YEAR) -> 'pd.Timestamp | None':
     pq = PARQ_TMPL.format(yr=year)
     if not os.path.exists(pq):
         return None
@@ -153,11 +154,11 @@ def resolve_mlbam(name: str, multiyr_lookup: dict, cache: dict) -> int | None:
 
 
 def pull_milb(mlbam: int, start: str, end: str) -> pd.DataFrame:
-    """Pull 2026 MiLB Statcast for a pitcher via Savant minors filter."""
+    """Pull this season's MiLB Statcast for a pitcher via Savant minors filter."""
     url = (
         "https://baseballsavant.mlb.com/statcast_search/csv?all=true"
         "&hfPT=&hfAB=&hfBBT=&hfPR=&hfZ=&stadium=&hfBBL=&hfNewZones="
-        "&hfGT=R%7CPO%7CS%7C&hfC=&hfSea=2026%7C&hfSit=&player_type=pitcher"
+        f"&hfGT=R%7CPO%7CS%7C&hfC=&hfSea={SEASON_YEAR}%7C&hfSit=&player_type=pitcher"
         f"&hfOuts=&opponent=&pitcher_throws=&batter_stands=&hfSA="
         f"&game_date_gt={start}&game_date_lt={end}"
         "&hfInfield=&team=&position=&hfOutfield=&hfRO=&home_road=&hfFlag="
@@ -328,12 +329,12 @@ def main():
                           'injury': p['injury_status'], 'mlbam': None}, **{'verdict': 'NO MLBAM'}})
             continue
         print(f"  {name} (mlbam={mlbam})...")
-        milb = pull_milb(int(mlbam), start='2026-03-01', end=today)
+        milb = pull_milb(int(mlbam), start=f'{SEASON_YEAR}-03-01', end=today)
 
-        # Filter MiLB to post-IL window: if the pitcher has MLB starts in 2026,
+        # Filter MiLB to post-IL window: if the pitcher has MLB starts this season,
         # only count MiLB outings AFTER their most recent MLB game (the rehab assignment).
-        # If no 2026 MLB outings exist, the entire 2026 MiLB output IS the rehab.
-        last_mlb = most_recent_mlb_game_date(int(mlbam), 2026)
+        # If no MLB outings exist, this season's entire MiLB output IS the rehab.
+        last_mlb = most_recent_mlb_game_date(int(mlbam), SEASON_YEAR)
         rehab_window_note = None
         if last_mlb is not None and not milb.empty:
             milb['game_date'] = pd.to_datetime(milb['game_date'])
@@ -345,7 +346,7 @@ def main():
         # Pick the most recent year with MLB data for this pitcher
         fb_prior = None
         prior_year_used = None
-        for yr in (2025, 2024, 2023):
+        for yr in range(SEASON_YEAR - 1, SEASON_YEAR - 4, -1):
             r = fb_baseline_from_parquet(int(mlbam), yr)
             if r and r.get('pitches', 0) >= 200:
                 fb_prior = r

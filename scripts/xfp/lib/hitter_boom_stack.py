@@ -63,8 +63,10 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-_STATCAST_2026 = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'statcast_2026.parquet')
+_STATCAST_CUR = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', f'statcast_{SEASON_YEAR}.parquet')
 _BOXSCORE_H = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'boxscore_hitters.parquet')
 _RP3_PROJ = os.path.join(_REPO_ROOT, 'data', 'outputs', 'xfp_rp3_projections.csv')
 _RH3_PROJ = os.path.join(_REPO_ROOT, 'data', 'outputs', 'xfp_rh3_projections.csv')
@@ -150,7 +152,7 @@ def _load_batter_games_2026() -> pd.DataFrame:
     """
     cols = ['game_pk', 'game_date', 'batter', 'events',
             'estimated_woba_using_speedangle', 'at_bat_number']
-    df = pd.read_parquet(_STATCAST_2026, columns=cols)
+    df = pd.read_parquet(_STATCAST_CUR, columns=cols)
     df['game_date'] = pd.to_datetime(df['game_date'])
     df = df[df['events'].notna() & df['events'].isin(PA_EVENTS)].copy()
     # one row per PA — events column only fires on the terminal pitch
@@ -236,7 +238,7 @@ def _component_skill_spike_hitter(batter_id: int, today: date) -> tuple[int, dic
     """
     games = _load_batter_games_2026()
     my = games[games['batter'] == int(batter_id)].copy()
-    detail = {'n_games_2026': int(len(my)), 'reason': None}
+    detail = {'n_games_season': int(len(my)), 'reason': None}
     # Only count games strictly before `today` to mirror leakage-safe construction
     my = my[my['game_date'].dt.date < today]
     if len(my) < MIN_PRIOR_GAMES:
@@ -287,7 +289,7 @@ def _component_recform_hot_hitter(batter_id: int, today: date) -> tuple[int, dic
     """
     games = _load_batter_games_2026()
     my = games[games['batter'] == int(batter_id)].copy()
-    detail = {'n_games_2026': int(len(my)), 'reason': None}
+    detail = {'n_games_season': int(len(my)), 'reason': None}
     my = my[my['game_date'].dt.date < today]
     if len(my) < MIN_PRIOR_GAMES:
         detail['reason'] = 'insufficient_games'

@@ -282,8 +282,8 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
             gs_val = int(r['gs_to'])
             fp_actual_val = num(r.get('fp_per_start_to'), 2)
         else:
-            gs_val = int(r['gs_2026']) if pd.notna(r.get('gs_2026')) else None
-            fp_actual_val = num(r.get('fp_per_start_actual_2026'), 2)
+            gs_val = int(r[f'gs_{SEASON_YEAR}']) if pd.notna(r.get(f'gs_{SEASON_YEAR}')) else None
+            fp_actual_val = num(r.get(f'fp_per_start_actual_{SEASON_YEAR}'), 2)
         # Cumulative FP for the season (≥ 5 GS gate so the number is meaningful).
         fp_total_val = (
             round(gs_val * fp_actual_val, 1)
@@ -358,7 +358,7 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
             'stuffXfp': num(r.get('stuff_xfp'), 2),
             'ipPremium': num(r.get('ip_premium'), 2),
             'ipTrend': r.get('ip_trend'),
-            'kPct': num(r.get('k_pct_2026'), 3),
+            'kPct': num(r.get(f'k_pct_{SEASON_YEAR}'), 3),
             'swstrPct': num(r.get('swstr_pct'), 3),
             'gs': gs_val,
             'fpActual': fp_actual_val,
@@ -545,9 +545,9 @@ def build_reliever_records() -> list[dict]:
             'svPriorYr':     int(r['sv_lag1']) if pd.notna(r.get('sv_lag1')) else None,
             'hldPriorYr':    int(r['hld_lag1']) if pd.notna(r.get('hld_lag1')) else None,
             'gToDate':       int(r['g_to']) if pd.notna(r.get('g_to')) else None,
-            'sv2026':        int(r['sv_2026']) if pd.notna(r.get('sv_2026')) else None,
-            'hld2026':       int(r['hld_2026']) if pd.notna(r.get('hld_2026')) else None,
-            'fpActual':      num(r.get('fp_actual_2026'), 1),
+            'svThisYr':        int(r[f'sv_{SEASON_YEAR}']) if pd.notna(r.get(f'sv_{SEASON_YEAR}')) else None,
+            'hldThisYr':       int(r[f'hld_{SEASON_YEAR}']) if pd.notna(r.get(f'hld_{SEASON_YEAR}')) else None,
+            'fpActual':      num(r.get(f'fp_actual_{SEASON_YEAR}'), 1),
             'rpFullYear':    num(r.get('xfp_full_year'), 1),
             'rpFullYearP25': num(r.get('xfp_p25'), 1),
             'rpFullYearP75': num(r.get('xfp_p75'), 1),
@@ -598,9 +598,9 @@ def build_hitter_records() -> tuple[list[dict], list[dict]]:
     for _, r in proj.iterrows():
         # FP total = xfp per PA × current PA (counting stat for the season so far)
         # rather than projecting forward — matches what hitter_points UI shows
-        pa_2026 = num(r.get('pa_2026'))
-        fp_actual_per_pa = num(r.get('fp_per_pa_actual_2026'), 4)
-        fp_total_actual = num(r.get('fp_total_actual_2026'), 1)
+        pa_2026 = num(r.get(f'pa_{SEASON_YEAR}'))
+        fp_actual_per_pa = num(r.get(f'fp_per_pa_actual_{SEASON_YEAR}'), 4)
+        fp_total_actual = num(r.get(f'fp_total_actual_{SEASON_YEAR}'), 1)
         # Residual: positive = H2 over-projects, negative = hitter outperforming
         delta = (
             round(num(r['xfp_h2_per_pa'], 4) - fp_actual_per_pa, 4)
@@ -631,7 +631,7 @@ def build_hitter_records() -> tuple[list[dict], list[dict]]:
             'name':         r.get('player_name') or '',
             'pos':          r.get('primary_position') if pd.notna(r.get('primary_position')) else None,
             'fpos':         r.get('fantasy_positions_display') if pd.notna(r.get('fantasy_positions_display')) else None,
-            'team':         r.get('team_2026') if pd.notna(r.get('team_2026')) else None,
+            'team':         r.get(f'team_{SEASON_YEAR}') if pd.notna(r.get(f'team_{SEASON_YEAR}')) else None,
             'slumpPct':     slump_pct_h,
             'slumpN':       slump_n_h,
             'slumpBouncePct': slump_bounce_h,
@@ -657,11 +657,11 @@ def build_hitter_records() -> tuple[list[dict], list[dict]]:
             'fpPerPaActual': fp_actual_per_pa,
             'fpTotal':      fp_total_actual,
             'delta':        delta,
-            'r':            int(r['r_2026']) if pd.notna(r.get('r_2026')) else None,
-            'rbi':          int(r['rbi_2026']) if pd.notna(r.get('rbi_2026')) else None,
-            'hr':           int(r['hr_2026']) if pd.notna(r.get('hr_2026')) else None,
+            'r':            int(r[f'r_{SEASON_YEAR}']) if pd.notna(r.get(f'r_{SEASON_YEAR}')) else None,
+            'rbi':          int(r[f'rbi_{SEASON_YEAR}']) if pd.notna(r.get(f'rbi_{SEASON_YEAR}')) else None,
+            'hr':           int(r[f'hr_{SEASON_YEAR}']) if pd.notna(r.get(f'hr_{SEASON_YEAR}')) else None,
             'cohort':       r.get('cohort'),
-            'weight2026':   num(r.get('weight_2026'), 3),
+            'weightThisYr':   num(r.get(f'weight_{SEASON_YEAR}'), 3),
             'hasBatTrack':  bool(r.get('has_bat_tracking', False)),
             # ESPN-merge fields (filled per my-team match)
             'roster':       'fa',
@@ -801,9 +801,9 @@ def build_h2_meta() -> dict:
         'nTrain':          int(bundle['n_train_full']),
         'trainingYears':   bundle['training_years'],
         'paPerGame':       bundle['pa_per_game'],
-        'ytdR':            round(float(bundle.get('ytd_r_2026') or 0), 4),
-        'ytdMae':          round(float(bundle.get('ytd_mae_2026') or 0), 4),
-        'ytdN':            int(bundle.get('ytd_n_2026') or 0),
+        'ytdR':            round(float(bundle.get(f'ytd_r_{SEASON_YEAR}') or 0), 4),
+        'ytdMae':          round(float(bundle.get(f'ytd_mae_{SEASON_YEAR}') or 0), 4),
+        'ytdN':            int(bundle.get(f'ytd_n_{SEASON_YEAR}') or 0),
         'priorXwoba':      list(bundle.get('prior_xwoba', [80, 0.305])),
         'priorContact':    list(bundle.get('prior_contact', [200, 0.755])),
         'note':            bundle.get('note', ''),
@@ -821,6 +821,7 @@ def build_meta() -> dict:
     ]
     coefs.sort(key=lambda x: -abs(x['coef']))
     return {
+        'season': SEASON_YEAR,
         'features': feats,
         'coefficients': coefs,
         'intercept': round(float(ridge.intercept_), 3),
@@ -863,6 +864,14 @@ HTML_TEMPLATE = render_app()
 # "Last, First" flip and the accent strip this used to hand-roll, and additionally
 # collapses curly-vs-straight apostrophes (the Ryan O'Hearn miss, 2026-07-28).
 from plv_clone.utils.name_match import safe_name_key as _norm_audit  # noqa: E402
+
+
+def _pitcher_names() -> pd.DataFrame:
+    """``pitcher`` and ``name`` from this season's counting stats."""
+    path = ROOT / f'data/research/xfp_cache/pitcher_counting_stats_{SEASON_YEAR}.json'
+    if not path.exists():
+        return pd.DataFrame(columns=['pitcher', 'name'])
+    return pd.DataFrame(json.loads(path.read_text(encoding='utf-8')))[['pitcher', 'name']]
 
 
 def _marcel_fp(multiyr: pd.DataFrame, player_id: int, id_col: str,
@@ -927,7 +936,7 @@ def _commentary(player: dict) -> str:
     role = player.get('role')
 
     if player.get('marcel_3yr') is not None and player.get('rank') is None:
-        return (f"On IL or no 2026 sample. 3-year weighted Marcel projects "
+        return (f"On IL or no {SEASON_YEAR} sample. 3-year weighted Marcel projects "
                 f"{player['marcel_3yr']:.2f} FP/start when activated.")
 
     parts = []
@@ -1003,12 +1012,7 @@ def build_team_audit() -> dict:
     rp_sp['key'] = rp_sp['player_name'].apply(_norm_audit)
     sp_lookup = {r['key']: r.to_dict() for _, r in rp_sp.iterrows()}
 
-    pcs_path = ROOT / 'data/research/xfp_cache/pitcher_counting_stats_2026.json'
-    if pcs_path.exists():
-        with open(pcs_path) as f:
-            pcs = pd.DataFrame(json.load(f))[['pitcher', 'name']]
-    else:
-        pcs = pd.DataFrame(columns=['pitcher', 'name'])
+    pcs = _pitcher_names()
     rp_roll = pd.read_csv(ROOT / 'data/research/xfp_cache/rolling_relievers_2018_2026.csv')
     rp_roll = rp_roll[rp_roll['year'] == SEASON_YEAR].sort_values('split_day').drop_duplicates('pitcher', keep='last')
     rp_roll = rp_roll.merge(pcs, on='pitcher', how='left')
@@ -1023,7 +1027,7 @@ def build_team_audit() -> dict:
     h_multiyr = pd.read_csv(ROOT / 'data/research/xfp_cache/hitters_multiyr_2015_2026.csv')
     # 2026 actual YTD totals for hitters (perceived value)
     h_cur = h_multiyr[h_multiyr['year'] == SEASON_YEAR][['batter', 'pa', 'fp_total']].rename(
-        columns={'pa': 'pa_2026', 'fp_total': 'fp_total_2026'})
+        columns={'pa': f'pa_{SEASON_YEAR}', 'fp_total': f'fp_total_{SEASON_YEAR}'})
     if not h_cur.empty:
         rh = rh.merge(h_cur, on='batter', how='left')
         rh_dedup = rh.sort_values(['key', 'pa_to'], ascending=[True, False]).drop_duplicates('key', keep='first')
@@ -1102,7 +1106,7 @@ def build_team_audit() -> dict:
                 out['role'] = 'H'
                 out['ros_fp'] = float(r.get('expected_total_fp_remaining') or 0)
                 # Actual YTD totals from hitters_multiyr 2026 (joined above as fp_total_2026)
-                actual_ytd = r.get('fp_total_2026')
+                actual_ytd = r.get(f'fp_total_{SEASON_YEAR}')
                 if pd.notna(actual_ytd) and actual_ytd:
                     out['ytd_fp'] = float(actual_ytd)
                 else:
@@ -1352,7 +1356,7 @@ def build_advisory_payload():
     pitch matchup weakness."""
     out = {'velocity': [], 'ensemble_hitters_overbull': [], 'ensemble_hitters_underbull': [],
            'ensemble_pitchers_overbull': [], 'ensemble_pitchers_underbull': [],
-           'tto_penalty': [], 'bullpen_2026': [], 'pitch_weakness_top': []}
+           'tto_penalty': [], 'bullpen': [], 'pitch_weakness_top': []}
 
     def _round(d, cols, n=3):
         for k in cols:
@@ -1366,14 +1370,17 @@ def build_advisory_payload():
 
     # 1. SP velocity drop alerts — active 2026 SPs only
     p = out_dir / 'sp_velocity_trend.csv'
-    if p.exists():
-        v = pd.read_csv(p)
-        v = v[v['starts_2026'].fillna(0) > 0]
+    v = pd.read_csv(p) if p.exists() else pd.DataFrame()
+    # A file saved last season has no column for this one: show no alerts then.
+    if f'starts_{SEASON_YEAR}' in v:
+        v = v.rename(columns={f'starts_{SEASON_YEAR}': 'starts_season',
+                              f'last5_{SEASON_YEAR}_velo': 'last5_season_velo'})
+        v = v[v['starts_season'].fillna(0) > 0]
         v = v.sort_values('velo_drop_mph')
-        cols = ['player_name', 'starts_n', 'starts_2026', 'career_velo',
-                'last5_velo', 'last5_2026_velo', 'velo_drop_mph', 'alert', 'last_start_date']
+        cols = ['player_name', 'starts_n', 'starts_season', 'career_velo',
+                'last5_velo', 'last5_season_velo', 'velo_drop_mph', 'alert', 'last_start_date']
         for r in v[cols].head(60).to_dict(orient='records'):
-            out['velocity'].append(_round(r, ['career_velo', 'last5_velo', 'last5_2026_velo', 'velo_drop_mph'], 2))
+            out['velocity'].append(_round(r, ['career_velo', 'last5_velo', 'last5_season_velo', 'velo_drop_mph'], 2))
 
     # 2. Ensemble divergence (hitters)
     p = out_dir / 'projection_ensemble_hitters.csv'
@@ -1428,7 +1435,7 @@ def build_advisory_payload():
         b = b[b['year'] == SEASON_YEAR].sort_values('bullpen_fp_per_ip', ascending=False)
         cols_b = ['team', 'bullpen_fp_per_ip', 'n_rps', 'bullpen_ip']
         for r in b[cols_b].to_dict(orient='records'):
-            out['bullpen_2026'].append(_round(r, ['bullpen_fp_per_ip', 'bullpen_ip'], 3))
+            out['bullpen'].append(_round(r, ['bullpen_fp_per_ip', 'bullpen_ip'], 3))
 
     # 5. Pitch arsenal weakness (top whiff% per pitch group, hitters w/ ≥100 swings)
     p = out_dir / 'batter_pitch_weakness.csv'

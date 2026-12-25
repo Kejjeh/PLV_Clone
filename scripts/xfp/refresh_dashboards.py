@@ -43,6 +43,7 @@ from datetime import datetime
 from pathlib import Path
 
 from plv_clone.paths import ROOT
+from plv_clone.season_calendar import require_season_switch
 XFP_MODEL = ROOT / 'xfp-model'
 SCRIPTS = ROOT / 'scripts' / 'xfp'
 
@@ -177,6 +178,7 @@ def run(label, cmd, cwd=None, timeout=900, env=None):
 
 
 def main():
+    require_season_switch()
     # ESPN snapshot mode for every child step (audit 2026-07-19 F3): one live
     # free_agents(size=2000) pull + one injury-detail sweep feed the whole
     # refresh via short-TTL disk caches (see plv_clone/espn.py and
@@ -241,7 +243,7 @@ def main():
     # loud STALE warning past 5 days. This step keeps the RATE stats current.
     # (Root cause of the 2026-07-08 Jax RP-mislabel: this file sat un-refreshed
     # from 06-06 because it lived only as a manual _oneoff.)
-    ok_fg = run('0.8. Refresh FanGraphs 2026 snapshot (Stuff+/GS) [fail-soft]',
+    ok_fg = run('0.8. Refresh FanGraphs season snapshot (Stuff+/GS) [fail-soft]',
                 'python -X utf8 scripts/_oneoff/fg_2026_current.py',
                 timeout=240)
     if not ok_fg:
@@ -346,13 +348,13 @@ def main():
     # minutes later with no consumer in between — so run them here ONLY when
     # the model rebuild is being skipped (--no-models fast path).
     if args.no_models:
-        run('1.75 (was 1c). Build hitter rolling snapshot cache (weekly cadence 2024-2026)',
+        run('1.75 (was 1c). Build hitter rolling snapshot cache (weekly cadence since 2024)',
             'python -X utf8 scripts/xfp/build_rolling_hitters.py',
             timeout=300)
-        run('1.8 (was 1d). Build SP rolling snapshot cache (weekly cadence 2024-2026)',
+        run('1.8 (was 1d). Build SP rolling snapshot cache (weekly cadence since 2024)',
             'python -X utf8 scripts/xfp/build_rolling_pitchers.py',
             timeout=300)
-        run('1.85 (was 1e). Build RP rolling snapshot cache (weekly cadence 2024-2026)',
+        run('1.85 (was 1e). Build RP rolling snapshot cache (weekly cadence since 2024)',
             'python -X utf8 scripts/xfp/build_rolling_relievers.py',
             timeout=300)
 
@@ -398,7 +400,7 @@ def main():
     run('1.96. Rebuild SP fastball-velocity trend cache (sp_velocity_trend.csv)',
         'python -X utf8 scripts/xfp/sp_velocity_trend.py',
         timeout=300)
-    run('1.97. Rebuild bat-speed trending cache (bat_speed_trending_2026.csv)',
+    run('1.97. Rebuild bat-speed trending cache',
         'python -X utf8 scripts/xfp/research/early_season_trending_2026.py',
         timeout=300)
 
@@ -581,7 +583,7 @@ def main():
     # and the existing CSV remains if this fails (no partial write — atomic
     # temp+rename in the builder).
     ok_sched = run(
-        '2.9. Refresh pitcher_schedule_2026.csv (next 14d probables)',
+        '2.9. Refresh the probable-starter schedule (next 14d)',
         'python -X utf8 scripts/xfp/build_pitcher_schedule.py',
         timeout=180,
     )
@@ -854,15 +856,10 @@ def main():
               'Decision tab will show the "not built today" notice')
 
     # Fail-closed: if player_profiles build fails, skip publish to avoid stale docs.
-    # --payload-only (item 16, 2026-07-04): the shell is now BYTE-STABLE (meta line
-    # renders client-side from the payload), so the daily refresh only rewrites the
-    # ~40MB data.js and skips re-emitting the ~1MB shell. First build (no shell yet)
-    # OR a template change (delete the shell / run without the flag once) does a full
-    # build to republish the shell.
-    _pp_shell = os.path.join(ROOT, 'data', 'outputs', 'player_profiles.html')
-    _pp_flag = ' --payload-only' if os.path.exists(_pp_shell) else ''
+    # --payload-only rewrites the ~40MB data.js, and the shell only when it is
+    # missing or its template changed.
     ok_profiles = run('4.35 (was 4.5). Build player_profiles.html (archetype browser)',
-                      f'python -X utf8 scripts/xfp/build_player_profiles_dashboard.py{_pp_flag}',
+                      'python -X utf8 scripts/xfp/build_player_profiles_dashboard.py --payload-only',
                       timeout=420)   # 40MB embed reads the big rolling CSVs; 120s timed
                       # out on the self-hosted runner and killed the whole refresh.
 

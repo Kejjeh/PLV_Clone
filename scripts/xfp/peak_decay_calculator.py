@@ -31,6 +31,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from plv_clone.league_config import SEASON_YEAR
+
 # ---------------------------------------------------------------------------
 # Repo paths
 # ---------------------------------------------------------------------------
@@ -57,7 +59,7 @@ MIN_BF_FOR_EV = 10            # min batted balls to trust EV measurement
 LOOKBACK_PA = 30              # PA window for process classification pre-peak
 CHECKPOINTS = [30, 60, 90, 120, 150, 180]  # PA checkpoints for survival
 
-HIST_YEARS = list(range(2015, 2026))  # 2015-2025 (not 2026)
+HIST_YEARS = list(range(2015, SEASON_YEAR))  # finished seasons only
 
 # ---------------------------------------------------------------------------
 # Wilson score CI helper
@@ -194,7 +196,7 @@ def _find_peak_windows(df_rolling: pd.DataFrame) -> pd.DataFrame:
     Find all (batter, rn) points where:
       - total career PA at that point >= MIN_CAREER_PA
       - rolling_xwoba is at >= 90th career percentile for that batter
-      - year is <= 2025 (historical)
+      - the season is finished
     Returns df with [batter, rn, rolling_xwoba, career_p90, career_p80, game_year].
     """
     print("  Computing per-batter career percentiles...")
@@ -213,7 +215,7 @@ def _find_peak_windows(df_rolling: pd.DataFrame) -> pd.DataFrame:
     df["is_peak"] = (
         (df["rolling_xwoba"] >= df["career_p90"])
         & (df["rn"] >= MIN_CAREER_PA)
-        & (df["game_year"] <= 2025)
+        & (df["game_year"] < SEASON_YEAR)
     )
 
     peak_windows = df[df["is_peak"]].copy()

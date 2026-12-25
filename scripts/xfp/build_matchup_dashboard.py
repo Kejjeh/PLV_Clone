@@ -223,7 +223,7 @@ def compute_weekly_momentum(bs_h_week: dict, rh3_map: dict,
 from plv_clone.il_states import (  # issue #28 — canonical IL-state sets
     IL_STATES_STRICT, IL_STATES_WITH_DTD, LONG_IL_STATES, IL_PARTIAL_CREDIT)
 from plv_clone.league_config import SEASON_YEAR
-from plv_clone.season_calendar import season_end
+from plv_clone.season_calendar import require_season_switch, season_end
 IL_INJURY_STATES = IL_STATES_WITH_DTD
 IL_LINEUP_SLOTS = frozenset({'IL', 'IL10', 'IL15', 'IL60'})
 
@@ -650,7 +650,7 @@ def load_projections():
               f'sigma set to None (consumers use their fallback): '
               f'{", ".join(sorted(_bad_band))}')
 
-    team_strength = pd.read_csv(CACHE / 'team_strength_2026.csv')
+    team_strength = pd.read_csv(CACHE / f'team_strength_{SEASON_YEAR}.csv')
     team_strength['team'] = team_strength['team'].str.upper()
     ts_map = team_strength.set_index('team')[['bat_index', 'pit_index']].to_dict('index')
 
@@ -743,7 +743,7 @@ def load_lineup_map():
     Last 7 games weighted ×2 vs games 8-21d ago (#7). This catches recent
     demotions/promotions faster than flat L21d modal.
     """
-    parq = CACHE / 'hitter_lineup_appearances_2026.parquet'
+    parq = CACHE / f'hitter_lineup_appearances_{SEASON_YEAR}.parquet'
     try:
         df = pd.read_parquet(parq)
     except Exception as e:
@@ -817,7 +817,7 @@ def load_bat_side_map():
     later by checking opposing pitcher hand, but most platoon math uses
     'L'/'R' so we'd treat S→opposite-of-pitcher).
     """
-    parq = CACHE / 'statcast_2026.parquet'
+    parq = CACHE / f'statcast_{SEASON_YEAR}.parquet'
     if not parq.exists(): return {}
     try:
         import duckdb
@@ -2148,7 +2148,7 @@ def render_2start_gems(schedules_by_team=None, today=None, week_end=None,
 
         # Validated multipliers
         pf_path = CACHE / 'park_factors_2018_2026.csv'
-        ts_path = CACHE / 'team_strength_2026.csv'
+        ts_path = CACHE / f'team_strength_{SEASON_YEAR}.csv'
         pf_map = {}
         try:
             # OWNER (audit 2026-07-04): multi-year VENUE_ERAS-aware pf_R replaces
@@ -2653,7 +2653,7 @@ def _render_closer_tracker_simple():
         cols = closers.columns.tolist()
         for _, r in closers.head(15).iterrows():
             name_col = 'name' if 'name' in cols else ('player_name' if 'player_name' in cols else cols[0])
-            sv_col = 'sv' if 'sv' in cols else ('sv_2026' if 'sv_2026' in cols else 'saves')
+            sv_col = 'sv' if 'sv' in cols else (f'sv_{SEASON_YEAR}' if f'sv_{SEASON_YEAR}' in cols else 'saves')
             team_col = 'team' if 'team' in cols else 'proTeam'
             try:
                 out.append(f'<tr><td>{h(str(r.get(team_col, "?")))}</td>'
@@ -2703,7 +2703,7 @@ def _fetch_team_leaders(team_id, category, limit=5):
     """One MLB Stats API call for a team's season leader board on a stat
     (e.g. 'saves' or 'holds'). Returns list of dicts with name, value."""
     url = (f'https://statsapi.mlb.com/api/v1/teams/{team_id}/leaders?'
-           f'leaderCategories={category}&season=2026&limit={limit}')
+           f'leaderCategories={category}&season={SEASON_YEAR}&limit={limit}')
     try:
         data = _fetch_json(url)
     except Exception as e:
@@ -3482,6 +3482,7 @@ def render_team_table(label, lineup, wtd_score, projections, capped_fp=0,
 
 
 def main():
+    require_season_switch()
     # MA0-MA7 adjuster gating: default OFF for production builds.
     # Set ADJUSTERS_ON=1 environment variable OR pass --with-adjusters to enable.
     import os, argparse

@@ -23,6 +23,7 @@ from scripts.xfp.lib.trend_signal import (hitter_trend_table, pitcher_trend_tabl
                                           hitter_level_table, level_tag_hitter,
                                           tag_hitter, tag_pitcher)
 from plv_clone.utils.name_match import resolve_batter_id, resolve_pitcher_id
+from plv_clone.league_config import SEASON_YEAR
 
 C = Path('data/research/xfp_cache')
 HIT = pd.read_csv(C / 'hitters_multiyr_2015_2026.csv')
@@ -31,7 +32,7 @@ try:
     RPM = pd.read_csv(C / 'relievers_multiyr_2018_2026.csv')
 except Exception:
     RPM = None
-NAMES = HIT.query('year>=2025').drop_duplicates('batter').set_index('batter')['player_name'].to_dict()
+NAMES = HIT[HIT['year'] >= SEASON_YEAR - 1].drop_duplicates('batter').set_index('batter')['player_name'].to_dict()
 
 HT, PT = hitter_trend_table(), pitcher_trend_table()
 LT = hitter_level_table()
@@ -54,16 +55,16 @@ def rid(name, pos, team):
 def card(name, pos, team):
     pid = rid(name, pos, team)
     if pid is None:
-        return f"  {name:<24} — unresolved (collision needs team hint, or no 2026 sample)"
+        return f"  {name:<24} — unresolved (collision needs team hint, or no {SEASON_YEAR} sample)"
     if is_pitcher(pos):
         if pid in PT.index:
             return f"  {name:<24} {tag_pitcher(PT.loc[pid])}"
     else:
         if pid in HT.index:
             return f"  {name:<24} {tag_hitter(HT.loc[pid])}"
-        if pid in LT.index:  # no YoY baseline (rookie / thin '25) — level read fallback
+        if pid in LT.index:  # no YoY baseline (rookie / thin last season) — level read fallback
             return f"  {name:<24} {level_tag_hitter(LT.loc[pid])}"
-    return f"  {name:<24} — no qualifying 2026 sample (IL / small sample)"
+    return f"  {name:<24} — no qualifying {SEASON_YEAR} sample (IL / small sample)"
 
 
 def main():
@@ -104,12 +105,12 @@ def main():
         elif (not is_pitcher(r['position'])) and pid in HT.index:
             rows_h.append((r['player_name'], HT.loc[pid]))
         else:
-            unres.append(f"{r['player_name']} [no 2026 sample]")
+            unres.append(f"{r['player_name']} [no {SEASON_YEAR} sample]")
 
-    print("=== MY HITTERS — 3-axis physical trend (bat speed + swing path + intent, 2026 vs '25) ===")
+    print("=== MY HITTERS — 3-axis physical trend (bat speed + swing path + intent, this season vs last) ===")
     for n, row in sorted(rows_h, key=lambda x: -x[1]['z_comp']):
         print(f"  {n:<24} {tag_hitter(row)}")
-    print("\n=== MY PITCHERS — FB velo trend (2026 vs '25) ===")
+    print("\n=== MY PITCHERS — FB velo trend (this season vs last) ===")
     for n, row in sorted(rows_p, key=lambda x: -x[1]['d_velo']):
         print(f"  {n:<24} {tag_pitcher(row)}")
     if unres:

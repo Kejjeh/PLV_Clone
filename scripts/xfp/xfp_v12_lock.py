@@ -20,6 +20,8 @@ import numpy as np
 import pandas as pd
 import joblib
 
+from plv_clone.league_config import SEASON_YEAR
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -75,7 +77,7 @@ def main():
 
     # Build blended 2026 inputs (V8.1 layer)
     blended = build_blended_inputs(df, V12_FEATS)
-    print(f'\nBlended 2026 inputs: {len(blended)} pitchers')
+    print(f'\nBlended {SEASON_YEAR} inputs: {len(blended)} pitchers')
 
     # Project
     valid = blended.dropna(subset=V12_FEATS).copy()
@@ -84,7 +86,7 @@ def main():
     # Pull V11 projections for side-by-side comparison
     v11_proj = pd.read_csv(ROOT / 'data' / 'outputs' / 'xfp_v11_projections.csv')
     v11_keep = ['pitcher', 'player_name', 'xfp_v11', 'xfp_v8_5',
-                'gs_2026', 'fp_per_start_actual_2026', 'k_pct_2026',
+                f'gs_{SEASON_YEAR}', f'fp_per_start_actual_{SEASON_YEAR}', f'k_pct_{SEASON_YEAR}',
                 'stuff_xfp', 'ip_premium', 'rolling_ip_last5', 'ip_trend',
                 'ip_trend_score', 'v11_has_pitching_plus']
     v11_keep = [c for c in v11_keep if c in v11_proj.columns]
@@ -132,15 +134,15 @@ def main():
     print(f'Reload verify: max diff {diff:.2e} ✓')
 
     # P13.5 — Archetype spot-check
-    print('\n=== P13.5: Archetype spot-check (V12 vs V11 vs actual 2026) ===')
+    print(f'\n=== P13.5: Archetype spot-check (V12 vs V11 vs actual {SEASON_YEAR}) ===')
     for name in ARCHETYPES:
         rec = out[out['player_name'].astype(str).str.contains(name, na=False)]
         if rec.empty:
             print(f'  {name:16s}: not found')
             continue
         r = rec.iloc[0]
-        actual = r.get('fp_per_start_actual_2026')
-        gs = r.get('gs_2026')
+        actual = r.get(f'fp_per_start_actual_{SEASON_YEAR}')
+        gs = r.get(f'gs_{SEASON_YEAR}')
         actual_str = f'{actual:5.2f} (gs={int(gs)})' if pd.notna(actual) and pd.notna(gs) else '—'
         print(f'  {r["player_name"]:25s} V11={r["xfp_v11"]:5.2f} → V12={r["xfp_v12"]:5.2f} '
               f'Δ={r["delta_v12_v11"]:+.2f}  rank: {r["rank_v11"]}→{r["rank_v12"]}  actual={actual_str}')
@@ -153,7 +155,9 @@ def main():
     print('\n=== Biggest V12 → V11 changes (top 8 each direction) ===')
     print('\nDOWN (V12 lower than V11 — IL history hurts):')
     drops = out.dropna(subset=['xfp_v11']).nsmallest(8, 'delta_v12_v11')
-    show_cols = ['player_name', 'xfp_v11', 'xfp_v12', 'delta_v12_v11', 'il_60_stints_lag1', 'fp_per_start_actual_2026', 'gs_2026']
+    show_cols = ['player_name', 'xfp_v11', 'xfp_v12', 'delta_v12_v11', 'il_60_stints_lag1', f'fp_per_start_actual_{SEASON_YEAR}', f'gs_{SEASON_YEAR}']
+    # The V11 file is frozen at 2026, so it has no actuals for a later season.
+    show_cols = [c for c in show_cols if c in out.columns]
     print(drops[show_cols].to_string(index=False))
     print('\nUP (V12 higher than V11 — clean IL history bonus):')
     ups = out.dropna(subset=['xfp_v11']).nlargest(8, 'delta_v12_v11')

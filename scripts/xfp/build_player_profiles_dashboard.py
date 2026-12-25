@@ -1206,12 +1206,17 @@ def build_payload():
 from _player_profiles_template import render_page  # noqa: E402
 
 
+def _shell_changed(html: str) -> bool:
+    """True if the shell on disk is missing or came from another template."""
+    return not OUT_LOCAL.exists() or OUT_LOCAL.read_text(encoding='utf-8') != html
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument('--payload-only', action='store_true',
-                    help='rewrite only the data file (daily refresh path); '
-                         'skip regenerating the shell HTML')
+                    help='daily refresh path: rewrite the data file, and the '
+                         'shell HTML only if the template changed')
     ap.add_argument('--embed', action='store_true',
                     help='legacy single-file build (payload inline in the HTML)')
     args = ap.parse_args()
@@ -1247,20 +1252,19 @@ def main():
         print('Done.', flush=True)
         return
 
-    # Split build (default 2026-07-04): data file always; shell unless --payload-only.
+    # Split build (default 2026-07-04): data file always; shell if new or changed.
     from _player_profiles_template import render_data_js
     data_js = render_data_js(payload)
     data_local.write_text(data_js, encoding='utf-8')
     print(f'  wrote {data_local}  ({len(data_js):,} bytes)', flush=True)
 
-    if not args.payload_only:
-        html = render_page(payload, external_data_src=DATA_NAME)
+    # The shell reads the data file by key, so a template change has to reach the
+    # page with the data that goes with it. It holds no daily values: on most days
+    # it is unchanged and --payload-only leaves it alone.
+    html = render_page(payload, external_data_src=DATA_NAME)
+    if not args.payload_only or _shell_changed(html):
         OUT_LOCAL.write_text(html, encoding='utf-8')
         print(f'  wrote {OUT_LOCAL}  ({len(html):,} bytes shell)', flush=True)
-    elif not OUT_LOCAL.exists():
-        _fail('--payload-only but no existing shell HTML — run a full build first')
-
-    if not args.payload_only:
         _publish(OUT_LOCAL, OUT_PUB, 50_000)
     _publish(data_local, data_pub, 1_000_000)
 

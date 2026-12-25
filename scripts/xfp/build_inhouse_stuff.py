@@ -37,10 +37,10 @@ import pandas as pd
 from plv_clone.league_config import SEASON_YEAR
 
 ROOT = Path(__file__).resolve().parents[2]
-FG_CSV = ROOT / 'data' / 'research' / 'fg_asof' / 'fg_pit_2026_current.csv'
+FG_CSV = ROOT / 'data' / 'research' / 'fg_asof' / f'fg_pit_{SEASON_YEAR}_current.csv'
 ARCH_CSV = ROOT / 'data' / 'research' / 'sp_ratings_master.csv'
-PLV_CSV = ROOT / 'data' / 'outputs' / 'pitcher_plv_targets_2026.csv'
-OUT_CSV = ROOT / 'data' / 'research' / 'fg_asof' / 'stuff_inhouse_2026.csv'
+PLV_CSV = ROOT / 'data' / 'outputs' / f'pitcher_plv_targets_{SEASON_YEAR}.csv'
+OUT_CSV = ROOT / 'data' / 'research' / 'fg_asof' / f'stuff_inhouse_{SEASON_YEAR}.csv'
 
 SEASON = SEASON_YEAR
 PLV_MIN_PITCHES = 200
@@ -82,7 +82,11 @@ def main() -> int:
     arch['pitcher'] = arch['pitcher'].astype(int)
 
     # ---- source 2: PLV per-pitcher (nightly board) ---------------------
-    plv = pd.read_csv(PLV_CSV, usecols=['pitcher', 'player_name', 'pitches', 'plv'])
+    # The PLV chain is dormant (ADR-0009), so a new season has no board. The
+    # archetype source carries the fallback alone then.
+    plv_cols = ['pitcher', 'player_name', 'pitches', 'plv']
+    plv = (pd.read_csv(PLV_CSV, usecols=plv_cols) if PLV_CSV.exists()
+           else pd.DataFrame(columns=plv_cols))
     plv = plv[plv['pitches'] >= PLV_MIN_PITCHES].dropna(subset=['plv']).copy()
     plv['pitcher'] = plv['pitcher'].astype(int)
 

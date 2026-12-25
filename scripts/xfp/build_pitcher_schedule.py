@@ -27,7 +27,7 @@ def _warn(section, exc):
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
-OUT = CACHE / 'pitcher_schedule_2026.csv'
+OUT = CACHE / f'pitcher_schedule_{SEASON_YEAR}.csv'
 
 DAYS_AHEAD = 14
 MAX_STARTS_PER_PITCHER = 2

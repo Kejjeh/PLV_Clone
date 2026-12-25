@@ -47,9 +47,10 @@ import pandas as pd
 
 from plv_clone.paths import ROOT
 from plv_clone.league_config import MY_TEAM_NAME
+from plv_clone.league_config import SEASON_YEAR
 
 PLAN_DIR = ROOT / 'data' / 'research' / 'churn_plans'
-SCHED_CSV = ROOT / 'data' / 'research' / 'xfp_cache' / 'pitcher_schedule_2026.csv'
+SCHED_CSV = ROOT / 'data' / 'research' / 'xfp_cache' / f'pitcher_schedule_{SEASON_YEAR}.csv'
 ET = ZoneInfo('America/New_York')
 
 

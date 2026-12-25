@@ -81,6 +81,7 @@ def _live_gs_from_boxscore():
 # as a FREE AGENT (2026-07-28). NOT join_key — that one sorts tokens and drops
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _norm  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 
 def _last_init_key(norm_name: str):
@@ -160,7 +161,7 @@ def fit_model():
 
 
 def load_2026():
-    fpath = FG / "fg_pit_2026_current.csv"
+    fpath = FG / f"fg_pit_{SEASON_YEAR}_current.csv"
     age = _warn_if_fg_stale(fpath)
     d = pd.read_csv(fpath)
     d["gs"] = pd.to_numeric(d["gs"], errors="coerce")
@@ -179,7 +180,7 @@ def load_2026():
     # `stuff_source` provenance: fg | arch | plv | fg_frozen.
     d["stuff_source"] = "fg"
     if age is not None and age > FG_STALE_DAYS:
-        inh_path = FG / "stuff_inhouse_2026.csv"
+        inh_path = FG / f"stuff_inhouse_{SEASON_YEAR}.csv"
         try:
             inh = pd.read_csv(inh_path)[
                 ["mlb_id", "stuff_plus_inhouse", "stuff_source"]
@@ -203,7 +204,7 @@ def load_2026():
                       "scripts/xfp/build_inhouse_stuff.py", file=sys.stderr)
             d = d.drop(columns=["stuff_plus_inhouse", "_inh_src"])
         except OSError:
-            print("WARN: FG stale AND stuff_inhouse_2026.csv missing — "
+            print(f"WARN: FG stale AND stuff_inhouse_{SEASON_YEAR}.csv missing — "
                   "stuff_plus stays frozen. Run "
                   "scripts/xfp/build_inhouse_stuff.py", file=sys.stderr)
     # Reconcile GS/apps from the daily boxscore so the SP gate is NEVER driven
@@ -247,7 +248,7 @@ def build():
 def main():
     d, n_train = build()
     print(f"Model: Ridge on {n_train} SP-seasons (2021-25, as-of-June-6 -> RoS). "
-          f"2026 SP pool: {len(d)} (>= {MIN_GS} GS).\n")
+          f"{SEASON_YEAR} SP pool: {len(d)} (>= {MIN_GS} GS).\n")
 
     has_own = (d["own"] != "").any()
     fmt = lambda r: (f"{r.player_name_fg:<21}{(r.own if has_own else str(r.team))[:15]:<16}"

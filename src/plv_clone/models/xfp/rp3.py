@@ -39,8 +39,8 @@ ROLLING_CSV = ROOT / 'data' / 'research' / 'xfp_cache' / 'rolling_pitchers_2018_
 MULTIYR_CSV = ROOT / 'data' / 'research' / 'xfp_cache' / 'sp_multiyr_2015_2025.csv'
 IL_CSV      = ROOT / 'data' / 'research' / 'xfp_cache' / 'il_split_features_2018_2026.csv'
 ROS_SCHED_CSV = ROOT / 'data' / 'research' / 'xfp_cache' / 'ros_schedule_features_2018_2026.csv'
-TEAM_STR_CSV  = ROOT / 'data' / 'research' / 'xfp_cache' / 'team_strength_2026.csv'
-SCHEDULE_CSV  = ROOT / 'data' / 'research' / 'xfp_cache' / 'pitcher_schedule_2026.csv'
+TEAM_STR_CSV  = ROOT / 'data' / 'research' / 'xfp_cache' / f'team_strength_{SEASON_YEAR}.csv'
+SCHEDULE_CSV  = ROOT / 'data' / 'research' / 'xfp_cache' / f'pitcher_schedule_{SEASON_YEAR}.csv'
 MILB_PRIORS_CSV = ROOT / 'data' / 'outputs' / 'xfp_milb_pitcher_priors_2026.csv'
 # Third name-source tier (audit 2026-08-01, T29). The boxscore bridge
 # (scripts/xfp/refresh_boxscores.py, refresh step 1.5) is mlbam-keyed and carries
@@ -641,7 +641,7 @@ def main():
     print(f'\nWrote {MODEL_PKL}')
 
     # Slump-precedent merge (rolling-window career comparison vs current 2026)
-    slump_path = ROOT / 'data' / 'outputs' / 'slump_precedent_sps_2026.csv'
+    slump_path = ROOT / 'data' / 'outputs' / f'slump_precedent_sps_{SEASON_YEAR}.csv'
     if slump_path.exists():
         sp_slump = pd.read_csv(slump_path)[
             ['pitcher', 'pct_rank', 'n_comparable', 'bounce_pct',

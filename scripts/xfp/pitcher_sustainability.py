@@ -1,6 +1,6 @@
 """Pitcher sustainability decomposition.
 
-For each pitcher, decomposes the 2026 vs prior-year FP/start change into
+For each pitcher, decomposes the current vs prior-year FP/start change into
 skill-attributable (sustainable) vs luck-attributable (regression-prone)
 components, using cached Statcast metrics from sp_multiyr.csv.
 
@@ -19,7 +19,7 @@ Bucket logic:
   LEGIT     — ≥7/9 markers favorable AND fp_per_start change ≥ 2.0
   IMPROVING — 5-6/9 favorable, moderate fp_per_start change
   STABLE    — abs(fp_per_start change) < 2.0 (no real story to tell)
-  REGRESS   — 2026 fp_per_start materially worse than prior
+  REGRESS   — this season's fp_per_start materially worse than prior
   NOISE     — ≤3/9 favorable but fp_per_start higher (likely BABIP fluke)
 
 Usage:
@@ -27,7 +27,7 @@ Usage:
         --players "Kyle Harrison,Framber Valdez,Will Warren"
 
     python scripts/xfp/pitcher_sustainability.py --scope my-roster
-    python scripts/xfp/pitcher_sustainability.py --scope fa-pool --min-2026-fp 10
+    python scripts/xfp/pitcher_sustainability.py --scope fa-pool --min-season-fp 10
 """
 from __future__ import annotations
 import argparse
@@ -65,6 +65,7 @@ MARKERS = [
 # byte-identical to join_key; import the canonical seam so a collision/normalization
 # fix lands once for every skill.
 from plv_clone.utils.name_match import join_key as _norm
+from plv_clone.league_config import SEASON_YEAR
 # Fully-qualified so it resolves both as a direct script AND when imported via the
 # package path (league_wide_full_audit) — ROOT is on sys.path (above), scripts/xfp
 # is not guaranteed to be. (Import-path fix, 2026-06-21.)
@@ -119,56 +120,56 @@ def load_pitcher_rows(sp: pd.DataFrame, name: str):
     return {int(r['year']): r for _, r in rows.iterrows()}
 
 
-def pick_baseline_year(rows: dict, current_year: int = 2026) -> int | None:
+def pick_baseline_year(rows: dict, current_year: int = SEASON_YEAR) -> int | None:
     """Most-recent prior year before `current_year`. None if no prior."""
     priors = sorted([y for y in rows if y < current_year], reverse=True)
     return priors[0] if priors else None
 
 
-MIN_2026_STARTS_FOR_CLASSIFY = 5  # below this, fall back to prior-2-year trajectory
+MIN_CURRENT_STARTS_FOR_CLASSIFY = 5  # below this, fall back to prior-2-year trajectory
 
 
 def classify(rows: dict) -> dict:
     """Return per-pitcher dict with marker analysis + bucket verdict."""
-    # Special-case: 2026 missing or n_2026 too small → use last 2 prior years
+    # Special-case: this season missing or n_season too small → use last 2 prior years
     # as the comparison (skill trajectory) and flag the limitation.
-    n_2026 = int(rows[2026]['gs']) if 2026 in rows else 0
-    if 2026 not in rows or n_2026 < MIN_2026_STARTS_FOR_CLASSIFY:
+    n_season = int(rows[SEASON_YEAR]['gs']) if SEASON_YEAR in rows else 0
+    if SEASON_YEAR not in rows or n_season < MIN_CURRENT_STARTS_FOR_CLASSIFY:
         # Fall back to most-recent-pair comparison
-        prior_years = sorted([y for y in rows if y < 2026], reverse=True)
+        prior_years = sorted([y for y in rows if y < SEASON_YEAR], reverse=True)
         if len(prior_years) < 2:
-            if 2026 not in rows:
-                return {'bucket': 'NO_2026_DATA',
-                        'verdict': 'no 2026 starts in cache (likely post-IL or new callup with n<3)'}
+            if SEASON_YEAR not in rows:
+                return {'bucket': 'NO_CURRENT_DATA',
+                        'verdict': f'no {SEASON_YEAR} starts in cache (likely post-IL or new callup with n<3)'}
             return {'bucket': 'NO_BASELINE',
-                    'verdict': 'only 2026 data — no prior year to compare',
-                    'current_year': 2026, 'gs_2026': n_2026,
-                    'fp_2026': float(rows[2026]['fp_per_start_actual']),
-                    'velo_2026': float(rows[2026]['avg_velo']),
-                    'k_pct_2026': float(rows[2026]['k_pct'])}
+                    'verdict': f'only {SEASON_YEAR} data — no prior year to compare',
+                    'current_year': SEASON_YEAR, 'gs_season': n_season,
+                    'fp_season': float(rows[SEASON_YEAR]['fp_per_start_actual']),
+                    'velo_season': float(rows[SEASON_YEAR]['avg_velo']),
+                    'k_pct_season': float(rows[SEASON_YEAR]['k_pct'])}
         # Use latest two prior years as "current vs prior" — describes skill
-        # trajectory pre-2026 even if 2026 sample is too small
+        # prior trajectory even if this season's sample is too small
         cur_year = prior_years[0]
         base_year = prior_years[1]
         cur = rows[cur_year]
         prior = rows[base_year]
-        small_2026_note = (f' (2026 sample n={n_2026} too small; '
-                           f'using {cur_year} vs {base_year} as proxy)') if 2026 in rows else ''
+        small_sample_note = (f' ({SEASON_YEAR} sample n={n_season} too small; '
+                           f'using {cur_year} vs {base_year} as proxy)') if SEASON_YEAR in rows else ''
     else:
-        cur = rows[2026]
+        cur = rows[SEASON_YEAR]
         base_year = pick_baseline_year(rows)
         if base_year is None:
             return {
                 'bucket': 'NO_BASELINE',
-                'verdict': 'only 2026 data — no prior year to compare',
-                'current_year': 2026, 'gs_2026': n_2026,
-                'fp_2026': float(cur['fp_per_start_actual']),
-                'velo_2026': float(cur['avg_velo']),
-                'k_pct_2026': float(cur['k_pct']),
+                'verdict': f'only {SEASON_YEAR} data — no prior year to compare',
+                'current_year': SEASON_YEAR, 'gs_season': n_season,
+                'fp_season': float(cur['fp_per_start_actual']),
+                'velo_season': float(cur['avg_velo']),
+                'k_pct_season': float(cur['k_pct']),
             }
         prior = rows[base_year]
-        small_2026_note = ''
-        cur_year = 2026
+        small_sample_note = ''
+        cur_year = SEASON_YEAR
 
     marker_results = []
     n_favorable = 0
@@ -215,26 +216,26 @@ def classify(rows: dict) -> dict:
     skill_attributable = skill_fp_k + skill_fp_bb + skill_fp_barrel
     luck_attributable = fp_delta - skill_attributable
 
-    # If we fell back to prior-2-year comparison, also surface the actual 2026
+    # If we fell back to prior-2-year comparison, also surface this season's actual
     # value so the user knows what the small sample is reporting
-    actual_2026 = (float(rows[2026]['fp_per_start_actual'])
-                   if 2026 in rows and int(rows[2026]['gs']) > 0 else None)
-    actual_2026_n = int(rows[2026]['gs']) if 2026 in rows else 0
+    actual_season = (float(rows[SEASON_YEAR]['fp_per_start_actual'])
+                   if SEASON_YEAR in rows and int(rows[SEASON_YEAR]['gs']) > 0 else None)
+    actual_season_n = int(rows[SEASON_YEAR]['gs']) if SEASON_YEAR in rows else 0
 
     return {
         'bucket': bucket,
         'base_year': base_year, 'cur_year': cur_year,
-        'gs_prior': int(prior['gs']), 'gs_2026': int(cur['gs']),
+        'gs_prior': int(prior['gs']), 'gs_season': int(cur['gs']),
         'fp_prior': float(prior['fp_per_start_actual']),
-        'fp_2026': float(cur['fp_per_start_actual']),
+        'fp_season': float(cur['fp_per_start_actual']),
         'fp_delta': fp_delta,
         'n_favorable': n_favorable, 'n_material': n_material,
         'skill_attributable': skill_attributable,
         'luck_attributable': luck_attributable,
         'markers': marker_results,
-        'small_2026_note': small_2026_note,
-        'actual_2026_fp': actual_2026,
-        'actual_2026_n': actual_2026_n,
+        'small_sample_note': small_sample_note,
+        'actual_season_fp': actual_season,
+        'actual_season_n': actual_season_n,
     }
 
 
@@ -256,7 +257,7 @@ def staleness_score(mlbam: int | None, rp3_per_start: float | None,
         from sp_bench_mc import fetch_pitcher_starts_multi_year
     except Exception:
         return None
-    starts = fetch_pitcher_starts_multi_year(mlbam, years=(2026,),
+    starts = fetch_pitcher_starts_multi_year(mlbam, years=(SEASON_YEAR,),
                                               limit=last_n_starts)
     if len(starts) < 3:
         return None
@@ -283,9 +284,9 @@ def divergence_signal(my_ev: float, rp3_per_start: float, bucket: str) -> tuple[
 
 def ros_expectation(c: dict) -> dict:
     """Bayesian ROS bull/base/bear — shared math in verdict_tiers (C4)."""
-    if c['bucket'] in ('NO_2026_DATA', 'NO_BASELINE'):
+    if c['bucket'] in ('NO_CURRENT_DATA', 'NO_BASELINE'):
         return {}
-    return _vt_ros(c['bucket'], c['fp_2026'], c['fp_prior'])
+    return _vt_ros(c['bucket'], c['fp_season'], c['fp_prior'])
 
 
 # ─── Roster / FA scope helpers ────────────────────────────────────────
@@ -297,21 +298,21 @@ def get_my_sp_names() -> list[str]:
     return sps['player_name'].tolist()
 
 
-def get_fa_sp_names(min_2026_fp: float, sp_multiyr: pd.DataFrame) -> list[str]:
-    """Return FA SP names whose 2026 fp_per_start ≥ min_2026_fp."""
+def get_fa_sp_names(min_season_fp: float, sp_multiyr: pd.DataFrame) -> list[str]:
+    """Return FA SP names whose current fp_per_start ≥ min_season_fp."""
     from plv_clone.league_state import LeagueState
     ls = LeagueState()
     fa_df = ls.available_fa(position='SP')
     fa_sps = fa_df['player_name'].tolist()
-    # Filter by 2026 fp/start floor via sp_multiyr
+    # Filter by current fp/start floor via sp_multiyr
     sp = sp_multiyr.copy()
     sp['_nk'] = sp['player_name'].map(_norm)
-    cur_yr = sp[sp['year'] == 2026]
+    cur_yr = sp[sp['year'] == SEASON_YEAR]
     by_nk = {r['_nk']: r for _, r in cur_yr.iterrows()}
     qualified = []
     for n in fa_sps:
         r = by_nk.get(_norm(n))
-        if r is not None and float(r['fp_per_start_actual']) >= min_2026_fp:
+        if r is not None and float(r['fp_per_start_actual']) >= min_season_fp:
             qualified.append((n, float(r['fp_per_start_actual'])))
     qualified.sort(key=lambda x: -x[1])
     return [n for n, _ in qualified]
@@ -321,7 +322,7 @@ def get_fa_sp_names(min_2026_fp: float, sp_multiyr: pd.DataFrame) -> list[str]:
 BUCKET_EMOJI = {
     'LEGIT': '✓✓ LEGIT', 'IMPROVING': '✓  IMPROV', 'STABLE': '·  STABLE',
     'MIXED': '~  MIXED', 'NOISE': '?  NOISE', 'BAD_LUCK': '!  UNLUCKY',
-    'REGRESS': 'x  REGRES', 'NO_2026_DATA': '— no 26', 'NO_BASELINE': '— no prior',
+    'REGRESS': 'x  REGRES', 'NO_CURRENT_DATA': '— no 26', 'NO_BASELINE': '— no prior',
 }
 
 
@@ -343,23 +344,23 @@ def print_per_pitcher(name: str, c: dict, ros: dict, rp3_info: dict | None):
     sigma_str = f" σ={rp3_sigma:.2f}" if rp3_sigma is not None else ""
     print(f"  rp3 per_start (schedule-adjusted): {rp3_str}{sigma_str}  ← validated model (headline)")
     print(f"  Bucket: {BUCKET_EMOJI.get(bucket, bucket)}  ← confidence layer on rp3")
-    if bucket in ('NO_2026_DATA', 'NO_BASELINE'):
+    if bucket in ('NO_CURRENT_DATA', 'NO_BASELINE'):
         print(f"  {c.get('verdict','')}")
-        if 'fp_2026' in c:
-            print(f"  2026 (n={c.get('gs_2026','?')}): "
-                  f"FP/start={c['fp_2026']:.1f}  velo={c.get('velo_2026',0):.1f}  "
-                  f"K%={c.get('k_pct_2026',0):.3f}")
+        if 'fp_season' in c:
+            print(f"  {SEASON_YEAR} (n={c.get('gs_season','?')}): "
+                  f"FP/start={c['fp_season']:.1f}  velo={c.get('velo_season',0):.1f}  "
+                  f"K%={c.get('k_pct_season',0):.3f}")
         return
-    note = c.get('small_2026_note', '')
+    note = c.get('small_sample_note', '')
     if note:
         print(f"  ⚠ {note.strip(' (').rstrip(')')}")
     print(f"  {c['base_year']} (n={c['gs_prior']}): FP/start={c['fp_prior']:.1f}")
-    print(f"  {c['cur_year']} (n={c['gs_2026']}): FP/start={c['fp_2026']:.1f}  "
+    print(f"  {c['cur_year']} (n={c['gs_season']}): FP/start={c['fp_season']:.1f}  "
           f"Δ={c['fp_delta']:+.1f}  ({c['n_material']}/{len(c['markers'])} skills materially favorable)")
-    if c.get('actual_2026_fp') is not None and c['cur_year'] != 2026:
-        print(f"  2026 actual (n={c['actual_2026_n']}): FP/start={c['actual_2026_fp']:.1f}  "
+    if c.get('actual_season_fp') is not None and c['cur_year'] != SEASON_YEAR:
+        print(f"  {SEASON_YEAR} actual (n={c['actual_season_n']}): FP/start={c['actual_season_fp']:.1f}  "
               f"(small sample — not used in classification)")
-    print(f"  {'Metric':<11} {'Prior':>8} {'2026':>8} {'Δ':>8}  {'Sign':<3}")
+    print(f"  {'Metric':<11} {'Prior':>8} {f'{SEASON_YEAR}':>8} {'Δ':>8}  {'Sign':<3}")
     for m in c['markers']:
         sign = '✓' if m['favorable'] and m['material'] else ('·' if m['favorable'] else '✗')
         delta_str = f"{m['delta']:+.3f}" if m['label'] != 'Velo (mph)' else f"{m['delta']:+.2f}"
@@ -382,7 +383,7 @@ def print_per_pitcher(name: str, c: dict, ros: dict, rp3_info: dict | None):
 
 def print_summary_table(results: list[dict]):
     print(f'\n\n=== SUMMARY (sorted by rp3 per_start desc) ===')
-    print(f'{"Pitcher":<22} {"rp3":>6} {"Sus":<11} {"Bucket":<12} {"2026":>6} {"Skill":>6} {"Signal":<14}')
+    print(f'{"Pitcher":<22} {"rp3":>6} {"Sus":<11} {"Bucket":<12} {f"{SEASON_YEAR}":>6} {"Skill":>6} {"Signal":<14}')
     print('-' * 95)
     for r in results:
         cls = r['classification']
@@ -390,9 +391,9 @@ def print_summary_table(results: list[dict]):
         rp3_info = r.get('rp3') or {}
         rp3_ps = rp3_info.get('per_start')
         rp3_str = f"{rp3_ps:.2f}" if rp3_ps is not None else "  n/a"
-        if bucket in ('NO_2026_DATA', 'NO_BASELINE'):
+        if bucket in ('NO_CURRENT_DATA', 'NO_BASELINE'):
             print(f"{r['name']:<22} {rp3_str:>6} {'n/a':<11} {BUCKET_EMOJI[bucket]:<12} "
-                  f"{cls.get('fp_2026', 0):>6.1f} {'n/a':>6} {'NO_RP3' if rp3_ps is None else '·  AGREE'}")
+                  f"{cls.get('fp_season', 0):>6.1f} {'n/a':>6} {'NO_RP3' if rp3_ps is None else '·  AGREE'}")
             continue
         ros = r.get('ros', {})
         my_ev = ros.get('ev', 0)
@@ -404,7 +405,7 @@ def print_summary_table(results: list[dict]):
         sig_label = SIGNAL_PREFIX.get(sig, sig).strip()
         skill_str = f"{cls.get('skill_attributable', 0):+.1f}"
         print(f"{r['name']:<22} {rp3_str:>6} {sus_str:<11} {BUCKET_EMOJI[bucket]:<12} "
-              f"{cls['fp_2026']:>6.1f} {skill_str:>6} {sig_label:<14}")
+              f"{cls['fp_season']:>6.1f} {skill_str:>6} {sig_label:<14}")
 
 
 def main():
@@ -412,8 +413,8 @@ def main():
     g = parser.add_mutually_exclusive_group(required=True)
     g.add_argument('--players', help='Comma-separated pitcher names')
     g.add_argument('--scope', choices=['my-roster', 'fa-pool'])
-    parser.add_argument('--min-2026-fp', type=float, default=10.0,
-                        help='Min 2026 fp/start floor for FA pool scope (default 10)')
+    parser.add_argument('--min-season-fp', type=float, default=10.0,
+                        help=f'Min {SEASON_YEAR} fp/start floor for FA pool scope (default 10)')
     parser.add_argument('--brief', action='store_true',
                         help='Skip per-pitcher detail; summary table only')
     args = parser.parse_args()
@@ -427,8 +428,8 @@ def main():
         names = get_my_sp_names()
         print(f'My roster SPs (healthy, n={len(names)}): {names}')
     else:  # fa-pool
-        names = get_fa_sp_names(args.min_2026_fp, sp)
-        print(f'FA pool SPs with 2026 FP/start >= {args.min_2026_fp} '
+        names = get_fa_sp_names(args.min_season_fp, sp)
+        print(f'FA pool SPs with {SEASON_YEAR} FP/start >= {args.min_season_fp} '
               f'(n={len(names)}): {names[:20]}{"..." if len(names)>20 else ""}')
 
     # MLBAM lookup helper (for staleness scoring)
@@ -480,7 +481,7 @@ def main():
                 skill_attributable=cls.get('skill_attributable'),
                 luck_attributable=cls.get('luck_attributable'),
                 staleness_score=(stale or {}).get('score'),
-                n_2026=cls.get('gs_2026'),
+                n_season=cls.get('gs_season'),
             )
         except Exception as e:
             pass  # silent — logging is best-effort
@@ -493,7 +494,7 @@ def main():
         ros = r.get('ros', {})
         if ros and 'ev' in ros:
             return -ros['ev']
-        return -r['classification'].get('fp_2026', 0)
+        return -r['classification'].get('fp_season', 0)
     results.sort(key=sort_key)
     print_summary_table(results)
 

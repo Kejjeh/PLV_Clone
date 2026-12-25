@@ -45,6 +45,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from plv_clone.league_config import SEASON_YEAR
+
 # Windows-safe console (cp1252 chokes on the check/warn glyphs)
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -77,7 +79,7 @@ TARGETS = {
             'data/outputs/xfp_rp3_projections.csv',
             'data/outputs/xfp_rprs2_projections.csv',
         ],
-        'inputs': ROLLING + ['data/research/xfp_cache/pitcher_counting_stats_2026.json'],
+        'inputs': ROLLING + [f'data/research/xfp_cache/pitcher_counting_stats_{SEASON_YEAR}.json'],
     },
     'volume': {
         'commands': [

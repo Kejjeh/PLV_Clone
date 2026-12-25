@@ -23,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from plv_clone.league_config import MY_TEAM_NAME
+from plv_clone.league_config import SEASON_YEAR
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -256,7 +257,7 @@ def _context_block(sp) -> str:
     if nodata:
         names = ", ".join(h(str(r["name"])) for r, _ in nodata)
         nod = (f'<div class="legend">+ {len(nodata)} talent_prior arms with no '
-               f"2026 Statcast (deep IL / pre-debut): {names}</div>")
+               f"{SEASON_YEAR} Statcast (deep IL / pre-debut): {names}</div>")
     return (
         '<h2>Statcast context <span class="totals">talent_prior · '
         f"{len(scored)} with data · {len(nodata)} no-Statcast · display-only"

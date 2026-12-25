@@ -64,6 +64,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts" / "xfp"))
 
 from plv_clone.utils.name_match import safe_name_key as nk  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 # Sample minimums, in each metric's OWN denominator (2026-07-29 study).
 MIN_BIP_CONTACT = 50      # hard-hit / barrel
@@ -80,7 +81,7 @@ STEP_MPH = 0.75           # a YoY step big enough to call a step
 
 
 def _load_bat_speed() -> pd.DataFrame:
-    t = pd.read_csv(ROOT / "data/research/bat_speed_trending_2026.csv")
+    t = pd.read_csv(ROOT / f"data/research/bat_speed_trending_{SEASON_YEAR}.csv")
     t = t.rename(columns={"Unnamed: 0": "batter"})
     t["batter"] = pd.to_numeric(t["batter"], errors="coerce")
     t = t.dropna(subset=["batter"])

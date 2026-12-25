@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 sys.path.insert(0, str(ROOT))
 
 import duckdb
@@ -26,8 +27,8 @@ import duckdb
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-PARQUET_2025 = str(ROOT / "data/research/xfp_cache/statcast_2025.parquet")
-PARQUET_2026 = str(ROOT / "data/research/xfp_cache/statcast_2026.parquet")
+PARQUET_2025 = str(ROOT / f"data/research/xfp_cache/statcast_{SEASON_YEAR - 1}.parquet")
+PARQUET_2026 = str(ROOT / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet")
 
 SLUMP_THRESHOLD = 0.320   # rolling-30 first dips below → slump start
 TRAJ_SAMPLE_POINTS = 10   # target number of trajectory points to return
@@ -258,7 +259,7 @@ def _compute_pitch_mix(
     )
 
     return {
-        "2026_szn": szn_data,
+        "season": szn_data,
         "l21d":     l21d_data,
         "shift_flag": shift_flag,
         "shift_note": shift_note,
@@ -382,8 +383,8 @@ def batch_slump_trajectory(batter_ids: list[int]) -> dict[int, dict]:
         slump_source, slump_note = _classify_slump_source(base_stats, szn_stats, l21d_stats)
 
         k_decomp = {
-            "2025":        {k: v for k, v in base_stats.items() if k != "pa"},
-            "2026_szn":    {k: v for k, v in szn_stats.items()  if k != "pa"},
+            "prior":        {k: v for k, v in base_stats.items() if k != "pa"},
+            "season":    {k: v for k, v in szn_stats.items()  if k != "pa"},
             "l21d":        {k: v for k, v in l21d_stats.items() if k != "pa"},
             "slump_source":      slump_source,
             "slump_source_note": slump_note,
@@ -445,7 +446,7 @@ if __name__ == "__main__":
 
         # K-decomp
         print(f"\n  K-Decomp:")
-        for window in ("2025", "2026_szn", "l21d"):
+        for window in ("prior", "season", "l21d"):
             w = kd.get(window, {})
             print(f"    {window:10s}  K%={w.get('k_rate','?'):.3f}  BB%={w.get('bb_rate','?'):.3f}  "
                   f"H%={w.get('hit_rate','?'):.3f}  out%={w.get('out_rate','?'):.3f}")
@@ -454,7 +455,7 @@ if __name__ == "__main__":
 
         # Pitch mix
         print(f"\n  Pitch Mix:")
-        for window in ("2026_szn", "l21d"):
+        for window in ("season", "l21d"):
             w = pm.get(window, {})
             print(f"    {window:10s}  FB%={w.get('fb_pct','?')}  BRK%={w.get('brk_pct','?')}  "
                   f"OFF%={w.get('off_pct','?')}  n={w.get('n','?')}")

@@ -57,8 +57,9 @@ for p in (_HERE.parent.parent, _HERE.parent.parent / 'src', _HERE):
         sys.path.insert(0, str(p))
 
 from plv_clone.paths import ROOT  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
-STATCAST = ROOT / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet'
+STATCAST = ROOT / 'data' / 'research' / 'xfp_cache' / f'statcast_{SEASON_YEAR}.parquet'
 RP3_CSV = ROOT / 'data' / 'outputs' / 'xfp_rp3_projections.csv'
 
 GOOD_THRESH = -0.0476      # 65th pct fp_proxy_per_bf, 2018-2025 calibration
@@ -168,7 +169,7 @@ def _analyze(name: str, pid: int, starts: pd.DataFrame, rp3: pd.DataFrame) -> di
     df = starts[starts['pitcher'] == pid].sort_values('gd')
     row: dict = {'name': name, 'mlbam': pid, 'gs': len(df)}
     if df.empty:
-        row.update(tier='NO-DATA', rank=-1, action='no 2026 starts in statcast cache')
+        row.update(tier='NO-DATA', rank=-1, action=f'no {SEASON_YEAR} starts in statcast cache')
         return row
 
     df = df.copy()

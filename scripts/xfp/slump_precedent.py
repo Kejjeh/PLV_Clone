@@ -2,7 +2,7 @@
 
 For each fantasy-relevant player, asks: "has this player ever had a streak this
 bad in their career, and if so, what happened next?" Computes:
-  - cur_rate_core      current 2026 rolling rate (core_fp/PA for hitters,
+  - cur_rate_core      current rolling rate (core_fp/PA for hitters,
                        fp/start for SPs, fp/appearance for RPs)
   - pct_rank           current rate's percentile vs all historical rolling
                        windows of the same length in the player's own career
@@ -14,9 +14,9 @@ bad in their career, and if so, what happened next?" Computes:
   - median_delta       median rebound (next - slump)
 
 Outputs:
-  data/outputs/slump_precedent_hitters_2026.csv
-  data/outputs/slump_precedent_sps_2026.csv
-  data/outputs/slump_precedent_rps_2026.csv
+  data/outputs/slump_precedent_hitters_<season>.csv
+  data/outputs/slump_precedent_sps_<season>.csv
+  data/outputs/slump_precedent_rps_<season>.csv
 
 Usage:
   python scripts/xfp/slump_precedent.py            # all 3 modes
@@ -34,6 +34,7 @@ import numpy as np
 import pandas as pd
 from plv_clone.projections import PROJECTIONS
 from plv_clone.season_calendar import seasons
+from plv_clone.league_config import SEASON_YEAR
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
@@ -171,7 +172,7 @@ def pitcher_per_appearance(pitcher_id: int) -> pd.DataFrame:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def slump_precedent(history: pd.DataFrame, *,
-                    cur_year: int = 2026,
+                    cur_year: int = SEASON_YEAR,
                     metric_col: str = 'core_fp',
                     denom_col: str = 'pa',
                     next_n: int = 200,
@@ -258,10 +259,10 @@ def slump_precedent(history: pd.DataFrame, *,
 # Batch drivers
 # ─────────────────────────────────────────────────────────────────────────────
 
-def run_hitters(min_2026_pa: int = 50, min_2026_games: int = 12) -> pd.DataFrame:
-    print(f'[slump] hitter mode: scanning rh3 projection batters with ≥{min_2026_pa} 2026 PA')
+def run_hitters(min_pa: int = 50, min_games: int = 12) -> pd.DataFrame:
+    print(f'[slump] hitter mode: scanning rh3 projection batters with ≥{min_pa} {SEASON_YEAR} PA')
     rh = PROJECTIONS.rh3()
-    rh = rh[rh['pa_to'] >= min_2026_pa]
+    rh = rh[rh['pa_to'] >= min_pa]
     rows = []
     for i, r in enumerate(rh.itertuples(), 1):
         bid = int(r.batter)
@@ -270,7 +271,7 @@ def run_hitters(min_2026_pa: int = 50, min_2026_games: int = 12) -> pd.DataFrame
         if history.empty:
             continue
         s = slump_precedent(history, metric_col='core_fp', denom_col='pa', next_n=200,
-                            min_cur_n=min_2026_games)
+                            min_cur_n=min_games)
         if not s:
             continue
         s['batter'] = bid
@@ -286,28 +287,28 @@ def run_hitters(min_2026_pa: int = 50, min_2026_games: int = 12) -> pd.DataFrame
     df = df[['batter', 'player_name', 'team', 'cur_n', 'cur_rate',
              'pct_rank', 'n_comparable', 'n_bounce_eval', 'bounce_pct',
              'median_next_rate', 'median_delta', 'unprecedented']]
-    out = OUT / 'slump_precedent_hitters_2026.csv'
+    out = OUT / f'slump_precedent_hitters_{SEASON_YEAR}.csv'
     df.to_csv(out, index=False)
     print(f'  wrote {out} ({len(df)} rows)')
     return df
 
 
-def run_pitchers(role: str, min_2026_apps: int = 3) -> pd.DataFrame:
+def run_pitchers(role: str, min_apps: int = 3) -> pd.DataFrame:
     """role: 'SP' or 'RP'. SP filtered to is_sp=1 appearances; RP to is_sp=0."""
     is_sp = (role == 'SP')
     fname_role = 'sps' if is_sp else 'rps'
-    print(f'[slump] pitcher mode: {role}, ≥{min_2026_apps} 2026 appearances')
+    print(f'[slump] pitcher mode: {role}, ≥{min_apps} {SEASON_YEAR} appearances')
     if is_sp:
         proj = PROJECTIONS.rp3()
-        proj = proj[proj['gs_to'] >= min_2026_apps]
+        proj = proj[proj['gs_to'] >= min_apps]
         id_col, name_col = 'pitcher', 'player_name'
     else:
         # RP universe: rolling_relievers with names from pitcher_counting
         import json
         rp_roll = pd.read_csv(CACHE / 'rolling_relievers_2018_2026.csv')
-        rp_roll = rp_roll[rp_roll['year'] == 2026].sort_values('split_day').drop_duplicates('pitcher', keep='last')
-        rp_roll = rp_roll[rp_roll['g_to'] >= min_2026_apps]
-        with open(CACHE / 'pitcher_counting_stats_2026.json') as f:
+        rp_roll = rp_roll[rp_roll['year'] == SEASON_YEAR].sort_values('split_day').drop_duplicates('pitcher', keep='last')
+        rp_roll = rp_roll[rp_roll['g_to'] >= min_apps]
+        with open(CACHE / f'pitcher_counting_stats_{SEASON_YEAR}.json') as f:
             pcs = pd.DataFrame(json.load(f))[['pitcher', 'name']]
         proj = rp_roll.merge(pcs, on='pitcher', how='left')
         id_col, name_col = 'pitcher', 'name'
@@ -323,7 +324,7 @@ def run_pitchers(role: str, min_2026_apps: int = 3) -> pd.DataFrame:
         if history.empty:
             continue
         s = slump_precedent(history, metric_col='fp', denom_col='outs', next_n=300,
-                            min_cur_n=min_2026_apps)
+                            min_cur_n=min_apps)
         # Use outs as denom (more granular than appearance count). next_n=300 outs ≈ 100 IP.
         if not s:
             continue
@@ -339,7 +340,7 @@ def run_pitchers(role: str, min_2026_apps: int = 3) -> pd.DataFrame:
     df = df[['pitcher', 'player_name', 'cur_n', 'cur_rate',
              'pct_rank', 'n_comparable', 'n_bounce_eval', 'bounce_pct',
              'median_next_rate', 'median_delta', 'unprecedented']]
-    out = OUT / f'slump_precedent_{fname_role}_2026.csv'
+    out = OUT / f'slump_precedent_{fname_role}_{SEASON_YEAR}.csv'
     df.to_csv(out, index=False)
     print(f'  wrote {out} ({len(df)} rows)')
     return df

@@ -35,7 +35,8 @@ import pandas as pd
 from pathlib import Path
 
 from plv_clone.paths import ROOT
-STATCAST_2026 = ROOT / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet'
+from plv_clone.league_config import SEASON_YEAR
+STATCAST_CUR = ROOT / 'data' / 'research' / 'xfp_cache' / f'statcast_{SEASON_YEAR}.parquet'
 POPULATION_PITCH_FLOOR = 200
 
 _POP_CACHE = None
@@ -54,7 +55,7 @@ def _load_population():
              pitch_type, release_speed, description, events, type, balls, strikes,
              launch_speed, launch_angle,
              CASE WHEN events IS NOT NULL AND events != '' THEN 1 ELSE 0 END is_pa_end
-      FROM read_parquet('{STATCAST_2026.as_posix()}')
+      FROM read_parquet('{STATCAST_CUR.as_posix()}')
     )
     SELECT pitcher_name,
            COUNT(*) n_pitches,
@@ -130,7 +131,7 @@ def shadow_scout(names: list[str]) -> list[dict]:
 
 def format_card(c: dict) -> str:
     if c['verdict'] == 'NO_MLB_DATA':
-        return f"{c['player']:22s}  NO MLB 2026 data (<{POPULATION_PITCH_FLOOR} pitches) -- fall back to MiLB"
+        return f"{c['player']:22s}  NO MLB {SEASON_YEAR} data (<{POPULATION_PITCH_FLOOR} pitches) -- fall back to MiLB"
     g = c['grades']
     return (
         f"{c['player']:22s}  n={c['n_pitches']:>5d}  "

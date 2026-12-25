@@ -54,6 +54,7 @@ UNI = Path('data/research/triangulate_universe')
 # Do NOT re-add a local copy: one here silently dropped Ryan O'Hearn, because the
 # PL cache writes a curly apostrophe (U+2019) and the rh3 file a straight one.
 from plv_clone.utils.name_match import safe_name_key as _nm  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 
 def main():
@@ -90,12 +91,12 @@ def main():
     id_of = {r.k: int(r.batter) for _, r in rh.iterrows() if pd.notna(r.batter)}
     vol = pd.read_csv('data/outputs/xfp_volume_projections.csv'); vol['k'] = vol.player_name.map(_nm)
     V = vol.drop_duplicates('k').set_index('k')
-    bs = pd.read_csv('data/research/bat_speed_trending_2026.csv'); bs['k'] = bs.name.map(_nm)
+    bs = pd.read_csv(f'data/research/bat_speed_trending_{SEASON_YEAR}.csv'); bs['k'] = bs.name.map(_nm)
     BS = bs.drop_duplicates('k').set_index('k')
 
     box = pd.read_parquet(C / 'boxscore_hitters.parquet')
     box['game_date'] = pd.to_datetime(box.game_date)
-    sc = pd.read_parquet(C / 'statcast_2026.parquet',
+    sc = pd.read_parquet(C / f'statcast_{SEASON_YEAR}.parquet',
                          columns=['batter', 'events', 'woba_value', 'woba_denom',
                                   'estimated_woba_using_speedangle', 'p_throws'])
     sc = sc[sc['events'].notna() & (sc['events'] != '')]

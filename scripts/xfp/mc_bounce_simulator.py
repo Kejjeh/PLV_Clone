@@ -26,6 +26,7 @@ from pathlib import Path
 from datetime import date
 
 from plv_clone.season_calendar import seasons
+from plv_clone.league_config import SEASON_YEAR
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
@@ -40,7 +41,7 @@ import duckdb
 CACHE_DIR = REPO / "data" / "research" / "xfp_cache"
 PARQUET_YEARS = seasons(2015)
 
-NAME_RESOLUTION_CSV = CACHE_DIR / "name_resolution_2026.csv"
+NAME_RESOLUTION_CSV = CACHE_DIR / f"name_resolution_{SEASON_YEAR}.csv"
 
 
 # ---------------------------------------------------------------------------
@@ -349,7 +350,7 @@ if __name__ == "__main__":
         print(f"  Resolved: {row['player_name']} -> {bid}")
 
     if not test_batters:
-        print("No batters resolved. Check name_resolution_2026.csv.")
+        print(f"No batters resolved. Check name_resolution_{SEASON_YEAR}.csv.")
         sys.exit(1)
 
     batter_ids = [bid for _, bid in test_batters]

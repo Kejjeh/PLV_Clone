@@ -169,7 +169,7 @@ def train_pl_plv(
 
 @app.command(name="score-pl-plv")
 def score_pl_plv(
-    year: int = typer.Argument(..., help="Season year to score (e.g. 2026)"),
+    year: int = typer.Argument(..., help=f"Season year to score (e.g. {SEASON_YEAR})"),
 ) -> None:
     """Score pitchers for YEAR with PLPlvModel and write pl_plv_{year}.csv."""
     from plv_clone.config import get_config

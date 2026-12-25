@@ -48,6 +48,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sp_stuff_model import ownership_map, own_tag, _norm  # noqa: E402  two-pass ownership
 
@@ -60,7 +62,7 @@ RPRS2 = ROOT / "data" / "outputs" / "xfp_rprs2_projections.csv"
 # Full-fit coef +0.168 (velo gain -> higher RoS FP). We treat a meaningful YoY drop
 # as the necessary leg of the convergence. RP velo is noisier than SP, so the soft
 # gate is a touch wider than /sp-decline's -0.7.
-VELO_YOY_SOFT = -0.8    # >= this far below 2025 season-end velo -> velo declining
+VELO_YOY_SOFT = -0.8    # >= this far below last season's final velo -> velo declining
 VELO_YOY_HARD = -1.5    # >= this -> strong velo fade (worst forward band)
 VELO_YOY_RISE = 0.5     # gaining velo vs last year -> tailwind (suppresses ROLE-RISK)
 
@@ -89,11 +91,11 @@ def _pctl(s: pd.Series) -> pd.Series:
 
 
 def _load_rolling_2026():
-    """Latest-split 2026 per-RP line + 2025 season-end velo (YoY) + recent-window
+    """Latest-split this-season per-RP line + prior-year season-end velo (YoY) + recent-window
     role-share slip. Keyed by mlb_id (`pitcher`). Returns one row per RP.
 
     Coverage notes:
-      * velo_yoy needs a 2025 season-end velo row -> ~56-77% coverage. Missing ->
+      * velo_yoy needs a prior-year season-end velo row -> ~56-77% coverage. Missing ->
         NaN (the NA-VELO path, never a false SECURE).
       * recent-window role-share = differencing the cumulative sv+hld _to value vs
         ~2 splits prior (the as-of recent read used in the role-erosion backtest).
@@ -102,7 +104,7 @@ def _load_rolling_2026():
             "k_pct_to", "xwoba_per_pa_to", "tbf_to", "g_to",
             "sv_plus_hld_to", "sv_to", "hld_to"]
     r = pd.read_csv(ROLLING, usecols=cols)
-    cur = r[r["year"] == 2026].sort_values(["pitcher", "split_day"]).copy()
+    cur = r[r["year"] == SEASON_YEAR].sort_values(["pitcher", "split_day"]).copy()
     if cur.empty:
         return pd.DataFrame()
 
@@ -124,11 +126,11 @@ def _load_rolling_2026():
     latest["role_slip_frac"] = np.where(has_role & rec_g.notna() & (rec_g > 0), slip, np.nan)
     latest["has_role"] = has_role
 
-    # 2025 season-end velo -> YoY delta
-    prior = r[r["year"] == 2025].sort_values("split_day").groupby("pitcher").tail(1)
-    prior = prior[["pitcher", "avg_velo_to"]].rename(columns={"avg_velo_to": "velo_2025"})
+    # last season's final velo -> YoY delta
+    prior = r[r["year"] == SEASON_YEAR - 1].sort_values("split_day").groupby("pitcher").tail(1)
+    prior = prior[["pitcher", "avg_velo_to"]].rename(columns={"avg_velo_to": "velo_prior"})
     latest = latest.merge(prior, on="pitcher", how="left")
-    latest["velo_yoy"] = latest["avg_velo_to"] - latest["velo_2025"]
+    latest["velo_yoy"] = latest["avg_velo_to"] - latest["velo_prior"]
 
     return latest.rename(columns={"pitcher": "mlb_id"})
 
@@ -150,7 +152,7 @@ def build():
     roll = _load_rolling_2026()
     roll = roll[roll["g_to"] >= MIN_G].copy()
     if roll.empty:
-        raise SystemExit("No 2026 reliever rows in rolling cache.")
+        raise SystemExit(f"No {SEASON_YEAR} reliever rows in rolling cache.")
 
     # join rprs2 role-share STATE + names (by mlb_id)
     rp = pd.read_csv(RPRS2)
@@ -288,9 +290,9 @@ def main(players=None):
     d, n = build()
     has_own = (d["own"] != "").any()
     cov = d["velo_yoy"].notna().mean() * 100
-    print(f"2026 RP pool: {n} (>= {MIN_G} G). CONVERGENCE WATCH — velo-decline (primary, "
+    print(f"{SEASON_YEAR} RP pool: {n} (>= {MIN_G} G). CONVERGENCE WATCH — velo-decline (primary, "
           f"validated partial-r +0.112) AND (skill-LEVEL eroding OR early role-share slip).")
-    print(f"Velo-YoY coverage {cov:.0f}% (needs a 2025 velo; no-velo -> NA-VELO, never false-SECURE).")
+    print(f"Velo-YoY coverage {cov:.0f}% (needs a prior-year velo; no-velo -> NA-VELO, never false-SECURE).")
     print("Legs: V=velo down YoY | S=whiff/K LEVEL weak or contact soft | R=sv+hld share slipping.")
     print("Tiers: ROLE-RISK (V + S/R converge — the only config that beats base) | "
           "WATCH (one leg) | NA-VELO (no prior velo) | SECURE.")
@@ -328,7 +330,7 @@ def main(players=None):
                   f"— watch for role slippage to follow (skill->role->FP chain).")
         mna = mine[mine["tier"] == "NA-VELO"]
         if len(mna):
-            print(f"  NA-VELO (no 2025 velo — primary signal blind, NOT a clean bill): "
+            print(f"  NA-VELO (no prior-year velo — primary signal blind, NOT a clean bill): "
                   f"{', '.join(mna['name'])}.")
 
         fa_risk = d[(d["own"] == "FA") & (d["tier"] == "ROLE-RISK")]

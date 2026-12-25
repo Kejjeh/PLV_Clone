@@ -89,6 +89,7 @@ import pandas as pd
 
 from plv_clone.models.xfp import rh3 as _rh3
 from plv_clone.models.xfp import rp3 as _rp3
+from plv_clone.league_config import SEASON_YEAR
 
 
 # ---------------------------------------------------------------------------
@@ -376,7 +377,7 @@ def build_rp3_frame(
         rolling.loc[has_milb, 'prior_fp_per_start'] = rolling.loc[has_milb, 'milb_prior_fp']
         rolling.loc[has_milb, 'prior_source'] = 'milb_translation'
         n_milb = int(has_milb.sum())
-        _p(f'  MiLB-derived priors applied to {n_milb} 2026 rookie rows')
+        _p(f'  MiLB-derived priors applied to {n_milb} {SEASON_YEAR} rookie rows')
     else:
         # OPTIONAL BY DESIGN — but never silent. Why this is a warning and not
         # a require_cache raise: (a) fallback rows are explicitly LABELLED
@@ -391,7 +392,7 @@ def build_rp3_frame(
         # verbose=False callers (e.g. the Rule-9 harness loader) are exactly
         # the ones a silenced NOTE would hurt most.
         print(f'WARNING [build_rp3_frame]: optional MiLB rookie-prior cache '
-              f'missing: {_rp3.MILB_PRIORS_CSV} — 2026 rookie rows fall back '
+              f'missing: {_rp3.MILB_PRIORS_CSV} — {SEASON_YEAR} rookie rows fall back '
               f"to the league-mean prior, tagged prior_source='league_mean' "
               f'(affects prior_fp_per_start only).')
 

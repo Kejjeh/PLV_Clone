@@ -21,6 +21,8 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,8 +79,8 @@ def blend_hitter(row25: pd.Series | None, row26: pd.Series | None) -> dict | Non
         if row26['pa'] < YTD_MIN_PA:
             return None  # too small a 2026 sample to project from
         out = dict(row26)
-        out['cohort'] = '2026_only'
-        out['weight_2026'] = 1.0
+        out['cohort'] = f'{SEASON_YEAR}_only'
+        out[f'weight_{SEASON_YEAR}'] = 1.0
         return out
 
     if has25 and not has26:
@@ -87,8 +89,8 @@ def blend_hitter(row25: pd.Series | None, row26: pd.Series | None) -> dict | Non
         if row25['pa'] < TRAIN_MIN_PA:
             return None
         out = dict(row25)
-        out['cohort'] = '2025_only'
-        out['weight_2026'] = 0.0
+        out['cohort'] = f'{SEASON_YEAR - 1}_only'
+        out[f'weight_{SEASON_YEAR}'] = 0.0
         return out
 
     # Both present — require ≥ 50 PA in 2025 OR ≥ 80 PA in 2026 to avoid blending
@@ -138,7 +140,7 @@ def blend_hitter(row25: pd.Series | None, row26: pd.Series | None) -> dict | Non
     sprint = row26.get('sprint_speed') if pd.notna(row26.get('sprint_speed')) else row25.get('sprint_speed')
     out['sprint_speed'] = sprint
     out['cohort'] = 'blended'
-    out['weight_2026'] = n26 / (n25 + n26)
+    out[f'weight_{SEASON_YEAR}'] = n26 / (n25 + n26)
     return out
 
 
@@ -153,8 +155,8 @@ def project_set(pipe, df_inputs: pd.DataFrame, feats: list[str]) -> pd.DataFrame
 
 def evaluate_ytd(proj: pd.DataFrame, df: pd.DataFrame, feats: list[str], min_pa: int = YTD_MIN_PA) -> dict:
     """YTD r against 2026 actual fp_per_pa, restricted to ≥ min_pa."""
-    df_2026 = df[df['year'] == 2026]
-    actual = df_2026[df_2026['pa'] >= min_pa][['batter', 'pa', 'fp_per_pa_actual', 'hr_per_pa', 'team']].copy()
+    df_cur = df[df['year'] == SEASON_YEAR]
+    actual = df_cur[df_cur['pa'] >= min_pa][['batter', 'pa', 'fp_per_pa_actual', 'hr_per_pa', 'team']].copy()
     if actual.empty:
         return {'r': np.nan, 'n': 0}
     merged = actual.merge(proj[['batter', 'xfp_h2_per_pa']], on='batter', how='inner').dropna()
@@ -178,15 +180,15 @@ def main():
     pipe, n_train = train_h2(df, H2_FEATS)
     print(f'Trained H2 on {n_train} rows (years {TRAIN_YEARS}, PA ≥ {TRAIN_MIN_PA})\n')
 
-    df_25 = df[df['year'] == 2025].copy().set_index('batter', drop=True)
-    df_26 = df[df['year'] == 2026].copy().set_index('batter', drop=True)
+    df_25 = df[df['year'] == SEASON_YEAR - 1].copy().set_index('batter', drop=True)
+    df_26 = df[df['year'] == SEASON_YEAR].copy().set_index('batter', drop=True)
     df_25.index.name = '_batter_idx'
     df_26.index.name = '_batter_idx'
 
     # Cohort A: frozen H2 — 2025-only inputs (the "do nothing for mid-season" baseline)
     inputs_frozen = df_25.reset_index().rename(columns={'_batter_idx': 'batter'})
     proj_frozen = project_set(pipe, inputs_frozen, H2_FEATS)
-    print(f'Cohort A (frozen): {len(proj_frozen)} hitters projected from 2025 inputs')
+    print(f'Cohort A (frozen): {len(proj_frozen)} hitters projected from last-season inputs')
 
     # Cohort B: blended — 2025 + 2026 PA-weighted blend
     all_ids = set(df_25.index) | set(df_26.index)
@@ -209,15 +211,15 @@ def main():
     print(f'Cohort B (blended): {len(proj_blended)} projected; cohort sizes = {cohort_counts}\n')
 
     # YTD evaluation
-    print(f'--- YTD evaluation (2026 PA ≥ {YTD_MIN_PA}) ---')
+    print(f'--- YTD evaluation ({SEASON_YEAR} PA ≥ {YTD_MIN_PA}) ---')
     eval_frozen = evaluate_ytd(proj_frozen, df, H2_FEATS, min_pa=YTD_MIN_PA)
     eval_blend  = evaluate_ytd(proj_blended, df, H2_FEATS, min_pa=YTD_MIN_PA)
-    print(f'Frozen  H2 (2025-only inputs):  r={eval_frozen["r"]} mae={eval_frozen["mae"]} pwr_bias={eval_frozen["power_bias_hi"]} n={eval_frozen["n"]}')
-    print(f'Blended H2 (2025+2026 blend) :  r={eval_blend["r"]}  mae={eval_blend["mae"]} pwr_bias={eval_blend["power_bias_hi"]} n={eval_blend["n"]}')
+    print(f'Frozen  H2 (last season only):  r={eval_frozen["r"]} mae={eval_frozen["mae"]} pwr_bias={eval_frozen["power_bias_hi"]} n={eval_frozen["n"]}')
+    print(f'Blended H2 (both seasons) :  r={eval_blend["r"]}  mae={eval_blend["mae"]} pwr_bias={eval_blend["power_bias_hi"]} n={eval_blend["n"]}')
     delta_r = eval_blend['r'] - eval_frozen['r'] if eval_frozen['r'] is not np.nan and eval_blend['r'] is not np.nan else np.nan
     print(f'\nΔr (blend - frozen): {delta_r:+.4f}')
     if pd.isna(delta_r):
-        print('  Insufficient data — defer decision until more 2026 PAs accumulate.')
+        print(f'  Insufficient data — defer decision until more {SEASON_YEAR} PAs accumulate.')
     elif delta_r >= 0.01:
         print('  PASS gate — blend ships in H4.')
     else:

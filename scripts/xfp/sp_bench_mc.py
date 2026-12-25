@@ -31,6 +31,7 @@ import pandas as pd
 from plv_clone.paths import ROOT
 from plv_clone.fantasy.scoring import pitcher_fp
 from plv_clone.mlb_stats import MIN_DAYS_BETWEEN_STARTS
+from plv_clone.league_config import SEASON_YEAR
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'scripts' / 'xfp'))
 
@@ -67,7 +68,7 @@ def sp_fp_from_stat(stat: dict) -> float:
     return pitcher_fp(k=k, ip=ip, h=h, er=er, bb=bb, hbp=hbp)
 
 
-def fetch_pitcher_starts_multi_year(mlbam: int, years=(2024, 2025, 2026),
+def fetch_pitcher_starts_multi_year(mlbam: int, years=(SEASON_YEAR - 2, SEASON_YEAR - 1, SEASON_YEAR),
                                       limit: int = 30) -> list[dict]:
     """Pull most-recent `limit` started games across years (newest first)."""
     if not mlbam:
@@ -543,7 +544,7 @@ def main():
     rh3_map, rp3_map, rp3_by_mlbam, rprs2_map, ts_map_base = load_projections()
 
     # Override ts_map with full team_strength (need bat_index_recent if requested)
-    ts_full = pd.read_csv(CACHE / 'team_strength_2026.csv')
+    ts_full = pd.read_csv(CACHE / f'team_strength_{SEASON_YEAR}.csv')
     ts_full['team'] = ts_full['team'].str.upper()
     ts_map = ts_full.set_index('team')[['bat_index', 'bat_index_recent']].to_dict('index')
 
@@ -612,7 +613,7 @@ def main():
 
     # Per-pitcher empirical FPs + samplers
     print(f'  pulling gameLog for {len({n for n,_,_ in remaining_mine + remaining_opp})} '
-          f'pitchers (last {args.history_window} starts each, 2024-2026)...')
+          f'pitchers (last {args.history_window} starts each, last three seasons)...')
     sp_samplers_mine = {}
     sp_samplers_opp = {}
     per_pitcher_stats = {}

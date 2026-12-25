@@ -606,7 +606,7 @@ BODY_HEADER = """
     <label>Year mode</label>
     <label><input type="radio" name="year-mode" value="single" checked> Single Year</label>
     <label><input type="radio" name="year-mode" value="all"> All Years</label>
-    <label><input type="radio" name="year-mode" value="blend"> 2025+2026 Blend</label>
+    <label><input type="radio" name="year-mode" value="blend"> Last two seasons, blended</label>
   </span>
   <span id="single-year-wrap">
     <label>Year</label>
@@ -746,7 +746,7 @@ HOME_TAB = """
       <p><b>Year mode semantics.</b> <i>Single Year</i> filters to that
       season's qualifiers (PA ≥ 250 hitters / GS ≥ 20 SPs full season,
       lower in-progress). <i>All Years</i> shows every player-year as an
-      independent row. <i>2025+2026 Blend</i> aggregates one row per player
+      independent row. <i>Last two seasons, blended</i> aggregates one row per player
       via PA-weighted (hitter) / GS-weighted (SP) mean of each rating, then
       re-buckets the archetype label from the blended ratings.</p>
       <div class="grid" id="boundary-glossary"></div>
@@ -1189,6 +1189,7 @@ JS = r"""
 <script>
 const D = window.PROFILES_DATA;
 const HITTERS = D.hitters;
+const BLEND_YEARS = D.years.slice(-2);  // the two newest seasons with ratings
 const SPS_ONLY = D.sps || [];
 const RPS      = D.rps || [];
 // Unified pitcher pool — SP + RP rows live in the same `SPS` array so the
@@ -1597,7 +1598,7 @@ function paWeightBlend(rows, idKey, fpKey) {
   const weightCol = r => idKey === 'batter' ? 'pa' : (r.role === 'RP' ? 'g' : 'gs');
   const out = [];
   Object.values(byId).forEach(recs => {
-    const sel = recs.filter(r => r.year === 2025 || r.year === 2026);
+    const sel = recs.filter(r => BLEND_YEARS.includes(r.year));
     if (!sel.length) return;
     const wsum = sel.reduce((a,r) => a + (r[weightCol(r)] || 0), 0);
     if (!wsum) return;
@@ -2765,7 +2766,7 @@ function renderBoomPanel(role, id, cur) {
     html += '<div style="display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:1em;">';
     const ss = detH.skill_spike_hitter || {};
     const ssSub = (ss.delta_xwoba != null)
-      ? `xwOBAΔ ${ss.delta_xwoba>=0?'+':''}${ss.delta_xwoba.toFixed(3)} · K%Δ ${ss.delta_k_pp>=0?'+':''}${(ss.delta_k_pp ?? 0).toFixed(1)} pp (n=${ss.n_games_2026 ?? '—'})`
+      ? `xwOBAΔ ${ss.delta_xwoba>=0?'+':''}${ss.delta_xwoba.toFixed(3)} · K%Δ ${ss.delta_k_pp>=0?'+':''}${(ss.delta_k_pp ?? 0).toFixed(1)} pp (n=${ss.n_games_season ?? '—'})`
       : (ss.reason || null);
     html += chipH('skill_spike', cmpH.skill_spike_hitter, ssSub);
     const rf = detH.recform_hot_hitter || {};
@@ -2856,7 +2857,7 @@ function renderBoomPanel(role, id, cur) {
   // Component chips
   html += '<div style="display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:1em;">';
   const ss = det.skill_spike || {};
-  const ssSub = (ss.delta_k_pp != null) ? `K%Δ ${ss.delta_k_pp>0?'+':''}${ss.delta_k_pp} · BB%Δ ${ss.delta_bb_pp>0?'+':''}${ss.delta_bb_pp} (n=${ss.n_starts_2026 ?? '—'})` : null;
+  const ssSub = (ss.delta_k_pp != null) ? `K%Δ ${ss.delta_k_pp>0?'+':''}${ss.delta_k_pp} · BB%Δ ${ss.delta_bb_pp>0?'+':''}${ss.delta_bb_pp} (n=${ss.n_starts_season ?? '—'})` : null;
   html += chip('skill_spike', cmp.skill_spike, ssSub);
   const rf = det.recform_hot || {};
   html += chip('recform_hot', cmp.recform_hot, rf.recency_form_gap != null ? `gap +${rf.recency_form_gap.toFixed(2)} FP` : null);
@@ -4149,7 +4150,7 @@ function renderAll() {
   const rpRows     = filterRows(RPS,      'rp');
 
   const ym = state.yearMode === 'single' ? `Single ${state.singleYear}` :
-             state.yearMode === 'all'    ? 'All years' : '2025+2026 Blend';
+             state.yearMode === 'all'    ? 'All years' : 'Last two seasons, blended';
   document.getElementById('filter-summary').textContent =
     `${ym} · ${hitterRows.length} hitters · ${spRows.length} SPs · ${rpRows.length} RPs`;
 

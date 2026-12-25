@@ -59,7 +59,7 @@ python scripts/xfp/pitcher_sustainability.py --scope my-roster
 
 # Mode 3: all FA SPs with 2026 FP/start ≥ threshold
 python scripts/xfp/pitcher_sustainability.py \
-    --scope fa-pool --min-2026-fp 12
+    --scope fa-pool --min-season-fp 12
 
 # Universe for fa-pool sweeps: prefer LeagueState.available_fa_meaningful_sp()
 # over available_fa(position="SP") — drops zero-start callup / fringe noise

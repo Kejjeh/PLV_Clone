@@ -15,6 +15,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "xfp"))
 
+from plv_clone.league_config import SEASON_YEAR
 import lib.shadow_scout as ss
 
 
@@ -87,7 +88,7 @@ def test_shadow_scout_unknown_name_no_mlb_data(monkeypatch):
     assert card['n_pitches'] == 0
     assert card['avg_grade'] is None
     assert card['grades'] == {}
-    assert 'NO MLB 2026 data' in ss.format_card(card)
+    assert f'NO MLB {SEASON_YEAR} data' in ss.format_card(card)
 
 
 def test_shadow_scout_nan_metric_excluded_from_avg(monkeypatch):

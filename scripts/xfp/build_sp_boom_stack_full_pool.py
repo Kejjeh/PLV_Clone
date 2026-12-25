@@ -34,6 +34,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_REPO_ROOT))
 
@@ -47,9 +49,9 @@ from scripts.xfp.stream_the_stack import fetch_confirmed_probables  # noqa: E402
 from datetime import timedelta  # noqa: E402
 
 _RP3_CSV = _REPO_ROOT / 'data' / 'outputs' / 'xfp_rp3_projections.csv'
-_PITCHER_SCHEDULE = _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / 'pitcher_schedule_2026.csv'
+_PITCHER_SCHEDULE = _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / f'pitcher_schedule_{SEASON_YEAR}.csv'
 _SP_MULTIYR = _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / 'sp_multiyr_2015_2025.csv'
-_TEAM_STRENGTH = _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / 'team_strength_2026.csv'
+_TEAM_STRENGTH = _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / f'team_strength_{SEASON_YEAR}.csv'
 _OUT_DIR = _REPO_ROOT / 'data' / 'outputs'
 
 
@@ -61,7 +63,7 @@ def _summarize_boom_detail(detail: dict) -> dict:
     ss = detail.get('skill_spike', {})
     if ss:
         out['skill_spike'] = {
-            'n_starts_2026': ss.get('n_starts_2026'),
+            'n_starts_season': ss.get('n_starts_season'),
             'delta_k_pp': round(ss['delta_k_pp'], 2) if 'delta_k_pp' in ss else None,
             'delta_bb_pp': round(ss['delta_bb_pp'], 2) if 'delta_bb_pp' in ss else None,
             'reason': ss.get('reason'),
@@ -123,7 +125,7 @@ def _load_modal_team_map() -> dict[int, str]:
     try:
         import numpy as np
         sc = pd.read_parquet(
-            _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet',
+            _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / f'statcast_{SEASON_YEAR}.parquet',
             columns=['pitcher', 'home_team', 'away_team', 'inning_topbot'],
         )
         sc['pitcher_team'] = np.where(

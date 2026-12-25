@@ -40,9 +40,10 @@ from plv_clone.utils.name_match import (  # noqa: E402
     KNOWN_COLLISIONS,
     resolve_batter_id,
 )
+from plv_clone.league_config import SEASON_YEAR
 
 MULTIYR_PATH = ROOT / "data" / "research" / "xfp_cache" / "hitters_multiyr_2015_2026.csv"
-OUT_PATH = ROOT / "data" / "research" / "xfp_cache" / "name_resolution_2026.csv"
+OUT_PATH = ROOT / "data" / "research" / "xfp_cache" / f"name_resolution_{SEASON_YEAR}.csv"
 
 
 def _collect_espn_rows() -> list[dict]:

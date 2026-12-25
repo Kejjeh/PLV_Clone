@@ -11,6 +11,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import seasons
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts' / 'xfp'))
 
@@ -38,7 +41,7 @@ def load_data():
     if not pfxz.empty: df = df.merge(pfxz, on=['pitcher','year'], how='left')
 
     fg_rows = []
-    for yr in [2020, 2021, 2022, 2023, 2024, 2025, 2026]:
+    for yr in seasons(2020):
         path = OUTPUTS / f'fangraphs_pitchers_{yr}.csv'
         if not path.exists(): continue
         f = pd.read_csv(path).rename(columns={'mlb_id': 'pitcher'})
@@ -52,8 +55,8 @@ def load_data():
 
 def build_blended_inputs(df, feats_needed):
     """V8.1 mid-season blend for 2026 projection."""
-    df_25 = df[df['year']==2025].set_index('pitcher')
-    df_26 = df[df['year']==2026].set_index('pitcher')
+    df_25 = df[df['year']==SEASON_YEAR - 1].set_index('pitcher')
+    df_26 = df[df['year']==SEASON_YEAR].set_index('pitcher')
     rows = []
     for p in sorted(set(df_25.index) | set(df_26.index)):
         r25 = df_25.loc[p].to_dict() if p in df_25.index else None

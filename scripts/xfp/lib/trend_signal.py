@@ -299,7 +299,7 @@ def _sb_speed_clause(row) -> str:
     z_sb = row.get('z_sb'); d_sb = row.get('d_sb_pa')
     sb_recent = row.get('sb_recent'); d_sprint = row.get('d_sprint')
     if pd.notna(z_sb) and abs(z_sb) >= 1.0 and pd.notna(d_sb):
-        bits.append(f"SB rate {d_sb:+.3f}/PA ({z_sb:+.1f}σ vs '25)")
+        bits.append(f"SB rate {d_sb:+.3f}/PA ({z_sb:+.1f}σ vs last season)")
     if pd.notna(sb_recent) and abs(sb_recent) >= 0.15:
         bits.append(f"L30 {'running more' if sb_recent > 0 else 'cooling'} ({sb_recent:+.2f} SB/g)")
     if pd.notna(d_sprint) and abs(d_sprint) >= 0.5:

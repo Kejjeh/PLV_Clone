@@ -22,6 +22,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = Path(__file__).resolve().parents[2]
 PANEL = ROOT/"data/research/_boom_stack_per_start_panel_cache.parquet"
 FEATS = ["prior_k_pct","prior_bb_pct","lineup_xfp","days_rest","n_prior_starts"]
@@ -115,7 +117,7 @@ def staff_board():
     _s.path.insert(0, str(Path(__file__).resolve().parent))
     from sp_stuff_model import build
     d,_ = build(); mine = d[d.own=="MINE"][["mlb_id","player_name_fg","stuff_plus"]].copy()
-    cur = pd.read_csv(ROOT/"data/research/fg_asof/fg_pit_2026_current.csv")
+    cur = pd.read_csv(ROOT/f"data/research/fg_asof/fg_pit_{SEASON_YEAR}_current.csv")
     for c in ["k_pct","bb_pct"]: cur[c]=pd.to_numeric(cur[c],errors="coerce")
     mp = mine.merge(cur[["mlb_id","k_pct","bb_pct"]],on="mlb_id").dropna(subset=["k_pct","bb_pct"])
     mp["bust_prob"], mp["tier"] = floor_for(mp.k_pct.values, mp.bb_pct.values)

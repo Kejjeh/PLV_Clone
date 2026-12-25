@@ -55,7 +55,7 @@ from sp_stuff_model import (  # noqa: E402  reuse validated loaders + ownership 
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLLING = ROOT / "data" / "research" / "xfp_cache" / "rolling_pitchers_2018_2026.csv"
-STATCAST_2026 = ROOT / "data" / "research" / "xfp_cache" / "statcast_2026.parquet"
+STATCAST_CUR = ROOT / "data" / "research" / "xfp_cache" / f"statcast_{SEASON_YEAR}.parquet"
 
 # stuff_level weighting per backtest: whiff/K dominate (~0.23 each), velo light (~0.16).
 W_SWSTR, W_K, W_VELO = 0.40, 0.40, 0.20
@@ -86,7 +86,7 @@ GAP_RISING     = -20.0   # stuff level sits >=20 pts above FP percentile
 # loss >=1.5 -> 9.44) and a bust-risk tilt (partial-r -0.090 over the level base,
 # OOS bust-AUC beats stuff WITHIN the high-Stuff cohort). Surfaced as a FLAG only,
 # NOT folded into the validated whiff/K-level headline (lens_value_add_2026-06-11).
-VELO_YOY_SOFT = -0.7    # >= this much below 2025 season-end velo -> 'velo v' soft fade
+VELO_YOY_SOFT = -0.7    # >= this much below last season's end velo -> 'velo v' soft fade
 VELO_YOY_HARD = -1.5    # >= this much -> 'velo VV' warn (worst forward-FP band)
 VELO_YOY_RISE = 0.5     # gaining velo vs last year -> mild tailwind
 
@@ -195,7 +195,7 @@ def _inseason_velo_trend() -> pd.DataFrame:
         import duckdb
         g = duckdb.connect().execute(
             "SELECT pitcher AS mlb_id, game_date::DATE AS gd, AVG(release_speed) AS v "
-            f"FROM read_parquet('{STATCAST_2026.as_posix()}') "
+            f"FROM read_parquet('{STATCAST_CUR.as_posix()}') "
             # FF/FT/SI = a complete fastball read for the directional TREND. Sibling
             # velo reads (trend_signal._pitcher_season, the rolling cache) use FF/SI;
             # FT (two-seam) was reclassified to SI ~2020 so it is near-empty in 2026 ->
@@ -386,7 +386,7 @@ def _print_board(d, has_own):
 def main(players: list[str] | None = None):
     d, n = build()
     has_own = (d["own"] != "").any()
-    print(f"2026 SP pool: {n} (>= {MIN_GS} GS). Decline risk = LOW whiff/K LEVEL "
+    print(f"{SEASON_YEAR} SP pool: {n} (>= {MIN_GS} GS). Decline risk = LOW whiff/K LEVEL "
           f"+ FP propped above it (validated 2026-06-13, partial-r ~0.235).")
     print(f"Tiers: DECLINE-RISK (lvlPct<={LOW_LEVEL_PCTL:.0f} & gap>={GAP_DECLINE:+.0f}) | "
           f"RISING (gap<={GAP_RISING:.0f}) | STABLE. Single-lens -> feed into /triangulate.\n")
@@ -417,13 +417,13 @@ def main(players: list[str] | None = None):
         if len(mine_velo):
             tags = ", ".join(f"{r.player_name_fg} ({r.velo_yoy:+.1f})"
                              for _, r in mine_velo.iterrows())
-            print(f"  VELO FADE (vs 2025 season-end, leading flag): {tags} "
+            print(f"  VELO FADE (vs last season's end, leading flag): {tags} "
                   f"— raises decline conviction + bust-risk tilt (velo_signal_2026-06-13).")
         mine_vin = mine[mine["velo_in_flag"].isin(["VV", "v"]) & ~mine["velo_flag"].isin(["VV", "v"])]
         if len(mine_vin):
             tags = ", ".join(f"{r.player_name_fg} ({r.velo_in:+.1f})"
                              for _, r in mine_vin.iterrows())
-            print(f"  IN-SEASON VELO DROP (vs 2026 peak, >=80 BF L21): {tags} "
+            print(f"  IN-SEASON VELO DROP (vs this season's peak, >=80 BF L21): {tags} "
                   f"— sustained dip not (yet) in the YoY line; same bust-risk tilt.")
         # --- DIRECTIONAL in-season trend, folded into the cut order (display/context, Rule 13) ---
         mine_tr = mine.dropna(subset=["velo_in_trend"])
