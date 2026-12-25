@@ -29,6 +29,7 @@ import sys
 from datetime import date, datetime
 from html import escape as h
 from pathlib import Path
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,19 +91,25 @@ def _fixture(state: str):
 
 
 def render(state: str, tmp_dir: Path) -> str:
+    sim_path = tmp_dir / f"season_sim_{state}.json"
+    # Route synthetic pitchers without touching the network. The dashboard module
+    # is shared with every other test in the process, so put it back afterwards.
+    with patch.multiple(
+            BMD, SEASON_SIM_JSON=sim_path,
+            _resolve_pitcher_mlbam=lambda name, **kw: 555 if "Starter" in name else 3,
+            detect_pitcher_role=lambda p, mlbam_id=None: "SP" if "Starter" in p.name else "RP"):
+        return _render(state, sim_path)
+
+
+def _render(state: str, sim_path: Path) -> str:
     lineup, rh3, rp3, rprs2, starts, ages, sim = _fixture(state)
-    # route synthetic pitchers without touching the network
-    BMD._resolve_pitcher_mlbam = lambda name, **kw: 555 if "Starter" in name else 3
-    BMD.detect_pitcher_role = lambda p, mlbam_id=None: "SP" if "Starter" in p.name else "RP"
     proj = {p.name: BMD.project_player(p, SCHED, starts, rh3, rp3, {}, rprs2, TS,
                                        TODAY, END, completed_games={})
             for p in lineup}
     table, _rest, _total = BMD.render_team_table("Synthetic Roster", lineup, 12.0, proj)
 
-    sim_path = tmp_dir / f"season_sim_{state}.json"
     if sim is not None:
         sim_path.write_text(json.dumps(sim), encoding="utf-8")
-    BMD.SEASON_SIM_JSON = sim_path
     playoff = BMD.render_playoff_simulation(current_period=23)
 
     age_note = RA.projection_age_note(ages)
