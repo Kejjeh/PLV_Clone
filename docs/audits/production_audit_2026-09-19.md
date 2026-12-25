@@ -183,7 +183,8 @@ Ranked by decision impact. None needs a network to reproduce unless marked.
   which holds a baseline AND a shadow row per build → "since last snapshot"
   is the adjuster-chain delta, not a time delta. `render_accuracy_history`
   never filters `model_version`.
-- O7 `render_power_rankings`: `SP_REM = 24` calendar-blind; `.fillna(0)` /
+- O7 (**FIXED 2026-12-25** except the last point: starters use projected starts
+  left, unmatched names are counted per team) `render_power_rankings`: `SP_REM = 24` calendar-blind; `.fillna(0)` /
   `.get(nk, 0)` count unmatched names as zero contributors; bypasses
   `ProjectionStore`.
 - O8 `ProjectionStore.rp3(live_il=True)` staleness is RELATIVE (shim vs
