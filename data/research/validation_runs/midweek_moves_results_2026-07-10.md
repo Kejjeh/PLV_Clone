@@ -85,7 +85,7 @@ confirmed-start-streamer phenomenon, not a general churn edge.
 | New York Ligers (the owner) | 35 | +1.802 |
 | Boone's Bad Bullpen | 18 | +2.687 |
 
-the owner's adds clear their CI (+1.80, [+0.41, +3.56], n=35) — his churn has
+The owner's adds clear their CI (+1.80, [+0.41, +3.56], n=35) — his churn has
 been positive-EV, consistent with an SP-streamer-heavy add mix.
 
 ## Caveats (honesty)

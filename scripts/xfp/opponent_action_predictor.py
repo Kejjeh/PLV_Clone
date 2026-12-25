@@ -19,7 +19,7 @@ Gate (re-anchored + re-pre-registered per the v1 docstring's escape hatch,
 since the original LNB canonical adds predate the panel): chronological 70/30
 split over 56 in-window adds (2026-06-06 → 07-09); held-out top-12 hit rate
 v2 10/17 (58.8%) vs v1 3/17 (17.6%) — gate CLEARED, v2 shipped as default.
-Excl. The owner's own team: v2 7/12 vs v1 2/12. Full pre-registration + results:
+Excl. the owner's own team: v2 7/12 vs v1 2/12. Full pre-registration + results:
 `data/research/validation_runs/opp_watch_v2_refit_2026-07-10.md`; refit
 harness `scripts/xfp/refit_opp_watch_v2.py`; deploy weights
 `data/research/opp_watch_v2_weights.json`.

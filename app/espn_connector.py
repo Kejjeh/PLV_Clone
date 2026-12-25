@@ -102,7 +102,7 @@ def merge_with_model(
 
 def get_my_roster() -> pd.DataFrame:
     """
-    Return DataFrame of players on YOUR team (BrownU and Friends, team owned by the owner).
+    Return DataFrame of players on YOUR team (BrownU and Friends, the owner's team).
 
     Columns: player_name, position, pro_team, eligible_slots, lineup_slot,
              on_team_name

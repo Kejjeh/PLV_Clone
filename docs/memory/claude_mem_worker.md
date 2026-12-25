@@ -12,7 +12,7 @@ also checks port 37778 and restarts via `Start-Process bun --daemon` if down.
 No manual action needed — if you ever see hook errors saying "worker unreachable",
 just send any message and the hook will restart it.
 
-To start manually if needed:
+To start manually if needed (from a Command Prompt):
 ```
 bun %USERPROFILE%/.claude/plugins/cache/thedotmack/claude-mem/13.6.1/scripts/worker-service.cjs --daemon
 ```

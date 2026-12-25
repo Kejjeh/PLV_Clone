@@ -71,7 +71,7 @@ _Avoid_: decisions, scheduler, optimizer; conflating the chronological rule with
 
 **paths**:
 `src/plv_clone/paths.py` — the single source for the repo root + data locations (`ROOT`, `DATA`, `OUTPUTS`, `RESEARCH`, `CACHE`, `MODELS`, `XFP_DOCS`). Resolves `ROOT` from the package location (works from any CWD / machine) with a `PLV_ROOT` env override (CI → `$GITHUB_WORKSPACE`); `XFP_DOCS` honors `PLV_XFP_DOCS`. New code, the 3 critical dashboards, and the ~80 maintained skill-driver + refresh-pipeline scripts import from here; ~94 stale `validate_*`/`fit_*`/research/`_`-prefixed one-offs still hardcode the path and migrate incrementally (they run from the repo root where the literal still resolves).
-_Avoid_: `Path('%USERPROFILE%/plv_clone')`, per-script `ROOT`/`REPO` constants, env-var-with-hardcoded-default variants.
+_Avoid_: `Path('c:/Users/Joshua/plv_clone')`, per-script `ROOT`/`REPO` constants, env-var-with-hardcoded-default variants.
 
 **mlb_stats**:
 The adapter module for the MLB Stats API. Owns `fetch_week_probables(week_start, week_end) → WeekProbables` and `resolve_mlbam(names) → dict[str, int]`. Keeps the remote dependency out of `cap_math` so cap math stays pure-over-data and testable with literals. Lives at `src/plv_clone/mlb_stats.py`.

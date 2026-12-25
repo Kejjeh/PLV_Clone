@@ -177,7 +177,7 @@ already pass `timeout=`.
 - Remaining (small, deliberate): D4 il-asof helper (touches volume+rp3 —
   bundle with next model change), output-path-string codemod (118 refs) +
   year-literal triage, fangraphs CSV disposition (human call), rh3/rp3
-  warm-skip fingerprint gap (WATCH — the owner review), monitor_drift/relievers
+  warm-skip fingerprint gap (WATCH — owner review), monitor_drift/relievers
   FP-order sites (need per-file reorder verification).
 
 ## Backlog (ranked; each verified against source, none started)

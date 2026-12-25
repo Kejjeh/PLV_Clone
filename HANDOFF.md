@@ -140,7 +140,7 @@ build. Restart checklist below is unchanged.
 - **`requirements.lock` is a whole-machine pip freeze**, not this project's
   closure (pins alpaca-py, backtrader, openai… from unrelated work). Fresh
   machines should prefer `pip install -e ".[dev]"`. Repro: read the lock.
-- **91 files hardcode `%USERPROFILE%/...` roots** (e.g.
+- **91 files hardcode an absolute Windows path as the root** (e.g.
   `scripts/xfp/validate_sustainability.py:25`). Fine on the owner's PC (all
   automation is self-hosted there); breaks anywhere else.
   `plv_clone.paths.ROOT` is the fix; migrate only files you touch anyway.

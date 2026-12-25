@@ -59,7 +59,7 @@ evidence, and say so explicitly. Architecture decisions live as ADRs in
   (`lib/leverage_engine.py`); title-equity curve prices a weekly win
   (period 15 = 2.67pp vs period 17 = 0.88pp). Run the optimizer BEFORE any
   move — unevaluated moves can't be graded.
-- **4 true RPs is a FLOOR** (the owner's standing rule, 2026-07-18): RP drops are
+- **4 true RPs is a FLOOR** (Josh's standing rule, 2026-07-18): RP drops are
   only ever RP-for-RP.
 - **SP-start cap is period-aware**: `10 × weeks`, ASG-block override 16.
   Always via `plv_clone.cap_math.sp_cap_for_period`.
@@ -95,7 +95,7 @@ evidence, and say so explicitly. Architecture decisions live as ADRs in
   (A/B byte-identical outputs with input-hash freezing).
 - **xgboost is a HARD dependency** (2026-08-27): `nonlinear_ceiling` takes
   max(xgb, rf); degrading to RF-only silently weakens the Rule-9 gate.
-- **Daily refresh runs on a self-hosted runner in the owner's real working tree**
+- **Daily refresh runs on a self-hosted runner in Josh's real working tree**
   (not a fresh checkout) so hardcoded roots, `.env`, the sibling repo, and
   git credentials work unchanged. (inferred: chosen for pragmatism over
   hermeticity — do not "fix" by moving it to a hosted runner without
