@@ -1,7 +1,7 @@
 # plv_clone — agent operating guide
 
 Fantasy-baseball projection models + decision tooling for the **BrownU** ESPN
-league (8-team H2H points; Josh's team: **New York Ligers**). The active
+league (8-team H2H points; the owner's team: **New York Ligers**). The active
 system is the xFP layer (`src/plv_clone/` package + `scripts/xfp/` engines);
 the repo's namesake PLV/Process+ clone is **dormant** (ADR-0009). State:
 **OFFSEASON** — 2026 season ended 2026-09-01 (playoff loss); all scheduled
@@ -68,7 +68,7 @@ loaded from the gitignored `.env`. Never write credential values into a file.
 4. Verify "dropped/added" LIVE via `get_all_teams()` — BrownU drops sit on ~24-48h waivers.
 5. Don't fan out agents for a single-player question — one inline script; fan out only for broad FA-pool scans.
 6. `fetch_schedules_by_team(team_ids, start, end)` from build_matchup_dashboard has 5 consumers — pinned by `tests/test_schedule_fetch_contract.py`.
-7. BE slot = active for Josh; only IL/IR slots and `injuryStatus` in the IL states zero a player — never say a bench player "won't score."
+7. BE slot = active for the owner; only IL/IR slots and `injuryStatus` in the IL states zero a player — never say a bench player "won't score."
 8. Never bucket pitchers by ESPN `.position` — use `detect_pitcher_role()` (`scripts/xfp/lib/pitcher_role.py`).
 9. Data is through YESTERDAY (two bridges erase the Statcast lag) — don't caveat "models lag a day."
 10. PL-cache staleness is cadence-aware (SP Mon · closers ~Tue · hitters ~Wed · streamers 2-3d), not a flat 7 days.
@@ -122,7 +122,7 @@ path/import/fixture.
 protocol; changes crossing output-schema contracts; `refresh_dashboards.py`
 step logic; anything `/validate-feature`- or `golden_run`-shaped.
 **Either model**: when a numbered rule above conflicts with your plan, the
-rule wins; if you believe the rule is wrong, stop and ask Josh.
+rule wins; if you believe the rule is wrong, stop and ask the owner.
 
 ## Context hygiene (cheap-model survival rules)
 
@@ -148,6 +148,6 @@ Guards before any claim: `/roster-verify` (is-mine) · `/player-id-resolve` ·
 a board or number looks wrong → `diagnosing-bugs` · model/pipeline code → `sop-fail-loud` ·
 a change regenerates committed boards/data → `sop-regenerate-outputs` · a scoring or
 methodology call → `sop-owner-decision` · GitHub issues → `triage` / `to-tickets` ·
-before merging → `code-review`. Josh's host memory dir under his Windows
+before merging → `code-review`. The owner's host memory dir under the Windows
 user profile is NOT reachable from Linux containers — cite via
 `docs/memory/host_memory_index.md`, don't read.
