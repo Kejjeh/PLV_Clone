@@ -289,14 +289,19 @@ def get_schedule(
 def resolve_mlbam(
     names: Iterable[str],
     *,
+    kind: str = "pitcher",
     http_get: Callable[..., Any] = _default_http_get,
 ) -> dict[str, int]:
     """Map names -> MLBAM IDs via the people-search endpoint.
 
     Names with no API match are omitted from the result. When multiple people
-    match a name, prefers position='P' (the pitcher use case); falls back to
-    the first match otherwise.
+    match a name, ``kind='pitcher'`` prefers position='P' and falls back to the
+    first match. ``kind='batter'`` takes the first match who is NOT a pitcher
+    (a two-way 'TWP' qualifies) and omits the name when only pitchers match: a
+    missing hitter is labelled downstream, a pitcher's id is a wrong game log.
     """
+    if kind not in ("pitcher", "batter"):
+        raise ValueError(f"kind must be 'pitcher' or 'batter', got {kind!r}")
     out: dict[str, int] = {}
     for name in names:
         url = f"{_STATSAPI}/people/search?names={quote(name)}"
@@ -309,10 +314,11 @@ def resolve_mlbam(
             continue
         pid: int | None = None
         for p in people[:5]:
-            if (p.get("primaryPosition") or {}).get("abbreviation") == "P":
+            is_p = (p.get("primaryPosition") or {}).get("abbreviation") == "P"
+            if is_p == (kind == "pitcher"):
                 pid = p.get("id")
                 break
-        if pid is None:
+        if pid is None and kind == "pitcher":
             pid = people[0].get("id")
         if pid is not None:
             out[name] = int(pid)

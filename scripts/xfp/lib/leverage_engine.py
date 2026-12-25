@@ -326,7 +326,7 @@ def resolve_player_mlbam(p):
         # collision that cannot be settled stays unresolved (the engine keys
         # him by name, loudly), never a guessed id.
         return int(pid) if pid is not None else None
-    return player_mlbam_lookup(p.name) or _resolve_mlbam_via_api(p.name)
+    return player_mlbam_lookup(p.name) or _resolve_mlbam_via_api(p.name, kind='batter')
 
 
 def banked_sp_starts_from_box(sp_mlbams: set[int], week_start: date, today: date) -> int:

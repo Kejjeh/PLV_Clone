@@ -176,7 +176,7 @@ Ranked by decision impact. None needs a network to reproduce unless marked.
   week). Repro: import both and compare.
 - O4 `run_season_sim.py:347` uses a flat cap of 10 for every simulated week
   (2-week playoff rounds are 20; ASG 16) → biases `title_equity` weights.
-- O5 `mlb_stats.resolve_mlbam` prefers any PITCHER among the first five
+- O5 (**FIXED 2026-12-25**, `kind='batter'`) `mlb_stats.resolve_mlbam` prefers any PITCHER among the first five
   people matches, else `people[0]` — reached for HITTERS via the API
   fallback in three call sites. Needs a mocked-HTTP fixture (network path).
 - O6 `render_snapshot_diff` reads `tail(2)` of `predictions_history.csv`,

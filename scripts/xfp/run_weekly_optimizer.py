@@ -405,7 +405,7 @@ def resolve_candidate_mlbams(state, cands: list[dict],
                                                team=c.get('team') or None,
                                                role=c['bucket'])
                 else:
-                    m = _resolve_mlbam_via_api(c['name'])
+                    m = _resolve_mlbam_via_api(c['name'], kind='batter')
             except Exception:
                 m = None
         c['mlbam'] = int(m) if m else None
