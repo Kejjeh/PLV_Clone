@@ -2930,17 +2930,31 @@ def render_closer_tracker():
                 f'leverage tiers / gmLI / FIREMAN: {h(str(e))}</p>')
 
 
-def render_snapshot_diff():
-    """Show what changed since last generation."""
+def _logged_predictions(df, model_version):
+    """Rows of predictions_history.csv written by ONE projection iteration.
+
+    Every build logs two rows, the live version and its shadow, and the file
+    also holds synthetic backfills. Comparing across versions reads the
+    adjuster-chain gap as a change over time (audit 2026-09-19, O6).
+    """
+    if 'model_version' not in df.columns:
+        return df.iloc[0:0]
+    return df[df['model_version'] == model_version]
+
+
+def render_snapshot_diff(model_version='baseline'):
+    """Show what changed since the last build of this same matchup."""
     history_path = OUT / 'predictions_history.csv'
     if not history_path.exists():
         return ''
-    df = pd.read_csv(history_path)
+    df = _logged_predictions(pd.read_csv(history_path), model_version)
     if len(df) < 2:
         return ''
     df = df.tail(2)
     prev = df.iloc[0]
     curr = df.iloc[1]
+    if (prev['period'], prev['opp_team']) != (curr['period'], curr['opp_team']):
+        return '<p class="notes">📊 First snapshot of this matchup.</p>'
     delta_my = curr['my_projected_total'] - prev['my_projected_total']
     delta_opp = curr['opp_projected_total'] - prev['opp_projected_total']
     delta_wp = (curr['win_probability'] - prev['win_probability']) * 100
@@ -3036,22 +3050,23 @@ def render_lineup_optimizer(lineup, projections, schedules_by_team, espn_to_mlb)
     return '\n'.join(out)
 
 
-def render_accuracy_history():
-    """Show prediction-vs-actual accuracy for past weeks. Returns HTML block."""
+def render_accuracy_history(model_version='baseline'):
+    """Show past predictions from the live projection. Returns HTML block."""
     history_path = OUT / 'predictions_history.csv'
     if not history_path.exists():
         return '<h2>📈 Prediction Accuracy</h2><p class="muted">No history yet — first snapshot saved today.</p>'
-    df = pd.read_csv(history_path)
+    df = _logged_predictions(pd.read_csv(history_path), model_version)
     if len(df) < 2:
         return (f'<h2>📈 Prediction Accuracy</h2>'
                 f'<p class="muted">Tracking started — '
                 f'{len(df)} snapshot{"s" if len(df) != 1 else ""} logged. '
                 f'Accuracy chart populates as matchup periods complete.</p>')
-    # Keep only one entry per (period, date)
     # Some legacy rows used ISO-week strings (e.g. "2025-W02") for the date
     # column; coerce and drop those so a single bad row can't kill the build.
-    df['date'] = pd.to_datetime(df['date'], errors='coerce')
-    df = df.dropna(subset=['date']).sort_values('date')
+    df = df.assign(date=pd.to_datetime(df['date'], errors='coerce'))
+    # One entry per (period, date): the day's last build.
+    df = (df.dropna(subset=['date']).sort_values('date', kind='stable')
+            .drop_duplicates(['period', 'date'], keep='last'))
     out = ['<h2>📈 Prediction Accuracy History</h2>',
            '<table><thead><tr><th>Period</th><th>Date</th><th>My WTD</th>'
            '<th>My Projected</th><th>Opp WTD</th><th>Opp Projected</th>'
@@ -3753,7 +3768,7 @@ def main():
         print(f'  ⚠ shadow-log skipped: {e}')
 
     # ---- ACCURACY HISTORY VIEW ----
-    accuracy_block = render_accuracy_history()
+    accuracy_block = render_accuracy_history(live_version)
 
     # ---- ADDITIONAL ENHANCEMENT SECTIONS ----
     print('  building enhancement sections...')
@@ -3823,7 +3838,7 @@ def main():
                                     cap=sp_cap, banked_espn=_banked_mine,
                                     pmeta=_pmeta)
     closer_block = render_closer_tracker()
-    diff_block = render_snapshot_diff()
+    diff_block = render_snapshot_diff(live_version)
     ci_block = render_ci_bands(my_total, my_sigma2, opp_total, opp_sigma2)
     action_items_block = synthesize_action_items(my_proj, mu['my_lineup'],
                                                     schedules_by_team, win_prob,
