@@ -14,6 +14,8 @@ import pandas as pd
 import numpy as np
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import seasons
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = ROOT / 'data' / 'outputs'
 
@@ -23,7 +25,7 @@ FASTBALL = {'FF', 'SI', 'FT', 'FA'}
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     frames = []
-    for year in range(2023, 2027):
+    for year in seasons(2023):
         path = CACHE / f'statcast_{year}.parquet'
         if not path.exists():
             continue
@@ -53,12 +55,12 @@ def main():
         last5_velo = last5['velo'].mean()
         drop = last5_velo - career_velo  # negative = declining
         # 2026 starts in particular
-        sub_2026 = sub[sub['game_date'].dt.year == 2026]
-        last_2026_velo = sub_2026.tail(5)['velo'].mean() if len(sub_2026) >= 1 else np.nan
+        sub_cur = sub[sub['game_date'].dt.year == SEASON_YEAR]
+        last_2026_velo = sub_cur.tail(5)['velo'].mean() if len(sub_cur) >= 1 else np.nan
         rows.append({
             'pitcher': int(pid),
             'starts_n': int(len(sub)),
-            'starts_2026': int(len(sub_2026)),
+            'starts_2026': int(len(sub_cur)),
             'career_velo': round(career_velo, 2),
             'last5_velo': round(last5_velo, 2),
             'last5_2026_velo': round(last_2026_velo, 2) if not np.isnan(last_2026_velo) else None,

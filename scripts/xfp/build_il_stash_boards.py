@@ -51,13 +51,14 @@ OUT_P = Path('data/outputs/il_stash_board.csv')
 OUT_H = Path('data/outputs/il_stash_board_hitters.csv')
 PRIORS = Path('data/research/il_return_priors.csv')
 from plv_clone.il_states import IL_STATES_STRICT as IL_STATES  # issue #28
+from plv_clone.season_calendar import season_end
 TIER = {'SIXTY_DAY_DL': 'IL60', 'FIFTEEN_DAY_DL': 'IL15', 'TEN_DAY_DL': 'IL10',
         'SEVEN_DAY_DL': 'IL7', 'INJURY_RESERVE': 'IL60'}
 HIT_POS = {'C', '1B', '2B', '3B', 'SS', 'OF', 'LF', 'CF', 'RF', 'DH'}
 GAMES_PER_DAY = 6.0 / 7.0
 SP_SLOT_RATE = 0.20      # a rotation slot, in starts per team-game
 PLAY_RATE = 0.90         # share of team games a returning regular starts
-SEASON_END = datetime.date(datetime.date.today().year, 9, 28)
+SEASON_END = season_end()
 
 
 def _ip(x):

@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = Path(__file__).resolve().parents[3]
 C = ROOT / 'data' / 'research' / 'xfp_cache'
 PA_EVENTS = {'single','double','triple','home_run','strikeout','strikeout_double_play',
@@ -31,17 +33,15 @@ def season(y, min_sw):
                          xwobacon=bip['estimated_woba_using_speedangle'].mean() if len(bip) else np.nan)
     return pd.DataFrame(rows).T
 
-cur = season(2026, 80)          # current (stabilized: 80+ swings)
-base25 = season(2025, 200)
-base24 = season(2024, 200)
-base = base25.copy()
-base.loc[base.index.difference(base25.index)] = base24  # 2025 primary
-# fill missing-from-2025 with 2024
-miss = cur.index.difference(base25.index).intersection(base24.index)
-base = pd.concat([base25, base24.loc[miss]])
+cur = season(SEASON_YEAR, 80)          # current (stabilized: 80+ swings)
+# baseline: last season, or the one before for hitters who missed last season
+prev = season(SEASON_YEAR - 1, 200)
+prev2 = season(SEASON_YEAR - 2, 200)
+miss = cur.index.difference(prev.index).intersection(prev2.index)
+base = pd.concat([prev, prev2.loc[miss]])
 
 names = (pd.read_csv(C / 'hitters_multiyr_2015_2026.csv', usecols=['batter','player_name','year'])
-         .query('year>=2025').drop_duplicates('batter').set_index('batter')['player_name'])
+         .query('year >= @SEASON_YEAR - 1').drop_duplicates('batter').set_index('batter')['player_name'])
 
 out = cur.join(base[['bat_speed','xwobacon']], rsuffix='_base', how='inner')
 out['d_bat_speed'] = out['bat_speed'] - out['bat_speed_base']
@@ -50,11 +50,11 @@ out['name'] = [names.get(i, str(i)) for i in out.index]
 # population SD of YoY bat-speed change for z-scoring
 sd = out['d_bat_speed'].std()
 out['z'] = out['d_bat_speed'] / sd
-print(f"n hitters with 2026(>=80 sw) + baseline: {len(out)}   bat-speed Δ SD={sd:.2f} mph\n")
+print(f"n hitters with {SEASON_YEAR}(>=80 sw) + baseline: {len(out)}   bat-speed Δ SD={sd:.2f} mph\n")
 
 def show(title, df):
     print(f"=== {title} ===")
-    print(f"  {'hitter':<22}{'2026 bs':>8}{'base bs':>8}{'Δ mph':>7}{'z':>6}{'ΔxwOBAcon':>11}")
+    print(f"  {'hitter':<22}{f'{SEASON_YEAR} bs':>8}{'base bs':>8}{'Δ mph':>7}{'z':>6}{'ΔxwOBAcon':>11}")
     for _, r in df.iterrows():
         print(f"  {r['name'][:21]:<22}{r['bat_speed']:>8.1f}{r['bat_speed_base']:>8.1f}"
               f"{r['d_bat_speed']:>+7.2f}{r['z']:>+6.1f}{r['d_xwobacon']:>+11.3f}")
@@ -68,6 +68,6 @@ show("TOP DECLINERS — bat speed down vs baseline (physical decline watch)",
 # how often does a bat-speed move agree in direction with the xwOBACON move?
 v = out.dropna(subset=['d_xwobacon'])
 agree = ((v['d_bat_speed'] > 0) == (v['d_xwobacon'] > 0)).mean()
-print(f"\nDirectional agreement (Δbat_speed vs ΔxwOBACON, 2026 so far): {100*agree:.0f}%  (n={len(v)})")
+print(f"\nDirectional agreement (Δbat_speed vs ΔxwOBACON, {SEASON_YEAR} so far): {100*agree:.0f}%  (n={len(v)})")
 out.sort_values('d_bat_speed').to_csv(ROOT/'data'/'research'/'bat_speed_trending_2026.csv')
 print("saved -> data/research/bat_speed_trending_2026.csv")

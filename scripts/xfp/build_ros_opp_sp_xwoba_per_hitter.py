@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "research" / "xfp_cache"
 # Statcast parquets are gitignored — live in the main repo's cache only.
 from plv_clone.paths import CACHE as MAIN_CACHE
+from plv_clone.season_calendar import seasons
 
 ROLLING_CSV = CACHE / "rolling_hitters_2018_2026.csv"
 MULTIYR_CSV = CACHE / "hitters_multiyr_2015_2026.csv"
@@ -44,7 +45,7 @@ SP_MULTIYR_CSV = CACHE / "sp_multiyr_2015_2025.csv"
 PITCHER_TEAM_CSV = CACHE / "pitcher_primary_team_2018_2026.csv"
 OUT_CSV = CACHE / "ros_opp_sp_xwoba_per_hitter.csv"
 
-YEARS = [2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026]
+YEARS = seasons(2018, skip=(2020,))
 MIN_GS_FOR_SP = 5  # gs threshold to count a pitcher as a starter that year
 
 

@@ -25,6 +25,9 @@ from datetime import date, timedelta
 from pathlib import Path
 import numpy as np
 import pandas as pd
+
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import opening_day, seasons
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,13 +39,12 @@ try:
 except Exception:
     TMP = ROOT / 'data' / 'research' / 'xfp_cache'
 
-# Year range for training + 2026 for YTD
-import os
+# Year range for training, plus the season in progress
 _ENV_YEARS = os.environ.get('XFP_YEARS', '')
 if _ENV_YEARS:
     YEARS = [int(y) for y in _ENV_YEARS.split(',')]
 else:
-    YEARS = [2021, 2022, 2023, 2024, 2025, 2026]
+    YEARS = seasons(2021)
 SEASON_DATES = {
     2015: ('2015-04-05', '2015-10-15'),
     2016: ('2016-04-03', '2016-10-15'),
@@ -57,8 +59,10 @@ SEASON_DATES = {
     2025: ('2025-03-27', '2025-10-05'),
     # In-season year ends at yesterday so a from-scratch pull can't freeze at a
     # hardcoded date (refresh_xfp_statcast.py appends the rest daily).
-    2026: ('2026-03-26', (date.today() - timedelta(days=1)).isoformat()),
+    2026: ('2026-03-26', '2026-09-27'),
 }
+SEASON_DATES[SEASON_YEAR] = (opening_day().isoformat(),
+                             (date.today() - timedelta(days=1)).isoformat())
 
 def pull_year(year: int) -> pd.DataFrame:
     """Pull one season of pitch-by-pitch Statcast (regular season only)."""
@@ -299,9 +303,9 @@ def build():
         starts = compute_per_start(raw, yr)
         merged = season.merge(starts, on=['pitcher','year'], how='inner')
         # SP filter: gs >= 10 AND >= 500 pitches as starter (matches V6's 636 SP-seasons)
-        # For 2026 YTD year only, allow gs>=3.
+        # For the year in progress only, allow gs>=3.
         # 2020 was 60-game season; lower cutoff to gs>=6 to retain SPs.
-        if yr == 2026:
+        if yr == SEASON_YEAR:
             sp = merged[(merged['gs'] >= 3) & (merged['pitches'] >= 100)].copy()
         elif yr == 2020:
             sp = merged[(merged['gs'] >= 6) & (merged['pitches'] >= 200)].copy()

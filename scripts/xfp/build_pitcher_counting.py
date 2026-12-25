@@ -13,9 +13,11 @@ import time
 from pathlib import Path
 import requests
 
+from plv_clone.season_calendar import seasons
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
-YEARS = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+YEARS = seasons(2017)
 
 # Stats we want from MLB API (paginated; up to 1000 per request).
 KEEP_STAT_FIELDS = [

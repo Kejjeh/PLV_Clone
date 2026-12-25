@@ -17,8 +17,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from plv_clone.paths import ROOT
-
-SEASON_START = {2026: date(2026, 3, 25)}
+from plv_clone.season_calendar import opening_day
 
 
 def newest_mtime(part_dir: Path) -> float:
@@ -47,7 +46,7 @@ def main():
         return
 
     from plv_clone.pipelines.build_pitch_dataset import run
-    start = SEASON_START.get(args.year, date(args.year, 3, 1))
+    start = opening_day(args.year) - timedelta(days=1)
     end = date.today() - timedelta(days=1)
     print(f'  rebuilding {start} → {end} ...', flush=True)
     out = run(start_date=start, end_date=end)

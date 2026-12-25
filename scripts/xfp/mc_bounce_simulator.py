@@ -25,6 +25,8 @@ import sys
 from pathlib import Path
 from datetime import date
 
+from plv_clone.season_calendar import seasons
+
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
@@ -36,7 +38,7 @@ import duckdb
 # Paths
 # ---------------------------------------------------------------------------
 CACHE_DIR = REPO / "data" / "research" / "xfp_cache"
-PARQUET_YEARS = list(range(2015, 2027))  # 2015 through 2026 inclusive
+PARQUET_YEARS = seasons(2015)
 
 NAME_RESOLUTION_CSV = CACHE_DIR / "name_resolution_2026.csv"
 

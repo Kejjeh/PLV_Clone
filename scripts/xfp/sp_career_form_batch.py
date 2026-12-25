@@ -17,10 +17,12 @@ from typing import Any
 import duckdb
 import pandas as pd
 
+from plv_clone.season_calendar import seasons
+
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-PARQUET_YEARS = range(2018, 2027)
+PARQUET_YEARS = seasons(2018)
 MIN_STARTS_FOR_PERCENTILE = 15
 VELO_FLAG_THRESHOLD = 1.0  # mph
 

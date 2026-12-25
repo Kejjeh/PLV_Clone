@@ -17,6 +17,7 @@ from pathlib import Path
 import pyarrow.parquet as pq
 
 from plv_clone.paths import ROOT as REPO
+from plv_clone.season_calendar import seasons
 HIST_CSV   = REPO / 'data/research/xfp_cache/sp_multiyr_2015_2025.csv'  # actually has 2015-2026
 PITCH_DIR  = REPO / 'data/processed/pitch_features'                    # pitch-level parquets 2021-2026
 AGE_CSV    = REPO / 'data/outputs/sp_age_career.csv'                    # pitcher / year / age / career_year
@@ -137,7 +138,7 @@ def attach_age(qual):
     return qual
 
 
-def build_pitch_arsenal(years=(2021, 2022, 2023, 2024, 2025, 2026)):
+def build_pitch_arsenal(years=tuple(seasons(2021))):
     """Aggregate pitch-type usage per (pitcher, year) from pitch_features parquets.
     Returns DataFrame with primary_group, secondary_group, pitch_archetype, arsenal_entropy.
     Coverage: 2021+ only (parquet files start in 2021)."""

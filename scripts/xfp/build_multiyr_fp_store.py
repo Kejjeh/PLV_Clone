@@ -5,9 +5,10 @@ import sys, requests, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd, numpy as np
 from plv_clone.fantasy.scoring import pitcher_fp
+from plv_clone.season_calendar import seasons
 
 OUT = 'data/research/multiyr_boxscore_fp.parquet'
-YEARS = list(range(2015, 2027))
+YEARS = seasons(2015)
 SESS = requests.Session()
 
 

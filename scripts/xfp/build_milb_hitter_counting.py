@@ -15,9 +15,11 @@ import numpy as np
 import pandas as pd
 import requests
 
+from plv_clone.season_calendar import seasons
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
-YEARS = list(range(2015, 2027))
+YEARS = seasons(2015)
 LEVELS = {11: 'AAA', 12: 'AA'}
 
 KEEP_FIELDS = [

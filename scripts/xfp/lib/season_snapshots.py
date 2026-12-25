@@ -39,7 +39,7 @@ def _sp_snaps():
     from build_player_profiles_dashboard import build_sp_start_snapshots
     from .disk_cache import disk_cached, STATCAST_2026
     return disk_cached("sp_snaps_2026",
-                       lambda: build_sp_start_snapshots(years=(2026,)),
+                       lambda: build_sp_start_snapshots(years=(SEASON_YEAR,)),
                        [STATCAST_2026], version=1)
 
 

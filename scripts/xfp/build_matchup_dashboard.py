@@ -222,6 +222,8 @@ def compute_weekly_momentum(bs_h_week: dict, rh3_map: dict,
 # per the user's spec — when in doubt, exclude.
 from plv_clone.il_states import (  # issue #28 — canonical IL-state sets
     IL_STATES_STRICT, IL_STATES_WITH_DTD, LONG_IL_STATES, IL_PARTIAL_CREDIT)
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import season_end
 IL_INJURY_STATES = IL_STATES_WITH_DTD
 IL_LINEUP_SLOTS = frozenset({'IL', 'IL10', 'IL15', 'IL60'})
 
@@ -332,7 +334,7 @@ def player_link(name: str, *, mlbam: Optional[int] = None) -> str:
     return f'<a class="player-link" href="{href}" target="_blank" rel="noopener" title="Open in Profiles">{nm}</a>'
 
 USER_AGENT = 'Mozilla/5.0 (matchup-dashboard)'
-SEASON_END = date(2026, 9, 28)
+SEASON_END = season_end()
 
 # SP start cap per BrownU rules — single source of truth is cap_math.SP_CAP.
 # MAX_SP_STARTS_PER_WEEK is the DEFAULT (single-week) cap; the live cap for the
@@ -2764,7 +2766,7 @@ def render_closer_tracker():
         if not rp_path.exists():
             return _render_closer_tracker_simple()
         rp_df = pd.read_csv(rp_path)
-        rp_df = rp_df[rp_df['year'] == 2026].copy()
+        rp_df = rp_df[rp_df['year'] == SEASON_YEAR].copy()
         if rp_df.empty:
             return _render_closer_tracker_simple()
         rp_df['nk'] = rp_df['player_name'].astype(str).map(_norm)

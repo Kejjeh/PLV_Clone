@@ -19,6 +19,8 @@ import numpy as np
 import pandas as pd
 from lib.rolling_splits import select_inprogress_splits  # shared, unit-tested
 
+from plv_clone.season_calendar import opening_days, seasons
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,7 +75,7 @@ WEEKLY_SPLIT_DAYS = list(range(30, 201, 7))
 # (a) the Player Profiles dashboard prior-year overlay only needs 2024-2026
 # at high resolution and (b) regenerating 2018-2023 weekly would balloon
 # runtime ~7×. Documented in CHANGELOG of refresh_dashboards.py step 1.7.
-WEEKLY_YEARS = {2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026}
+WEEKLY_YEARS = set(seasons(2018))
 
 
 def lineup_aggregate(year: int, cutoff: pd.Timestamp,
@@ -413,12 +415,7 @@ BUILDER_VERSION = 3
 
 
 def main():
-    season_starts = {
-        2018: '2018-03-29', 2019: '2019-03-20',
-        2021: '2021-04-01', 2022: '2022-04-07',
-        2023: '2023-03-30', 2024: '2024-03-28',
-        2025: '2025-03-27', 2026: '2026-03-26',
-    }
+    season_starts = opening_days(2018, skip=(2020,))
     print('=== build_rolling_hitters ===', flush=True)
     from lib.disk_cache import year_cached_frame
     frames = []

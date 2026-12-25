@@ -23,23 +23,21 @@ import numpy as np
 import pandas as pd
 from lib.rolling_splits import select_inprogress_splits  # shared, unit-tested
 
+from plv_clone.season_calendar import opening_days, seasons
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = CACHE / 'rolling_relievers_2018_2026.csv'
 
-YEARS = [2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026]  # skip 2020
+YEARS = seasons(2018, skip=(2020,))
 SPLIT_DAYS = [30, 60, 90, 120]
 # Weekly cadence for the Player-Profiles RP trajectory view. Only applied for
 # 2024-2026 to keep runtime manageable (older years stay monthly for the model).
 WEEKLY_SPLIT_DAYS = list(range(30, 201, 7))
-WEEKLY_YEARS = {2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026}
-SEASON_STARTS = {
-    2018: '2018-03-29', 2019: '2019-03-20',
-    2021: '2021-04-01', 2022: '2022-04-07', 2023: '2023-03-30',
-    2024: '2024-03-28', 2025: '2025-03-27', 2026: '2026-03-26',
-}
+WEEKLY_YEARS = set(seasons(2018))
+SEASON_STARTS = opening_days(2018, skip=(2020,))
 MIN_G_TO = 5            # min in-season relief appearances to qualify
 MAX_GS_TO = 2           # exclude SP-types (more than 2 REAL starts so far disqualifies)
 

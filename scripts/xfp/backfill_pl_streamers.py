@@ -22,6 +22,8 @@ import time
 from datetime import date, timedelta
 from pathlib import Path
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = next(p for p in Path(__file__).resolve().parents
             if (p / "pyproject.toml").is_file())
 OUTDIR = ROOT / "data" / "research" / "pl_cache" / "streamer_backfill"
@@ -44,7 +46,7 @@ TIERS = {
 }
 
 
-def iso_date(tok, season=2026):
+def iso_date(tok, season=SEASON_YEAR):
     """PL day tokens are inconsistent across editions — '2026-06-27', '6/28',
     '7-4' all appear in the same cache. Anything not normalized to ISO silently
     fails the join to actuals and drops that whole day from the sample, so

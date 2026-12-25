@@ -37,10 +37,11 @@ import pandas as pd
 from pathlib import Path
 
 from plv_clone.paths import ROOT as REPO
+from plv_clone.season_calendar import seasons
 CACHE = REPO / 'data' / 'research' / 'xfp_cache'
 OUT_CSV = CACHE / 'hitter_lineup_features_2018_2026.csv'
 
-YEARS = list(range(2018, 2027))
+YEARS = seasons(2018)
 N_GAMES_FLOOR = 20
 
 

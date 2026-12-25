@@ -22,6 +22,7 @@ from plv_clone.projections import PROJECTIONS
 import numpy as np
 
 from plv_clone.paths import ROOT
+from plv_clone.season_calendar import seasons
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = ROOT / 'data' / 'outputs'
 
@@ -41,7 +42,7 @@ def main():
     pair_frames = []
     pa_frames = []
     protector_woba_by_year = {}
-    for year in range(2018, 2027):
+    for year in seasons(2018):
         if year == 2020:
             continue
         sc_path = CACHE / f'statcast_{year}.parquet'

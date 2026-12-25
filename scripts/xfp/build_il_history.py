@@ -32,13 +32,15 @@ import numpy as np
 import pandas as pd
 import requests
 
+from plv_clone.season_calendar import seasons
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 CACHE.mkdir(parents=True, exist_ok=True)
 SP_MULTI = CACHE / 'sp_multiyr_2015_2025.csv'
 OUT_FEATS = CACHE / 'il_features_2015_2026.csv'
 
-YEARS = list(range(2015, 2027))
+YEARS = seasons(2015)
 
 # Description-pattern matchers — handle both "injured list" (2019+) and
 # "disabled list" (2015–2018, before MLB rebranded the terminology).

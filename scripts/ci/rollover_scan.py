@@ -19,10 +19,12 @@ not a line to change.
 
 SCOPE (discovery, not enumeration — don't-do #18)
 - every script that refresh_dashboards.py or refresh_all.py runs,
-- the whole `src/plv_clone` package and `scripts/xfp/lib`.
+- the whole `src/plv_clone` package and `scripts/xfp/lib`,
+- every repo module any of those import, followed all the way down.
 
 WHAT COUNTS
 - an int literal equal to the year (`2026`),
+- the year after it (`2027`), the open end of a `range(2018, 2027)`,
 - a string literal containing the year (`'2026-03-26'`, `'..._2018_2026.csv'`).
 Docstrings and comments are skipped; they are history, not behaviour.
 
@@ -69,7 +71,37 @@ def nightly_files() -> list[Path]:
                 found.add(p)
     found.update((REPO / "src" / "plv_clone").rglob("*.py"))
     found.update((XFP / "lib").glob("*.py"))
+    queue = list(found)
+    while queue:
+        for p in _repo_imports(queue.pop()) - found:
+            found.add(p)
+            queue.append(p)
     return sorted(found)
+
+
+def _repo_imports(path: Path) -> set[Path]:
+    """Repo files that `path` imports, at module level or inside a function.
+
+    Scripts reach each other as `scripts.xfp.x`, as `x` (scripts/xfp is on
+    sys.path) and from their own folder, so all three roots are tried."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except SyntaxError:
+        return set()
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+            names.add(node.module)
+            names.update(f"{node.module}.{a.name}" for a in node.names)
+    out: set[Path] = set()
+    for name in names:
+        rel = Path(*name.split(".")).with_suffix(".py")
+        for root in (REPO, XFP, path.parent):
+            if (root / rel).is_file():
+                out.add(root / rel)
+    return out
 
 
 def _docstring_ids(tree: ast.AST) -> set[int]:
@@ -102,7 +134,7 @@ def scan_file(path: Path, year: int) -> list[Hit]:
         v = node.value
         if isinstance(v, bool):
             continue
-        if isinstance(v, int) and v == year:
+        if isinstance(v, int) and v in (year, year + 1):
             kind = "int"
         elif isinstance(v, str) and ystr in v:
             kind = "str"

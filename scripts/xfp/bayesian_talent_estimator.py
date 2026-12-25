@@ -24,13 +24,15 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from plv_clone.season_calendar import seasons
+
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 CACHE_DIR = REPO / "data" / "research" / "xfp_cache"
 RH3_PATH = REPO / "data" / "outputs" / "xfp_rh3_projections.csv"
 
-YEARS = list(range(2015, 2027))
+YEARS = seasons(2015)
 XWOBA_WITHIN_PLAYER_SD = 0.39   # population within-PA xwOBA sd
 LEAGUE_AVG_XWOBA = 0.320
 PA_PER_GAME = 3.8

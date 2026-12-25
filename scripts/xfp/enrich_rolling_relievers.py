@@ -20,6 +20,8 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -240,8 +242,8 @@ def main():
 
     # Spot-check 2026 ATL: who's flagged as temp_closer (prior_closer_on_il=1)?
     print('\n--- 2026 ATL relievers (Suarez/Iglesias case) ---')
-    atl = rolling[(rolling['year']==2026) & (rolling['team_abbr']=='ATL')
-                  & (rolling['split_day']==rolling[rolling['year']==2026]['split_day'].max())]
+    atl = rolling[(rolling['year']==SEASON_YEAR) & (rolling['team_abbr']=='ATL')
+                  & (rolling['split_day']==rolling[rolling['year']==SEASON_YEAR]['split_day'].max())]
     cols = ['pitcher','team_abbr','split_day','g_to','prior_closer_on_il','is_team_prior_closer','sv_lag1','hld_lag1']
     print(atl[cols].to_string(index=False))
 

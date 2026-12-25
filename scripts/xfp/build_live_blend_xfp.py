@@ -30,6 +30,8 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import opening_day
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 RESEARCH = ROOT / 'data' / 'research'
 HP = RESEARCH / 'historical_panel'
@@ -41,7 +43,7 @@ OUT = ROOT / 'data' / 'outputs'
 PL_PANEL = HP / 'pl_rank_panel.parquet'
 PL_CAP = {'SP': 100.0, 'H': 150.0, 'RP': 100.0}
 
-SEASON_START = date(2026, 3, 27)
+SEASON_START = opening_day()
 SPLIT_DAY_GRID = [30, 60, 90, 120]
 SPLIT_DAY_MAP = {30: 30, 60: 58, 90: 93, 120: 121}  # matches fit_weight_blend_within_season.py
 
@@ -224,7 +226,7 @@ def build_live_features(ptype: str, target_sd: int):
     """Pull today's _to features for the live (year=2026) cohort at the live split_day."""
     cfg = CFG[ptype]
     df = pd.read_csv(CACHE / cfg['rolling'])
-    df = df[df['year'] == 2026].copy()
+    df = df[df['year'] == SEASON_YEAR].copy()
     # use the LATEST available 2026 split_day (live data may not yet have target snap)
     if len(df) == 0:
         return pd.DataFrame()
@@ -232,8 +234,8 @@ def build_live_features(ptype: str, target_sd: int):
     df = df[df['split_day'] == latest_live_sd].copy()
 
     arch = pd.read_csv(RESEARCH / cfg['arch'])
-    arch_2026 = arch[arch['year'] == 2026]
-    arch_keep = arch_2026[['year', cfg['id_col'], 'player_name', 'OVERALL',
+    arch_cur = arch[arch['year'] == SEASON_YEAR]
+    arch_keep = arch_cur[['year', cfg['id_col'], 'player_name', 'OVERALL',
                             'OVERALL_career_pct', 'traj_flag', 'age']].rename(columns={
         'OVERALL': 'arche_ovr', 'OVERALL_career_pct': 'arche_career_pct',
         'traj_flag': 'arche_traj'})

@@ -22,6 +22,8 @@ from pathlib import Path
 
 import requests  # noqa: F401  (kept: other callers import UA/this module)
 
+from plv_clone.league_config import SEASON_YEAR
+
 _ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.pl_cache import (  # noqa: E402
@@ -29,7 +31,7 @@ from lib.pl_cache import (  # noqa: E402
 )
 from lib.pl_fetch import CURL_UA as _CURL_UA, fetch_pl  # noqa: E402,F401
 
-YEAR = 2026
+YEAR = SEASON_YEAR
 UA = {"User-Agent": "Mozilla/5.0 (compatible; plv-clone-pl-cache/1.0)"}
 
 # (cache file, min valid count, universe label)

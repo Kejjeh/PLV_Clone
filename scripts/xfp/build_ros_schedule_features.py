@@ -33,6 +33,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plv_clone.season_calendar import seasons
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "research" / "xfp_cache"
 ROLLING_CSV = CACHE / "rolling_pitchers_2018_2026.csv"
@@ -40,7 +42,7 @@ PITCHER_TEAM_CSV = CACHE / "pitcher_primary_team_2018_2026.csv"
 PARK_CSV = CACHE / "park_factors_2018_2026.csv"
 OUT_CSV = CACHE / "ros_schedule_features_2018_2026.csv"
 
-YEARS = [2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026]
+YEARS = seasons(2018, skip=(2020,))
 
 
 def build_team_game_log(sc: pd.DataFrame) -> pd.DataFrame:

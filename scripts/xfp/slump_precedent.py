@@ -33,12 +33,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from plv_clone.projections import PROJECTIONS
+from plv_clone.season_calendar import seasons
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = ROOT / 'data' / 'outputs'
 
-YEARS = list(range(2015, 2027))
+YEARS = seasons(2015)
 
 PA_EVENTS = {
     'single', 'double', 'triple', 'home_run',

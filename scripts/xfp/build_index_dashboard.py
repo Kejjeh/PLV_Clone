@@ -58,6 +58,8 @@ OUT_DOCS = ROOT / 'xfp-model' / 'docs' / 'index.html'
 # as a FREE AGENT (2026-07-28). NOT join_key — that one sorts tokens and drops
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _norm  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import opening_day
 
 
 def xfp_name_key(name: str) -> tuple[str, str]:
@@ -384,7 +386,7 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
     #   120    gs × 0.54           1.66  (formula under-predicts; surviving SPs stay healthy)
     # We interpolate between these for the current elapsed_days.
     from datetime import date as _date
-    season_start = pd.Timestamp('2026-03-26')
+    season_start = pd.Timestamp(opening_day())
     elapsed_days = max((pd.Timestamp(_date.today()) - season_start).days, 1)
     season_days = 185
     fraction_played = min(elapsed_days / season_days, 0.95)
@@ -1008,7 +1010,7 @@ def build_team_audit() -> dict:
     else:
         pcs = pd.DataFrame(columns=['pitcher', 'name'])
     rp_roll = pd.read_csv(ROOT / 'data/research/xfp_cache/rolling_relievers_2018_2026.csv')
-    rp_roll = rp_roll[rp_roll['year'] == 2026].sort_values('split_day').drop_duplicates('pitcher', keep='last')
+    rp_roll = rp_roll[rp_roll['year'] == SEASON_YEAR].sort_values('split_day').drop_duplicates('pitcher', keep='last')
     rp_roll = rp_roll.merge(pcs, on='pitcher', how='left')
     rp_roll = rp_roll.sort_values('fp_with_role_to', ascending=False).reset_index(drop=True)
     rp_roll['rp_rank'] = rp_roll.index + 1
@@ -1020,10 +1022,10 @@ def build_team_audit() -> dict:
     rp_multiyr = pd.read_csv(ROOT / 'data/research/xfp_cache/relievers_multiyr_2018_2026.csv')
     h_multiyr = pd.read_csv(ROOT / 'data/research/xfp_cache/hitters_multiyr_2015_2026.csv')
     # 2026 actual YTD totals for hitters (perceived value)
-    h_2026 = h_multiyr[h_multiyr['year'] == 2026][['batter', 'pa', 'fp_total']].rename(
+    h_cur = h_multiyr[h_multiyr['year'] == SEASON_YEAR][['batter', 'pa', 'fp_total']].rename(
         columns={'pa': 'pa_2026', 'fp_total': 'fp_total_2026'})
-    if not h_2026.empty:
-        rh = rh.merge(h_2026, on='batter', how='left')
+    if not h_cur.empty:
+        rh = rh.merge(h_cur, on='batter', how='left')
         rh_dedup = rh.sort_values(['key', 'pa_to'], ascending=[True, False]).drop_duplicates('key', keep='first')
         rh_lookup = {r['key']: r.to_dict() for _, r in rh_dedup.iterrows()}
 
@@ -1423,7 +1425,7 @@ def build_advisory_payload():
     p = out_dir / 'bullpen_quality.csv'
     if p.exists():
         b = pd.read_csv(p)
-        b = b[b['year'] == 2026].sort_values('bullpen_fp_per_ip', ascending=False)
+        b = b[b['year'] == SEASON_YEAR].sort_values('bullpen_fp_per_ip', ascending=False)
         cols_b = ['team', 'bullpen_fp_per_ip', 'n_rps', 'bullpen_ip']
         for r in b[cols_b].to_dict(orient='records'):
             out['bullpen_2026'].append(_round(r, ['bullpen_fp_per_ip', 'bullpen_ip'], 3))

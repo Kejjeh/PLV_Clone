@@ -17,6 +17,8 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +33,7 @@ NON_PA = {
 }
 
 
-def main(year: int = 2026):
+def main(year: int = SEASON_YEAR):
     sc = pd.read_parquet(CACHE / f'statcast_{year}.parquet')
     sc['game_date'] = pd.to_datetime(sc['game_date'])
     sc['bat_team'] = np.where(sc['inning_topbot'] == 'Top', sc['away_team'], sc['home_team'])

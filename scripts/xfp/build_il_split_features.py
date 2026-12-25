@@ -36,17 +36,15 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from plv_clone.season_calendar import opening_days
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = CACHE / 'il_split_features_2018_2026.csv'
 
-SEASON_STARTS = {
-    2018: '2018-03-29', 2019: '2019-03-20', 2020: '2020-07-23',
-    2021: '2021-04-01', 2022: '2022-04-07', 2023: '2023-03-30',
-    2024: '2024-03-28', 2025: '2025-03-27', 2026: '2026-03-26',
-}
+SEASON_STARTS = opening_days(2018)
 # Legacy monthly anchors — kept in the emitted grid for back-compat with
 # consumers that still read monthly splits (backtest_framework, volume
 # pipelines, one-off diagnostics).

@@ -30,6 +30,8 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+from plv_clone.season_calendar import seasons
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -37,7 +39,7 @@ OUT_PATH = OUT_DIR / 'rp_ir_is_2018_2026.csv'
 FG_LEVERAGE_CSV = OUT_DIR / 'fangraphs_rp_leverage_2018_2026.csv'
 
 # 2017-2026 minus 2020 (matches RP archetype convention)
-YEARS = [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026]
+YEARS = seasons(2017, skip=(2020,))
 
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')

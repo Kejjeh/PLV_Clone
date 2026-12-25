@@ -20,6 +20,7 @@ from plv_clone.projections import PROJECTIONS
 import numpy as np
 
 from plv_clone.paths import ROOT
+from plv_clone.season_calendar import seasons
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = ROOT / 'data' / 'outputs'
 
@@ -38,7 +39,7 @@ def main():
 
     bat_frames = []
     pit_frames = []
-    for year in range(2015, 2027):
+    for year in seasons(2015):
         if year == 2020:
             continue
         path = CACHE / f'statcast_{year}.parquet'

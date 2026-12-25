@@ -9,6 +9,8 @@ try:
 except Exception:  # pragma: no cover
     _ET = None
 
+from plv_clone.season_calendar import opening_day
+
 from .bucket_dispatch import _norm
 from .cached_data import _load_pl_cache, _load_pl_streamer_cache, PL_CACHE_DIR
 
@@ -32,9 +34,10 @@ PL_PUBLISH_CADENCE = {
 PL_PUBLISH_HOUR_ET = 19  # articles land ~6-7 PM ET; treat as out at 7 PM
 
 # ── PL edition-week numbering (SINGLE owner — build/backfill import from here) ──
-# Anchor: SP "Week 14" == Monday 2026-06-22 (from the live article URL).
-PL_WEEK_ANCHOR_MONDAY = date(2026, 6, 22)
-PL_WEEK_ANCHOR_NUM = 14
+# PL's Week 1 is the week MLB opens. Checked against the 2026 article URLs, where
+# "Week 14" was Monday 2026-06-22.
+PL_WEEK_ANCHOR_MONDAY = opening_day() - timedelta(days=opening_day().weekday())
+PL_WEEK_ANCHOR_NUM = 1
 # Hitter editions carry the SP week number or lag it by one; a bigger gap means
 # the payload is at least a whole edition behind whatever the stamp claims.
 PL_WEEK_LAG_OK = 1

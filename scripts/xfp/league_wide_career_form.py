@@ -47,6 +47,7 @@ def _resolve(name: str, team: str, pos: str):
     return None
 
 from plv_clone.league_state import LeagueState  # noqa: E402
+from plv_clone.season_calendar import seasons
 
 
 def main() -> None:
@@ -70,7 +71,7 @@ def main() -> None:
 
     ids = sorted(hitters["batter"].unique().tolist())
     ids_csv = ",".join(str(b) for b in ids)
-    years = range(2015, 2027)
+    years = seasons(2015)
     union = " UNION ALL ".join(
         f"SELECT batter, game_date, estimated_woba_using_speedangle AS xwoba "
         f"FROM read_parquet('{(REPO / f'data/research/xfp_cache/statcast_{y}.parquet').as_posix()}') "

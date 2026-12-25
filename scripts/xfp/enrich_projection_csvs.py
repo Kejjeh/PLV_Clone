@@ -41,6 +41,7 @@ import numpy as np
 import pandas as pd
 
 from plv_clone.paths import ROOT, DATA, OUTPUTS as OUT, RESEARCH as RES
+from plv_clone.league_config import SEASON_YEAR
 
 RH3 = OUT / 'xfp_rh3_projections.csv'
 RP3 = OUT / 'xfp_rp3_projections.csv'
@@ -50,11 +51,10 @@ HIT_MASTER = RES / 'hitter_ratings_master.csv'
 SP_MASTER = RES / 'sp_ratings_master.csv'
 RP_MASTER = RES / 'rp_ratings_master.csv'
 
-STATCAST_2025 = DATA / 'raw' / 'statcast_2025.parquet'
-
-PRIOR_YEAR = 2025
+PRIOR_YEAR = SEASON_YEAR - 1
+STATCAST_PRIOR = DATA / 'raw' / f'statcast_{PRIOR_YEAR}.parquet'
 # Hard guard — never use 2020 (COVID) in any rolling computation. Today this
-# script only reads PRIOR_YEAR=2025, but if you broaden the window, exclude 2020.
+# script only reads PRIOR_YEAR, but if you broaden the window, exclude 2020.
 EXCLUDED_YEARS = {2020}
 
 
@@ -110,7 +110,7 @@ def _compute_sp_statcast_priors() -> pd.DataFrame:
              game_pk, inning, at_bat_number, events,
              pitch_type, release_speed, description, balls, strikes,
              CASE WHEN events IS NOT NULL AND events != '' THEN 1 ELSE 0 END is_pa_end
-      FROM read_parquet('{STATCAST_2025.as_posix()}')
+      FROM read_parquet('{STATCAST_PRIOR.as_posix()}')
     ),
     starts AS (
       -- SP-start identification: first PA of the game (inning=1, at_bat_number=1)
@@ -163,7 +163,7 @@ def _compute_sp_statcast_priors() -> pd.DataFrame:
       SELECT pitcher, game_pk, inning, at_bat_number,
              date_trunc('month', CAST(game_date AS DATE)) AS gm, events,
              CASE WHEN events IS NOT NULL AND events != '' THEN 1 ELSE 0 END is_pa_end
-      FROM read_parquet('{STATCAST_2025.as_posix()}')
+      FROM read_parquet('{STATCAST_PRIOR.as_posix()}')
     ),
     starts AS (
       SELECT DISTINCT pitcher, game_pk FROM sc
@@ -235,7 +235,7 @@ def main():
     rp3 = _enrich_cross_type(RP3, 'pitcher', SP_MASTER)
     rprs2 = _enrich_cross_type(RPRS2, 'pitcher', RP_MASTER)
 
-    print('[enrich] computing SP statcast priors (2025)')
+    print(f'[enrich] computing SP statcast priors ({PRIOR_YEAR})')
     sp_priors = _compute_sp_statcast_priors()
     for c in ['high_k_z_year_prior', 'shadow_velo_pct_prior', 'shadow_bb_pct_prior']:
         if c in rp3.columns:

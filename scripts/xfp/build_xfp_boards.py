@@ -60,6 +60,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "xfp" / "lib"))
 from plv_clone.league_state import LeagueState
 from plv_clone.projections import PROJECTIONS
 from plv_clone.utils.name_match import resolve_batter_id
+from plv_clone.season_calendar import fantasy_calendar
 import sp_stuff_model as ss
 import talent_prior as TP   # production lib (scripts/xfp/lib/talent_prior.py)
 
@@ -67,8 +68,7 @@ import talent_prior as TP   # production lib (scripts/xfp/lib/talent_prior.py)
 # Defaults work any day. The 2026 season window: regular season ends ~Sep 20,
 # the BrownU fantasy playoff window opens ~Aug 17 (3 playoff weeks).
 TODAY = date.today()
-SEASON_END = date(2026, 9, 20)
-PLAYOFF_START = date(2026, 8, 17)
+PLAYOFF_START, SEASON_END = fantasy_calendar()
 PLAYOFF_DAYS = max(1, (SEASON_END - PLAYOFF_START).days)
 
 # SP window math

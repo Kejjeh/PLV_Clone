@@ -46,6 +46,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import opening_day
+
 # ---------------------------------------------------------------- paths ---
 try:
     from plv_clone.paths import ROOT
@@ -82,7 +85,7 @@ SCORECARD_MD = OUT / 'model_scorecard.md'
 SCORECARD_HISTORY = RESEARCH / 'model_scorecard_history.csv'
 
 TODAY = date.today()
-SEASON_START_2026 = date(2026, 3, 26)   # lib/season_dates.py anchor
+SEASON_START = opening_day()
 ANCHOR_OFFSETS = [7, 14, 21, 28]
 
 ROWS: list[dict] = []
@@ -343,7 +346,7 @@ def _eval_volume(anchor_label: str, anchor: date, hist: pd.DataFrame,
     fwd_days = (fwd_end - anchor).days + 1
     snap = hist[hist['snapshot_date'] == anchor]
     tg_fwd = _team_games(bh, bp, anchor, fwd_end)
-    tg_back = _team_games(bh, bp, SEASON_START_2026, anchor - timedelta(days=1))
+    tg_back = _team_games(bh, bp, SEASON_START, anchor - timedelta(days=1))
     enough = (fwd_days >= 5)
 
     # ---- hitter volume: PA per team-game --------------------------------
@@ -351,7 +354,7 @@ def _eval_volume(anchor_label: str, anchor: date, hist: pd.DataFrame,
     hs = hs.drop_duplicates('mlbam_id')
     if not hs.empty and pa_panel is not None:
         team_fwd = _modal_team(bh, anchor, fwd_end)
-        team_back = _modal_team(bh, SEASON_START_2026, anchor - timedelta(days=1))
+        team_back = _modal_team(bh, SEASON_START, anchor - timedelta(days=1))
         fpa = (pa_panel[(pa_panel['game_date'] >= anchor)
                         & (pa_panel['game_date'] <= fwd_end)]
                .groupby('batter')['pa'].sum())
@@ -386,7 +389,7 @@ def _eval_volume(anchor_label: str, anchor: date, hist: pd.DataFrame,
     ss = ss.drop_duplicates('mlbam_id')
     if not ss.empty:
         team_fwd = _modal_team(bp, anchor, fwd_end)
-        team_back = _modal_team(bp, SEASON_START_2026, anchor - timedelta(days=1))
+        team_back = _modal_team(bp, SEASON_START, anchor - timedelta(days=1))
         f_gs = (bp[(bp['game_date'] >= anchor) & (bp['game_date'] <= fwd_end)]
                 .groupby('mlbam_id')['gs'].sum())
         b_gs = (bp[bp['game_date'] < anchor].groupby('mlbam_id')['gs'].sum())
@@ -499,14 +502,14 @@ def check_il_join() -> None:
     # 2026 segment: season-to-date stints are structurally lower mid-season,
     # so calibrate against prior years AT THE SAME split_day (excluding years
     # with no IL coverage at all, e.g. 2018)
-    cur = merged[merged['year'] == 2026]
+    cur = merged[merged['year'] == SEASON_YEAR]
     if cur.empty:
         add_row('data_health', 'il_join_match_rate', '2026', None, 'FAIL',
                 'no 2026 rows on the rolling grid')
         return
     cur_rate = float(cur['hit'].mean())
     sd_max = int(cur['split_day'].max())
-    hist = merged[(merged['year'] < 2026) & (merged['split_day'] <= sd_max)]
+    hist = merged[(merged['year'] < SEASON_YEAR) & (merged['split_day'] <= sd_max)]
     yr_rates = hist.groupby('year')['hit'].mean()
     comp = float(yr_rates[yr_rates > 0].mean()) if (yr_rates > 0).any() else float('nan')
     ratio = cur_rate / comp if comp and np.isfinite(comp) else float('nan')
@@ -597,7 +600,7 @@ def check_ros_opp_xwoba() -> None:
         return
     rolling = pd.read_csv(ROLLING_P_CSV,
                           usecols=['pitcher', 'year', 'split_day'])
-    rolling = rolling[rolling['year'] == 2026]
+    rolling = rolling[rolling['year'] == SEASON_YEAR]
     ros = pd.read_csv(ROS_SCHED_CSV)
     merged = rolling.merge(ros, on=['pitcher', 'year', 'split_day'], how='left')
     nan_rate = float(merged['ros_opp_xwoba_weighted'].isna().mean())
@@ -614,18 +617,18 @@ def check_ros_cache_frozen() -> None:
                 'ros_schedule_features CSV missing')
         return
     ros = pd.read_csv(ROS_SCHED_CSV, usecols=['year', 'split_day'])
-    ros26 = ros[ros['year'] == 2026]
+    ros26 = ros[ros['year'] == SEASON_YEAR]
     if ros26.empty:
         add_row('data_health', 'ros_cache_split_day_lag', 'all', None, 'FAIL',
                 'no 2026 rows in ros schedule cache at all')
         return
     ros_max = int(ros26['split_day'].max())
-    season_day = (TODAY - SEASON_START_2026).days
+    season_day = (TODAY - SEASON_START).days
     lag_cal = season_day - ros_max
     seg_notes = [f'ros max split_day={ros_max}, season day={season_day}']
     if ROLLING_P_CSV.exists():
         roll = pd.read_csv(ROLLING_P_CSV, usecols=['year', 'split_day'])
-        roll_max = int(roll.loc[roll['year'] == 2026, 'split_day'].max())
+        roll_max = int(roll.loc[roll['year'] == SEASON_YEAR, 'split_day'].max())
         lag_roll = roll_max - ros_max
         status = 'FAIL' if lag_roll > 14 else ('WARN' if lag_roll > 7 else 'PASS')
         add_row('data_health', 'ros_cache_split_day_lag', 'vs_rolling_grid',

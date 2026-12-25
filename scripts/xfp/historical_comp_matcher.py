@@ -24,6 +24,8 @@ import duckdb
 import numpy as np
 import pandas as pd
 
+from plv_clone.season_calendar import seasons
+
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
@@ -32,7 +34,7 @@ NAME_RES_PATH = REPO / "data" / "research" / "xfp_cache" / "name_resolution_2026
 
 # Years used to build the historical snapshot DB (never include 2026 targets)
 HIST_YEARS = list(range(2015, 2026))
-TARGET_YEARS = list(range(2015, 2027))  # include 2026 for computing target batter current state
+TARGET_YEARS = seasons(2015)  # the current season is the target batter's state
 
 
 # ---------------------------------------------------------------------------

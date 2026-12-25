@@ -34,13 +34,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = Path(__file__).resolve().parents[2]
 FG_CSV = ROOT / 'data' / 'research' / 'fg_asof' / 'fg_pit_2026_current.csv'
 ARCH_CSV = ROOT / 'data' / 'research' / 'sp_ratings_master.csv'
 PLV_CSV = ROOT / 'data' / 'outputs' / 'pitcher_plv_targets_2026.csv'
 OUT_CSV = ROOT / 'data' / 'research' / 'fg_asof' / 'stuff_inhouse_2026.csv'
 
-SEASON = 2026
+SEASON = SEASON_YEAR
 PLV_MIN_PITCHES = 200
 MIN_OVERLAP = 40          # refuse to calibrate a source on fewer anchor pairs
 
