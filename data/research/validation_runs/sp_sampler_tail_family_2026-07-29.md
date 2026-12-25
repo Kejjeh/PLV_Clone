@@ -51,7 +51,7 @@ theory: >
   3-inning 7-run start is deeply negative (panel min -23.5 FP). The single most
   decision-relevant event for a bench/start call is the blow-up, and a
   distribution on (0, inf) prices it at probability zero: the modeled p10 and
-  P(FP <= 0) that Josh reads off sp_bench_mc are therefore not conservative
+  P(FP <= 0) that the owner reads off sp_bench_mc are therefore not conservative
   estimates, they are structurally unreachable. A support-correct family is a
   prerequisite for the downside half of the tool meaning anything.
 production_target: scripts/xfp/sp_bench_mc.py — build_sp_sampler parametric leg ('rp3' mode) and the parametric half of 'blend'. The empirical-bootstrap leg is NOT touched (it already resamples real negatives).
@@ -203,7 +203,7 @@ here — patching it would mean re-tuning sigma or adding skew, neither declared
 
 ### Behavior change — what the bench/start consumer actually reads
 
-Panel-wide means of the two numbers Josh reads off a bench/start call:
+Panel-wide means of the two numbers the owner reads off a bench/start call:
 
 | | mean p10 (FP) | mean P(FP <= 0) |
 |---|---|---|

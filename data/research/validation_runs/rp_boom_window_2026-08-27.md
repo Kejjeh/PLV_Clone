@@ -15,7 +15,7 @@ unexpected sign.
 
 `boom_window_shrinkage_2026-08-27.md` measured how much of a short-window boom
 rate is sampling noise for SPs (L8: 65% noise) and hitters (L21: 73%). The RP
-line on `/boom-bust-history` was the last uncovered side. Going in I told Josh
+line on `/boom-bust-history` was the last uncovered side. Going in I told the owner
 this was likely "confirmation, not discovery — the same shrinkage story with
 different constants." That prediction was half wrong, and the wrong half is
 the finding.

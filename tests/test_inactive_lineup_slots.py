@@ -1,8 +1,8 @@
 """A bench player scores in this league. Pin it.
 
 WHY THIS EXISTS
-CLAUDE.md gotcha #7 is unusually emphatic: "BE slot = active for Josh... Never
-tell Josh a bench player 'won't score' — the slot doesn't matter, health does.
+CLAUDE.md gotcha #7 is unusually emphatic: "BE slot = active for the owner... Never
+tell the owner a bench player 'won't score' — the slot doesn't matter, health does.
 Canonical fix 2026-06-15."
 
 That fix removed the bench slots from `INACTIVE_LINEUP_SLOTS`. Nothing tested
@@ -38,7 +38,7 @@ class _P:
 def test_bench_is_an_active_scoring_slot(slot):
     """The canonical rule: health decides, not the slot."""
     assert bmd._is_active_slot(_P(slot)) is True, (
-        f"lineup_slot={slot!r} must count as active — Josh activates every "
+        f"lineup_slot={slot!r} must count as active — the owner activates every "
         f"healthy bench player before lock (gotcha #7)"
     )
 

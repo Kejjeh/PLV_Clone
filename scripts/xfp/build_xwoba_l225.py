@@ -147,7 +147,7 @@ def population(scope: str) -> dict[tuple[str, str], dict]:
     """(join_key, team_key) -> player meta over the requested scope.
 
     Keyed by name+TEAM, not name alone: three same-name FA hitters (incl. the
-    canonical Max Muncy ATH, whose namesake is on Josh's roster) were being
+    canonical Max Muncy ATH, whose namesake is on the owner's roster) were being
     silently dropped by a name-only ``k in rostered`` test.
     """
     from app.espn_connector import get_all_teams

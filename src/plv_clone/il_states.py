@@ -10,7 +10,7 @@ Semantics:
 - IL_STATES_WITH_DTD — strict + DAY_TO_DAY, for pickup/streamer exclusion
   where "when in doubt, exclude" is the spec. NEVER use for projections:
   a DAY_TO_DAY pitcher with a confirmed probable still pitches (Soriano
-  2026), and Josh's bench players are active (gotcha #7).
+  2026), and the owner's bench players are active (gotcha #7).
 - LONG_IL_STATES    — definitively-out tier (60-day / IR / OUT).
 """
 

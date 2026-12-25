@@ -4,7 +4,7 @@ THE INSIGHT: /matchup-leverage answers "can I win THIS week and should I play
 boom or floor". This answers "what are my playoff/title odds, and how
 aggressive should I be for the REST of the season". The marginal value of a
 weekly win is NOT constant — it depends on the standings race, and the value
-of VARIANCE in Josh's weekly distribution flips sign with his seeding safety.
+of VARIANCE in the owner's weekly distribution flips sign with his seeding safety.
 
 RULE 13 (decision layer only): never touches rh3/rp3/rprs2/baseline xFP.
 It converts existing rate x volume projections + empirical weekly actuals
@@ -458,7 +458,7 @@ def seed_teams(win_d: dict, pf_d: dict, h2h_get) -> list[str]:
 def simulate(state, strength, n_sims, seed, josh_mu_delta=0.0,
              josh_sd_mult=1.0):
     """Vectorized weekly draws + per-sim seeding/bracket. Returns per-team
-    playoff/seed/final/title arrays and Josh's per-period win indicators."""
+    playoff/seed/final/title arrays and the owner's per-period win indicators."""
     names = state['names']
     josh = state['josh']
     rng = np.random.default_rng(seed)
@@ -522,7 +522,7 @@ def simulate(state, strength, n_sims, seed, josh_mu_delta=0.0,
     champion = np.empty(n_sims, dtype=int)
     josh_seed = np.zeros(n_sims, dtype=int)     # 0 = missed playoffs
 
-    # Per-round (participated, won) flags for Josh, keyed by the round's real
+    # Per-round (participated, won) flags for the owner, keyed by the round's real
     # period number. This is what lets the value-of-win curve keep going once
     # cur > reg_end: the regular-season curve is empty by construction then
     # (found 2026-08-29, period 21 = playoff R1 -> title_equity 'unavailable'
@@ -619,7 +619,7 @@ def josh_sensitivities(state, strength, base, n_sims, seed):
                           'dtitle_pp': round((pt_w - pt_l) * 100, 2),
                           'dplayoffs_pp': round((pp_w - pp_l) * 100, 2)})
 
-    # Playoff-round rows, conditioned on the sims where Josh actually PLAYED
+    # Playoff-round rows, conditioned on the sims where the owner actually PLAYED
     # the round (a bye or an earlier elimination is neither a win nor a loss).
     # These are bracket-native — the exact quantity title_equity refuses to
     # extrapolate from regular-season rows. dplayoffs_pp is 0 by definition
@@ -766,7 +766,7 @@ def consistency_checks(state, base):
     cur_w = base['josh_win_by_period'].get(state['cur'])
     p_cur = float(cur_w.mean()) if cur_w is not None else None
     if p_cur is None:
-        # playoff round: condition on the sims where Josh played the round
+        # playoff round: condition on the sims where the owner played the round
         po = (base.get('josh_po_rounds') or {}).get(state['cur'])
         if po is not None and po[0].any():
             p_cur = float(po[1][po[0]].mean())
@@ -835,7 +835,7 @@ def main():
 
     win_curve, sens = josh_sensitivities(state, strength, base,
                                          args.sims, args.seed)
-    print('\n--- CHAMPIONSHIP-EQUITY SENSITIVITY (Josh) ---')
+    print('\n--- CHAMPIONSHIP-EQUITY SENSITIVITY (the owner) ---')
     print('  value-of-a-win curve (P(title|win) - P(title|lose), by period):')
     for r in win_curve:
         cur_tag = '  <- THIS WEEK' if r['period'] == state['cur'] else ''

@@ -38,7 +38,7 @@ position); inference = 10k bootstrap clustered by (team, week); no models.
 | Mon–Wed adds | 67 | +0.045 | [−0.331, +0.428] | NULL |
 | Thu–Sun adds | 95 | +0.947 | [−0.172, +2.175] | NULL |
 | H3 diff (late − early) | 162 | Δ +0.902 | [−0.273, +2.151] | NULL |
-| Josh (New York Ligers) | 35 | +1.802 | [+0.409, +3.555] | CI>0 |
+| The owner (New York Ligers) | 35 | +1.802 | [+0.409, +3.555] | CI>0 |
 | Other 7 teams | 127 | +0.235 | [−0.480, +0.995] | NULL |
 | Snapshot-era only (≥ Jun 8) | 46 | +0.896 | [−0.488, +2.423] | NULL (robustness) |
 
@@ -82,10 +82,10 @@ confirmed-start-streamer phenomenon, not a general churn edge.
 | Frendy's Fantastic Team | 24 | −0.247 |
 | 2015 Draft First Round | 13 | −0.187 |
 | Late Night Bettsing | 19 | +1.481 |
-| New York Ligers (Josh) | 35 | +1.802 |
+| New York Ligers (the owner) | 35 | +1.802 |
 | Boone's Bad Bullpen | 18 | +2.687 |
 
-Josh's adds clear their CI (+1.80, [+0.41, +3.56], n=35) — his churn has
+the owner's adds clear their CI (+1.80, [+0.41, +3.56], n=35) — his churn has
 been positive-EV, consistent with an SP-streamer-heavy add mix.
 
 ## Caveats (honesty)

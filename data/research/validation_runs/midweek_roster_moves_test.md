@@ -146,8 +146,8 @@ projections are roster-agnostic.
 
 ## Files referenced
 
-- `c:\Users\Joshua\plv_clone\app\espn_connector.py`
-- `c:\Users\Joshua\plv_clone\scripts\xfp\build_synthetic_calibration_panel.py`
-- `c:\Users\Joshua\plv_clone\scripts\xfp\calibrate_matchup_projection.py`
-- `c:\Users\Joshua\plv_clone\data\outputs\predictions_history.csv`
+- `%USERPROFILE%\plv_clone\app\espn_connector.py`
+- `%USERPROFILE%\plv_clone\scripts\xfp\build_synthetic_calibration_panel.py`
+- `%USERPROFILE%\plv_clone\scripts\xfp\calibrate_matchup_projection.py`
+- `%USERPROFILE%\plv_clone\data\outputs\predictions_history.csv`
 - espn-api `League.recent_activity` (current-season-only)

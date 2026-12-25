@@ -29,10 +29,10 @@ yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW_DIR = ROOT / ".github" / "workflows"
 
-# The jobs that run on Josh's PC in his real working tree.
+# The jobs that run on the owner's PC in his real working tree.
 SELF_HOSTED = ("daily-refresh.yml", "monday-brief.yml", "pl-cache.yml")
 
-#: The ONLY jobs in those workflows allowed off Josh's PC. daily-refresh's
+#: The ONLY jobs in those workflows allowed off the owner's PC. daily-refresh's
 #: `deploy` publishes the pages the self-hosted job staged: the Pages actions
 #: expect a Linux runner (2026-12-06). It reads no local data, only the artifact.
 GITHUB_HOSTED_JOBS = {("daily-refresh.yml", "deploy")}
@@ -101,7 +101,7 @@ def test_runs_on_self_hosted_windows_in_joshs_tree(name):
         run_defaults = spec.get("defaults", {}).get("run", {})
         assert run_defaults.get("shell") == "powershell", f"{name}[{job}] shell"
         assert run_defaults.get("working-directory") == r"C:\Users\Joshua\plv_clone", (
-            f"{name}[{job}] must run in Josh's real working tree, not a checkout")
+            f"{name}[{job}] must run in the owner's real working tree, not a checkout")
         assert isinstance(spec.get("timeout-minutes"), int), (
             f"{name}[{job}] needs an explicit timeout-minutes")
 

@@ -175,7 +175,7 @@ slot into the top tier as the season matures.
 
 # Today's roster snapshot
 
-For each of Josh's rotation SPs (and 6/3–6/7 streamers), the modal
+For each of the owner's rotation SPs (and 6/3–6/7 streamers), the modal
 2026 catcher and that catcher's framing quintile:
 
 | SP | Primary 2026 catcher | r/100 | Quintile |

@@ -25,7 +25,7 @@ queues and fires whenever the PC next comes online. So:
     "not available (run X)" line. Never an empty section, never a zero standing
     in for a number nobody computed (see docs/rh3_harness_root_bug_2026-07-28.md
     for what silent defaults cost us).
-  * DECISION-FIRST — the top block is only things that need Josh to DO
+  * DECISION-FIRST — the top block is only things that need the owner to DO
     something: a FAILing data-health/sentinel tripwire, an SP-cap breach, a
     positive-dpwin move on the table. Statistics come after.
 

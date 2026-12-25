@@ -19,7 +19,7 @@ Gate (re-anchored + re-pre-registered per the v1 docstring's escape hatch,
 since the original LNB canonical adds predate the panel): chronological 70/30
 split over 56 in-window adds (2026-06-06 → 07-09); held-out top-12 hit rate
 v2 10/17 (58.8%) vs v1 3/17 (17.6%) — gate CLEARED, v2 shipped as default.
-Excl. Josh's own team: v2 7/12 vs v1 2/12. Full pre-registration + results:
+Excl. The owner's own team: v2 7/12 vs v1 2/12. Full pre-registration + results:
 `data/research/validation_runs/opp_watch_v2_refit_2026-07-10.md`; refit
 harness `scripts/xfp/refit_opp_watch_v2.py`; deploy weights
 `data/research/opp_watch_v2_weights.json`.
@@ -71,7 +71,7 @@ from plv_clone.league_config import MY_TEAM_NAME
 #   draft_capital     : how protective of late-round picks they are (lower = more willing to drop)
 PROFILES = {
     'Late Night Bettsing':       dict(pl=0.40, traj=0.30, model=0.10, outcome=0.05, role=0.10, draft=0.05),
-    MY_TEAM_NAME:           dict(pl=0.15, traj=0.25, model=0.40, outcome=0.05, role=0.10, draft=0.05),  # Josh's own model + process
+    MY_TEAM_NAME:           dict(pl=0.15, traj=0.25, model=0.40, outcome=0.05, role=0.10, draft=0.05),  # the owner's own model + process
     "Frendy's Fantastic Team":   dict(pl=0.30, traj=0.05, model=0.05, outcome=0.50, role=0.05, draft=0.05),  # outcome chaser
     'Team Solomon':              dict(pl=0.30, traj=0.10, model=0.10, outcome=0.30, role=0.15, draft=0.05),  # save chaser
     "Boone's Bad Bullpen":       dict(pl=0.20, traj=0.15, model=0.15, outcome=0.25, role=0.20, draft=0.05),  # coin flip

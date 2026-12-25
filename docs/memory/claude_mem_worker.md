@@ -14,6 +14,6 @@ just send any message and the hook will restart it.
 
 To start manually if needed:
 ```
-bun C:/Users/Joshua/.claude/plugins/cache/thedotmack/claude-mem/13.6.1/scripts/worker-service.cjs --daemon
+bun %USERPROFILE%/.claude/plugins/cache/thedotmack/claude-mem/13.6.1/scripts/worker-service.cjs --daemon
 ```
 

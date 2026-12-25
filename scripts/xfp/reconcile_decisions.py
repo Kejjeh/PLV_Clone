@@ -2,7 +2,7 @@
 
 THE GAP THIS CLOSES
 -------------------
-Josh executes moves in the ESPN UI, not through this repo. So the two halves of a
+The owner executes moves in the ESPN UI, not through this repo. So the two halves of a
 decision live in different stores and never meet:
 
   data/research/transactions_history.parquet   WHAT he did
@@ -13,14 +13,14 @@ the alternative that was passed on is only recorded on the dpwin side.
 
 WHAT IT DOES
 ------------
-1. Reads Josh's ADD/DROP transactions in a recent window.
+1. Reads the owner's ADD/DROP transactions in a recent window.
 2. Collapses same-timestamp ADD+DROP pairs into a single ``swap``.
 3. Stamps ``executed_at`` on any existing v3 record that matches.
 4. For an executed move with NO logged decision, auto-creates a v3 record from
    the dpwin_history run that was current at the time, choosing as the REJECTED
    alternative the best *unexecuted* same-bucket candidate from that same run.
 
-That last step is the one that makes the ledger usable at all: Josh is never going
+That last step is the one that makes the ledger usable at all: the owner is never going
 to log a decision before clicking, so almost every record has to be reconstructed
 after the fact. It is honest because both legs come from the surface as it existed
 BEFORE the move — no hindsight enters.
@@ -325,7 +325,7 @@ def pick_rejected(hist: pd.DataFrame, run_id: str, bucket: str,
 
 
 def find_executed_dpwin(hist: pd.DataFrame, run_id: str, name: str) -> dict | None:
-    """The surface's own dpwin for the move Josh actually made, if it was scored."""
+    """The surface's own dpwin for the move the owner actually made, if it was scored."""
     sub = hist[(hist['run_id'] == run_id) & (hist['add_name'].notna())]
     if sub.empty:
         return None
@@ -350,7 +350,7 @@ def stamp_open_records(*, name: str | None, mlbam: int | None, when: datetime,
 
     An open record is a logged decision (``action`` set) that was never
     executed (``executed_at`` None) — e.g. an optimizer/leverage advice record
-    logged BEFORE Josh clicked. Matching is by mlbam when both sides carry
+    logged BEFORE the owner clicked. Matching is by mlbam when both sides carry
     one, else the safe name key, over snapshot_dates within ``window_days``
     before the transaction; when the executed ``action`` kind is supplied, a
     record is stamped only if its own action agrees (an executed ADD never

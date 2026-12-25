@@ -344,7 +344,7 @@ def _games_per_day(schedules_by_team, today, week_end) -> dict[str, int]:
     """{iso_date: max games any single team plays that day} over [today, week_end].
 
     Per-TEAM max, not a league total: the constraint being sized is one of
-    Josh's lineup slots, and the hitter in it plays his own team's schedule. A
+    the owner's lineup slots, and the hitter in it plays his own team's schedule. A
     date where any team has a split doubleheader yields 2.
     """
     lo, hi = today.isoformat(), week_end.isoformat()

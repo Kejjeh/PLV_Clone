@@ -355,7 +355,7 @@ def main():
                 for t, v in sorted(per_team.items(), key=lambda x: -x[1]['n']):
                     print(f'    {t:28s} n={v["n"]:2d}  top12 {v["top12"]}/{v["n"]}')
 
-    # sensitivity: pooled excluding Josh's own team
+    # sensitivity: pooled excluding the owner's own team
     test_opp = [e for e in test if e['team'] != MY_TEAM_NAME]
     for name, scorer in [('v1', v1_scorer), ('v2', v2)]:
         pooled, _, _ = hit_rates(test_opp, scorer)

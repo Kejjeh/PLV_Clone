@@ -454,8 +454,8 @@ pt, lo, hi = cluster_boot(panel.reset_index(drop=True), h3_diff)
 print(f"  diff (late − early)                         Δ={pt:+.3f}  CI[{lo:+.3f},{hi:+.3f}]")
 results["H3_diff"] = dict(d=pt, lo=lo, hi=hi, n=len(panel))
 
-print("\nSLICE — Josh (team 8) vs league (descriptive)")
-report_cell("  Josh adds", panel[panel["is_josh"]].reset_index(drop=True))
+print("\nSLICE — the owner (team 8) vs league (descriptive)")
+report_cell("  the owner adds", panel[panel["is_josh"]].reset_index(drop=True))
 report_cell("  Other 7 teams", panel[~panel["is_josh"]].reset_index(drop=True))
 
 print("\nDESCRIPTIVE — day-of-week grid (mean d, n)")

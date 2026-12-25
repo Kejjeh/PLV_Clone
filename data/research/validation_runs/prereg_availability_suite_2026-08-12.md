@@ -77,6 +77,6 @@ overlay stays a manual diagnostic; boards keep pace-forward.
 
 ---
 
-Registered by Claude (Fable 5) at Josh's direction, 2026-08-12 ~9:40pm ET.
+Registered by Claude (Fable 5) at the owner's direction, 2026-08-12 ~9:40pm ET.
 Studies run by background agents; this file is the contract the results are
 judged against. No gate may be revised after results exist.

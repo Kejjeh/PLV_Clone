@@ -7,7 +7,7 @@ Nothing else in the repo reasons this way.
 
 RULE 13 (decision layer only): this NEVER touches rh3/rp3/rprs2/baseline xFP.
 It converts existing projections + empirical game-log distributions into
-P(win) and Delta-P(win) for the decisions Josh can actually make this period.
+P(win) and Delta-P(win) for the decisions the owner can actually make this period.
 
 Pipeline
   1. STATE   — live matchup (get_matchup), week window, remaining games/starts
@@ -105,7 +105,7 @@ from scripts.xfp.lib import title_equity as TE  # noqa: E402
 def hitter_sit_priority(state, D, base_p, opp_total):
     """Delta-P(win) of ZEROING each of my hitters' remaining games — the
     'if a lineup slot forces a sit, sit the least-costly profile' ranking.
-    (BE counts as active for Josh, so a literal swap is a choice of which
+    (BE counts as active for the owner, so a literal swap is a choice of which
     13 hitters score; marginal Delta-P(win) is the honest lever.)"""
     rows = []
     for h in state['my_hitters']:
