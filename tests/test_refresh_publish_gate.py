@@ -72,6 +72,15 @@ def driver(monkeypatch, tmp_path):
 MODEL_REBUILD = "2. Rebuild xFP models"
 
 
+def test_only_a_good_rebuild_moves_the_projection_date(driver, tmp_path):
+    """The pages' "data through" line must stay on the old date after a failure."""
+    meta = tmp_path / "data" / "outputs" / "xfp_projections_meta.json"
+    driver(MODEL_REBUILD)
+    assert not meta.exists()
+    driver()
+    assert meta.exists()
+
+
 def test_a_gated_publish_announces_itself_to_the_caller(driver, tmp_path):
     """The nightly job must be able to SEE that the publish was withheld.
 
@@ -182,3 +191,13 @@ def test_a_clean_run_clears_the_gate_marker(driver, tmp_path):
     driver()  # nothing fails
 
     assert not marker.exists(), "yesterday's gate marker must not persist"
+
+
+def test_a_failed_rolling_cache_gates_even_when_the_rebuild_succeeds(driver):
+    """Issue #38: rh3 would train on old rolling features, so step 2 passing
+    must not clear the failure recorded before it."""
+    rec = driver("1.7 (was 1b)")
+
+    assert MODEL_REBUILD in [label for label, _ in rec.calls]
+    assert "stage_site.py" not in rec.commands
+    assert R.publish_gated_marker().exists()

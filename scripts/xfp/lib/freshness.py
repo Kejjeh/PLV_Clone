@@ -18,9 +18,10 @@ prints a warning and the caller proceeds on existing data.
 """
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -28,6 +29,7 @@ _XFP = _ROOT / "scripts" / "xfp"
 _CACHE = _ROOT / "data" / "research" / "xfp_cache"
 _STATCAST = _CACHE / "statcast_2026.parquet"
 _BOX_P = _CACHE / "boxscore_pitchers.parquet"
+PROJECTION_META = _ROOT / "data" / "outputs" / "xfp_projections_meta.json"
 
 
 def _max_game_date(path: Path):
@@ -38,6 +40,37 @@ def _max_game_date(path: Path):
         df = pd.read_parquet(path, columns=["game_date"])
         return pd.to_datetime(df["game_date"]).max().date()
     except Exception:
+        return None
+
+
+def data_through(path: Path | None = None) -> str | None:
+    """Latest FINALIZED game date in the statcast panel ('YYYY-MM-DD'), for the
+    pages' "data through" stamp. Skips the gf_provisional bridge rows (same-day
+    in-progress feed) so the stamp matches the 'data through yesterday'
+    doctrine. None on any read problem."""
+    try:
+        import pandas as pd
+        df = pd.read_parquet(path or _STATCAST, columns=["game_date", "source"])
+        final = df[df["source"].astype(str) != "gf_provisional"]
+        return str(pd.to_datetime((final if len(final) else df)["game_date"]).max().date())
+    except Exception:
+        return None
+
+
+def write_projection_meta(path: Path = PROJECTION_META, through: str | None = None) -> None:
+    """Record the last game date the projection CSVs were built on. Call only
+    after a successful model rebuild: a failed one must leave the old date."""
+    meta = {"built_at": datetime.now().isoformat(timespec="seconds"),
+            "data_through": through or data_through()}
+    path.write_text(json.dumps(meta) + "\n", encoding="utf-8")
+
+
+def projection_data_through(path: Path = PROJECTION_META) -> str | None:
+    """The date written by write_projection_meta, or None. Committed with the
+    CSVs, so builds without the statcast cache (the hourly cloud one) have it."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))["data_through"]
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 

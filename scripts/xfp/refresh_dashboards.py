@@ -429,10 +429,12 @@ def main():
     if not args.no_models:
         # --skip-schedule: build_pitcher_schedule already ran as its own step
         # here (dead duplicate probables pull inside refresh_all otherwise).
-        ok_models = run('2. Rebuild xFP models',
-                        'python -X utf8 scripts/xfp/refresh_all.py --skip-schedule',
-                        timeout=1800)
-        if not ok_models:
+        ok_rebuild = run('2. Rebuild xFP models',
+                         'python -X utf8 scripts/xfp/refresh_all.py --skip-schedule',
+                         timeout=1800)
+        # Keep the 1.7 failure above: a rebuild on stale features is not a pass.
+        ok_models = ok_models and ok_rebuild
+        if not ok_rebuild:
             print('  → continuing (build steps still run) but the PUBLISH will be '
                   'GATED — dashboards would carry stale projections')
 
@@ -477,6 +479,16 @@ def main():
     if not ok_teams:
         print('  ⚠ team override failed — projections may carry pre-trade '
               'clubs (non-gating; NOT an all-clear)')
+
+    # 2d. Date the projections for the pages' "data through" line. Only after a
+    # good rebuild: a failed one must leave the previous date in place.
+    if ok_models and not args.no_models:
+        try:
+            sys.path.insert(0, str(SCRIPTS))
+            from lib.freshness import PROJECTION_META, write_projection_meta
+            write_projection_meta(ROOT / 'data' / 'outputs' / PROJECTION_META.name)
+        except Exception as e:
+            print(f'  ⚠ projection date not written (non-gating): {e}')
 
     run('2.5. Build SP/hitter upgrade alerts',
         'python -X utf8 scripts/xfp/build_sp_alerts.py',
@@ -1149,7 +1161,8 @@ def main():
     if not args.no_push:
         _marker = publish_gated_marker()
         if not ok_models:
-            print('\n  ✖ PUBLISH GATED: the model rebuild (step 2) FAILED, so the '
+            print('\n  ✖ PUBLISH GATED: the model rebuild (step 2) or its rolling-'
+                  'feature cache (step 1.7) FAILED, so the '
                   'dashboards above were rendered from STALE projections.\n'
                   '    Nothing was staged for the Pages deploy. Fix the model '
                   'rebuild and re-run refresh_dashboards.py (or run the Daily full refresh workflow by hand if '
