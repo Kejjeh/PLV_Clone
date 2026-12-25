@@ -153,7 +153,7 @@ function median(arr) {
   return n % 2 ? s[(n-1)>>1] : (s[n/2-1]+s[n/2])/2;
 }
 
-function exportCSV(rows, cols, filename = 'xfp_v11_projections.csv') {
+function exportCSV(rows, cols, filename = 'pitcher_projections.csv') {
   const escape = v => {
     if (v == null) return '';
     const s = String(v);
@@ -285,15 +285,13 @@ const PROJECTIONS_HIDEABLE_COLS = [
   { col: 'xfpRoSSched',      label: 'Sched' },
   { col: 'recencyGap',       label: 'L21Δ' },
   { col: 'gsToDate',         label: 'GS-to' },
-  { col: 'xfpV12',           label: 'xFP' },
+  { col: 'xfpV12',           label: 'V12' },
   { col: 'replDelta',        label: 'Δ Repl/St' },
-  { col: 'xfpV11',           label: 'prev' },
+  { col: 'xfpPrior',         label: 'Prior' },
   { col: 'il60Lag1',         label: 'IL60' },
   { col: 'fpTotal',          label: 'FP Total' },
   { col: 'delta',            label: 'Δ vs Act' },
-  { col: 'stuffXfp',         label: 'Stuff' },
-  { col: 'ipPremium',        label: 'IP Prem' },
-  { col: 'ipTrend',          label: 'Trend' },
+  { col: 'ipPerStart',       label: 'IP/St' },
   { col: 'kPct',             label: 'K%' },
   { col: 'swstrPct',         label: 'SwStr%' },
   { col: 'gs',               label: 'GS' },
@@ -333,34 +331,26 @@ function ProjectionsTable({ rows, colors, editorialHeat, sortCol, sortDir, onSor
             <SortTh col="xfpRoSSched" label="Sched"  width={64}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="recencyGap" label="L21Δ"    width={56}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="gsToDate" label="GS-to"     width={48}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
-            <SortTh col="xfpV12"   label="xFP"       width={70}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
+            <SortTh col="xfpV12"   label="V12"       width={70}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="replDelta" label="Δ Repl/St" width={70}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
-            <SortTh col="xfpV11"   label="prev"      width={56}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
+            <SortTh col="xfpPrior" label="Prior"     width={56}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="il60Lag1" label="IL60"      width={48}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="fpTotal"  label="FP Total"  width={64}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="delta"    label="Δ vs Act"  width={64}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
-            <SortTh col="stuffXfp" label="Stuff"     width={56}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
-            <SortTh col="ipPremium" label="IP Prem"  width={60}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
-            <SortTh col="ipTrend"  label="Trend"     width={70}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
+            <SortTh col="ipPerStart" label="IP/St"   width={56}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="kPct"     label="K%"        width={50}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="swstrPct" label="SwStr%"    width={56}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="gs"       label="GS"        width={36}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="fpActual" label={`${XFP_SEASON} FP`}   width={60}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
             <SortTh col="roster"  label="Own"        width={56}  sortCol={sortCol} sortDir={sortDir} onSort={onSort} colors={colors} />
-            <th style={{ padding:'8px 8px', fontSize:9, color:colors.dim, fontWeight:600, letterSpacing:1.5, textTransform:'uppercase', fontFamily:MONO, textAlign:'center', width:30 }}>FG</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((p, idx) => {
             const isFav = favorites.includes(p.mlbId);
             const isExp = expanded === p.mlbId;
-            const tier = TIER(p.xfpV12);
+            const tier = TIER(p.xfpRoS);
             const tierColor = tier === 'Elite' ? colors.accent : tier === 'Strong' ? colors.pos : tier === 'Solid' ? colors.text : colors.dim;
-            const trendStyle = p.ipTrend === 'HIGH'
-              ? { color:colors.pos, border:`1px solid ${colors.pos}` }
-              : p.ipTrend === 'LOW'
-              ? { color:colors.warn, border:`1px solid ${colors.warn}` }
-              : { color:colors.dim, border:`1px solid ${colors.border}` };
             return (
               <React.Fragment key={p.mlbId}>
                 <tr onClick={() => setExpanded(isExp ? null : p.mlbId)}
@@ -475,7 +465,7 @@ function ProjectionsTable({ rows, colors, editorialHeat, sortCol, sortDir, onSor
                       colors.warn)}>
                     {p.replDelta == null ? '—' : fmtSign(p.replDelta, 2)}
                   </td>
-                  <td data-col="xfpV11" style={dataCell(colors, colors.dim)}>{fmt(p.xfpV11, 2)}</td>
+                  <td data-col="xfpPrior" style={dataCell(colors, colors.dim)}>{fmt(p.xfpPrior, 2)}</td>
                   <td data-col="il60Lag1" style={dataCell(colors, p.il60Lag1 > 0 ? colors.warn : colors.faint)}>
                     {p.il60Lag1 > 0 ? p.il60Lag1 : '—'}
                   </td>
@@ -485,16 +475,7 @@ function ProjectionsTable({ rows, colors, editorialHeat, sortCol, sortDir, onSor
                   <td data-col="delta" style={dataCell(colors, p.delta == null ? colors.faint : p.delta > 0.5 ? colors.neg : p.delta < -0.5 ? colors.pos : colors.dim)}>
                     {p.delta == null ? '—' : fmtSign(p.delta, 2)}
                   </td>
-                  <td data-col="stuffXfp" style={dataCell(colors)}>{fmt(p.stuffXfp, 2)}</td>
-                  <td data-col="ipPremium" style={dataCell(colors, p.ipPremium > 0.1 ? colors.pos : p.ipPremium < -0.1 ? colors.neg : colors.dim)}>
-                    {fmtSign(p.ipPremium, 2)}
-                  </td>
-                  <td data-col="ipTrend" style={{ padding:'7px 8px', textAlign:'center' }}>
-                    <span style={{ ...trendStyle, padding:'1px 6px', fontFamily:MONO,
-                                   fontSize:9, letterSpacing:1, borderRadius:2 }}>
-                      {p.ipTrend}
-                    </span>
-                  </td>
+                  <td data-col="ipPerStart" style={dataCell(colors, colors.dim)}>{fmt(p.ipPerStart, 2)}</td>
                   <td data-col="kPct" style={dataCell(colors, p.kPct == null ? colors.faint : p.kPct > 0.28 ? colors.accent : colors.text)}>
                     {p.kPct == null ? '—' : fmtPct(p.kPct, 1)}
                   </td>
@@ -518,27 +499,23 @@ function ProjectionsTable({ rows, colors, editorialHeat, sortCol, sortDir, onSor
                         {p.taken_by_team || 'TAKEN'}
                       </span>
                     ) : (
-                      <span style={{ color:colors.faint, fontFamily:MONO, fontSize:9, letterSpacing:1 }}>—</span>
+                      <span style={{ color:colors.faint, fontFamily:MONO, fontSize:9, letterSpacing:1 }}>{p.roster === 'fa' ? '—' : '?'}</span>
                     )}
-                  </td>
-                  <td style={{ padding:'7px 8px', textAlign:'center', fontSize:11,
-                               color: p.hasFG ? colors.pos : colors.faint }}>
-                    {p.hasFG ? '✓' : '·'}
                   </td>
                 </tr>
                 {isExp && (
                   <tr>
-                    <td colSpan={19} style={{ padding:'14px 24px', background:colors.stripe, borderBottom:`1px solid ${colors.faint}` }}>
+                    <td colSpan={22} style={{ padding:'14px 24px', background:colors.stripe, borderBottom:`1px solid ${colors.faint}` }}>
                       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:24 }}>
                         <div>
                           <div style={{ fontSize:9, letterSpacing:2, textTransform:'uppercase', color:colors.dim, fontFamily:MONO, marginBottom:6 }}>Tier · {tier}</div>
                           <div style={{ fontSize:13, fontStyle:'italic', color:colors.text }}>
-                            prior-season xFP of <span style={{ color:tierColor, fontWeight:600 }}>{fmt(p.xfpV11, 2)}</span> ranks {p.name} #{p.rank} on the pre-season board.
+                            {p.name} projects to <span style={{ color:tierColor, fontWeight:600 }}>{fmt(p.xfpRoS, 2)}</span> FP per start for the rest of the season.
                           </div>
                           <div style={{ marginTop:8, fontSize:11, color:colors.dim, fontFamily:MONO }}>
-                            Stuff-only baseline: {fmt(p.stuffXfp, 2)} ·
-                            IP premium: {fmtSign(p.ipPremium, 2)} ·
-                            Last-5 IP: {p.rollingIp == null ? '—' : fmt(p.rollingIp, 2)}
+                            25th to 75th percentile: {fmt(p.xfpRoSp25, 2)} to {fmt(p.xfpRoSp75, 2)} ·
+                            Prior seasons: {fmt(p.xfpPrior, 2)} ·
+                            V12: {fmt(p.xfpV12, 2)}
                           </div>
                         </div>
                         <div>
@@ -549,8 +526,8 @@ function ProjectionsTable({ rows, colors, editorialHeat, sortCol, sortDir, onSor
                               ['FP total', p.fpTotal == null ? '—' : fmt(p.fpTotal, 1)],
                               ['K%', p.kPct == null ? '—' : fmtPct(p.kPct, 1)],
                               ['SwStr%', p.swstrPct == null ? '—' : fmtPct(p.swstrPct, 1)],
-                              ['Δ vs actual', p.delta == null ? '—' : fmtSign(p.delta, 2)],
-                              ['Trend', p.ipTrend]].map(([lbl, val]) => (
+                              ['V12 − actual', p.delta == null ? '—' : fmtSign(p.delta, 2)],
+                              ['IP/start', fmt(p.ipPerStart, 2)]].map(([lbl, val]) => (
                               <div key={lbl}>
                                 <div style={{ fontSize:8, letterSpacing:2, color:colors.dim, fontFamily:MONO, textTransform:'uppercase' }}>{lbl}</div>
                                 <div style={{ fontSize:13, fontFamily:MONO, color:colors.text }}>{val}</div>
@@ -696,8 +673,8 @@ function QuadrantChart({ data, xKey, yKey, xLabel, yLabel, xCenter, yCenter, qua
           <text x={ttx+7} y={tty+43} fontSize={9} fill={colors.dim} fontFamily={MONO}>
             {yLabel}: {hoverPt[yKey].toFixed(yDp)}
           </text>
-          <text x={ttx+7} y={tty+56} fontSize={9} fill={hoverPt.ipTrend === 'HIGH' ? colors.pos : hoverPt.ipTrend === 'LOW' ? colors.warn : colors.dim} fontFamily={MONO}>
-            {hoverPt.ipTrend} · K%: {hoverPt.kPct == null ? '—' : (hoverPt.kPct*100).toFixed(1)}
+          <text x={ttx+7} y={tty+56} fontSize={9} fill={colors.dim} fontFamily={MONO}>
+            K%: {hoverPt.kPct == null ? '—' : (hoverPt.kPct*100).toFixed(1)}
           </text>
         </g>
       )}
@@ -746,13 +723,13 @@ function KDistributionChart({ data, colors }) {
     <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display:'block' }}>
       <text x={W/2} y={18} textAnchor="middle" fontSize={11} fill={colors.dim} fontFamily={MONO}
             letterSpacing={1.5} textTransform="uppercase">
-        K% bucket · bar height = pitcher count · fill = mean (V11 − actual)
+        K% bucket · bar height = pitcher count · fill = mean (V12 − actual)
       </text>
       {bins.map((b, i) => {
         const x = PAD.left + i * bw;
         const h = (b.count / maxCount) * ch;
         const meanDelta = b.count > 0 ? b.deltaSum / b.count : 0;
-        // Positive residual = V11 over-projecting (red), negative = pitchers
+        // Positive residual = V12 over-projecting (red), negative = pitchers
         // outperforming projection (green).
         const fill = meanDelta > 0.5 ? colors.neg : meanDelta < -0.5 ? colors.pos : colors.dim;
         const opacity = Math.min(1, 0.3 + Math.abs(meanDelta) * 0.4);
@@ -784,7 +761,7 @@ function KDistributionChart({ data, colors }) {
 }
 
 // ═══ Filter Bar ═══════════════════════════════════════════════════════════════
-function FilterBar({ search, setSearch, ipTrend, setIpTrend, kTier, setKTier,
+function FilterBar({ search, setSearch, kTier, setKTier,
                      xfpMin, setXfpMin, xfpMax, setXfpMax, favOnly, setFavOnly,
                      roster, setRoster, hasMyTeam, onReset, count, total, colors }) {
   return (
@@ -802,17 +779,6 @@ function FilterBar({ search, setSearch, ipTrend, setIpTrend, kTier, setKTier,
         </svg>
       </div>
 
-      <label style={{ color:colors.dim, display:'flex', alignItems:'center', gap:6 }}>Trend
-        <select value={ipTrend} onChange={e => setIpTrend(e.target.value)}
-          style={{ padding:'3px 6px', border:`1px solid ${colors.border}`, borderRadius:2,
-                   background:colors.panel, color:colors.accent, fontFamily:MONO, fontSize:10 }}>
-          <option value="all">All</option>
-          <option value="HIGH">HIGH (deeper)</option>
-          <option value="NORMAL">NORMAL</option>
-          <option value="LOW">LOW (managed)</option>
-        </select>
-      </label>
-
       <label style={{ color:colors.dim, display:'flex', alignItems:'center', gap:6 }}>K%
         <select value={kTier} onChange={e => setKTier(e.target.value)}
           style={{ padding:'3px 6px', border:`1px solid ${colors.border}`, borderRadius:2,
@@ -821,7 +787,7 @@ function FilterBar({ search, setSearch, ipTrend, setIpTrend, kTier, setKTier,
         </select>
       </label>
 
-      <label style={{ color:colors.dim, display:'flex', alignItems:'center', gap:6 }}>xFP ≥
+      <label style={{ color:colors.dim, display:'flex', alignItems:'center', gap:6 }}>RoS/St ≥
         <input type="number" value={xfpMin} onChange={e => setXfpMin(+e.target.value || 0)} step="0.5"
           style={{ width:50, padding:'3px 6px', border:`1px solid ${colors.border}`, borderRadius:2,
                    background:colors.panel, color:colors.accent, fontFamily:MONO, fontSize:11, textAlign:'right' }} />
@@ -874,7 +840,7 @@ function WatchlistStrip({ favorites, allRows, toggleFavorite, colors }) {
   const stars = favorites
     .map(id => allRows.find(r => r.mlbId === id))
     .filter(Boolean)
-    .sort((a,b) => b.xfpV11 - a.xfpV11);
+    .sort((a,b) => b.xfpRoS - a.xfpRoS);
   return (
     <div style={{ padding:'12px 32px', borderBottom:`1px solid ${colors.border}`,
                   display:'flex', gap:14, alignItems:'center', flexWrap:'wrap' }}>
@@ -892,7 +858,7 @@ function WatchlistStrip({ favorites, allRows, toggleFavorite, colors }) {
           border:`1px solid ${colors.accent}`, whiteSpace:'nowrap',
         }}>
           <span style={{ fontStyle:'italic', fontSize:13 }}>{p.name}</span>
-          <span style={{ fontFamily:MONO, fontSize:10, color:colors.accent }}>{fmt(p.xfpV11, 2)}</span>
+          <span style={{ fontFamily:MONO, fontSize:10, color:colors.accent }}>{fmt(p.xfpRoS, 2)}</span>
           <span onClick={() => toggleFavorite(p.mlbId)}
             style={{ color:colors.faint, fontSize:13, lineHeight:1, cursor:'pointer' }}>×</span>
         </span>
@@ -936,7 +902,6 @@ function Dashboard({ dark }) {
 
   // Filters (shared between Projections and Analysis)
   const [search, setSearch]     = React.useState('');
-  const [ipTrend, setIpTrend]   = React.useState('all');
   const [kTier, setKTier]       = React.useState('all');
   const [xfpMin, setXfpMin]     = React.useState(0);
   const [xfpMax, setXfpMax]     = React.useState(20);
@@ -952,7 +917,7 @@ function Dashboard({ dark }) {
   const [hoverId, setHoverId]   = React.useState(null);
 
   const onReset = () => {
-    setSearch(''); setIpTrend('all'); setKTier('all');
+    setSearch(''); setKTier('all');
     setXfpMin(0); setXfpMax(20); setFavOnly(false); setRoster('all');
   };
 
@@ -966,15 +931,14 @@ function Dashboard({ dark }) {
     const kFn = K_TIERS.find(t => t.key === kTier)?.test;
     let rows = allRows.filter(p => {
       if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
-      if (ipTrend !== 'all' && p.ipTrend !== ipTrend) return false;
       if (kFn && !kFn(p.kPct)) return false;
-      if (p.xfpV11 < xfpMin || p.xfpV11 > xfpMax) return false;
+      if (p.xfpRoS < xfpMin || p.xfpRoS > xfpMax) return false;
       if (favOnly && !favorites.includes(p.mlbId)) return false;
       if (roster !== 'all' && p.roster !== roster) return false;
       return true;
     });
     return rows;
-  }, [allRows, search, ipTrend, kTier, xfpMin, xfpMax, favOnly, favorites, roster]);
+  }, [allRows, search, kTier, xfpMin, xfpMax, favOnly, favorites, roster]);
 
   // Sort rows
   const sortedRows = React.useMemo(() => {
@@ -1014,7 +978,7 @@ function Dashboard({ dark }) {
                     display:'flex', alignItems:'baseline', justifyContent:'space-between', gap:24, flexWrap:'wrap' }}>
         <div>
           <div style={{ fontSize:9, letterSpacing:4, textTransform:'uppercase', color:colors.dim, fontFamily:MONO }}>
-            XFP MODEL · {XFP_SEASON} SEASON · MODEL FIT {meta.trainedDate}{meta.dataThru ? ` · DATA THRU ${meta.dataThru}` : ''}
+            XFP MODEL · {XFP_SEASON} SEASON {meta.dataThru ? ` · DATA THRU ${meta.dataThru}` : ''}
             {hasMyTeam && <span style={{ color:colors.accent, marginLeft:10 }}>· {myTeam.teamName}</span>}
           </div>
           <h1 style={{ fontSize:32, fontWeight:400, margin:'2px 0 0', letterSpacing:-0.5, fontStyle:'italic', whiteSpace:'nowrap' }}>
@@ -1027,13 +991,9 @@ function Dashboard({ dark }) {
         <div style={{ display:'flex', gap:10, alignItems:'center', fontFamily:MONO, fontSize:10,
                       letterSpacing:1.2, color:colors.dim, textTransform:'uppercase' }}>
           <span>{allRows.length} SPs</span>
-          <span style={{ color:colors.faint }}>·</span>
-          <span>cross-yr r {meta.crossYearR}</span>
-          <span style={{ color:colors.faint }}>·</span>
-          <span>YTD r {meta.ytdR}</span>
           <button onClick={() => exportCSV(sortedRows,
-            ['rank','mlbId','name','xfpV11','fpTotal','fpActual','delta','stuffXfp','ipPremium','ipTrend','kPct','swstrPct','gs','hasFG'],
-            'xfp_v11_projections.csv')}
+            ['rank','mlbId','name','rosTotalFp','xfpRoS','xfpRoSSched','xfpV12','xfpPrior','fpTotal','fpActual','delta','ipPerStart','kPct','swstrPct','gs'],
+            'pitcher_projections.csv')}
             style={{ ...editorialBtn(colors), marginLeft:6 }}>CSV</button>
         </div>
       </div>
@@ -1064,7 +1024,6 @@ function Dashboard({ dark }) {
         <>
           <FilterBar
             search={search} setSearch={setSearch}
-            ipTrend={ipTrend} setIpTrend={setIpTrend}
             kTier={kTier} setKTier={setKTier}
             xfpMin={xfpMin} setXfpMin={setXfpMin}
             xfpMax={xfpMax} setXfpMax={setXfpMax}
@@ -1355,33 +1314,33 @@ function AnalysisTab({ rows, ytdRows, colors, hoverId, setHoverId }) {
       <SectionHeading num="I" label="Projection vs Reality"
         right={`${XFP_SEASON} YTD · n=${ytdRows.length} (gs ≥ 5)`} colors={colors} />
       <div style={{ padding:'0 32px 18px' }}>
-        <QuadrantChart data={ytdRows} xKey="xfpV11" yKey="fpActual"
-          xLabel="prior-season xFP (projected FP/start)" yLabel={`${XFP_SEASON} actual FP/start`}
+        <QuadrantChart data={ytdRows} xKey="xfpPrior" yKey="fpActual"
+          xLabel="prior seasons (projected FP/start)" yLabel={`${XFP_SEASON} actual FP/start`}
           colors={colors} highlightId={hoverId} onHighlight={setHoverId}
           xDp={2} yDp={2}
           quadLabels={{ tr:'DELIVERING', tl:'OUTPERFORMING', br:'UNDERPERFORMING', bl:'AVOID' }} />
       </div>
 
-      <SectionHeading num="II" label="Stuff vs Durability"
+      <SectionHeading num="II" label="Whiffs vs Durability"
         right={`n=${rows.length}`} colors={colors} />
       <div style={{ padding:'0 32px 18px' }}>
-        <QuadrantChart data={rows} xKey="stuffXfp" yKey="ipPremium"
-          xLabel="Stuff xFP (pure stuff @ league avg IP)"
-          yLabel="IP premium (FP from going deeper)"
-          xCenter={null} yCenter={0}
+        <QuadrantChart data={rows} xKey="swstrPct" yKey="ipPerStart"
+          xLabel="swinging-strike rate"
+          yLabel="innings per start"
+          xCenter={null} yCenter={null}
           colors={colors} highlightId={hoverId} onHighlight={setHoverId}
           xDp={2} yDp={2}
-          quadLabels={{ tr:'WORKHORSES', tl:'VOLUME ARMS', br:'STUFF SPECIALISTS', bl:'STREAMERS' }} />
+          quadLabels={{ tr:'WORKHORSES', tl:'VOLUME ARMS', br:'WHIFF SPECIALISTS', bl:'STREAMERS' }} />
       </div>
 
-      <SectionHeading num="III" label="K% Residual · V11 vs Actual"
-        right="bar fill = mean (V11 − actual FP/start)" colors={colors} />
+      <SectionHeading num="III" label="K% Residual · V12 vs Actual"
+        right="bar fill = mean (V12 − actual FP/start)" colors={colors} />
       <div style={{ padding:'0 32px 32px' }}>
         <KDistributionChart data={rows} colors={colors} />
         <div style={{ paddingTop:12, fontSize:11, color:colors.dim, fontStyle:'italic' }}>
           Each bar = pitcher count in that K-bucket. Fill color = average residual
-          (V11 expected − {XFP_SEASON} actual FP/start) across pitchers with ≥ 5 GS.
-          Red = V11 over-projecting; green = pitchers outperforming projection.
+          (V12 expected − {XFP_SEASON} actual FP/start) across pitchers with ≥ 5 GS.
+          Red = V12 over-projecting; green = pitchers outperforming projection.
         </div>
       </div>
     </>
@@ -1638,7 +1597,7 @@ function HittersTab({ hitters, colors, editorialHeat, favorites, toggleFavorite,
                         {h.taken_by_team || 'TAKEN'}
                       </span>
                     ) : (
-                      <span style={{ color:colors.faint, fontFamily:MONO, fontSize:9 }}>—</span>
+                      <span style={{ color:colors.faint, fontFamily:MONO, fontSize:9 }}>{h.roster === 'fa' ? '—' : '?'}</span>
                     )}
                   </td>
                 </tr>
@@ -1684,8 +1643,8 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
   const bullpen  = myTeam.pitchers.filter(p => p.role === 'RP');
 
   // Per-table sort state — each table can be sorted independently.
-  const [rotSort, setRotSort]     = React.useState({ col: 'xfpV11',   dir: 'desc' });
-  const [availSort, setAvailSort] = React.useState({ col: 'xfpV11',   dir: 'desc' });
+  const [rotSort, setRotSort]     = React.useState({ col: 'xfpRoS',   dir: 'desc' });
+  const [availSort, setAvailSort] = React.useState({ col: 'xfpRoS',   dir: 'desc' });
   const [bpSort, setBpSort]       = React.useState({ col: 'rpFullYear', dir: 'desc' });
 
   function makeSortHandler(state, setState) {
@@ -1695,26 +1654,29 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
     };
   }
 
-  // Mean xFP of my rotation (matched only)
-  const matched = rotation.filter(p => p.xfpV11 != null);
+  // An IL arm, or one the model has no data for this year, is not a fair
+  // comparison: leave both out of the average and the swaps.
+  const comparable = p => p.xfpRoS != null && !p.onIL && p.dataQualityTag !== 'marcel_il';
+  const matched = rotation.filter(comparable);
   const meanXfp = matched.length
-    ? matched.reduce((s, p) => s + p.xfpV11, 0) / matched.length
+    ? matched.reduce((s, p) => s + p.xfpRoS, 0) / matched.length
     : null;
 
   // Add/Drop suggestions: only TRUE free agents (not on any league roster).
   // r.roster is set by _label_roster_status in the Python builder to
-  // 'mine' | 'taken' | 'fa'. We only suggest FAs since "taken" players can't
-  // actually be picked up — comparing against owned players is misleading.
+  // 'mine' | 'taken' | 'fa', or null if ESPN was down. We only suggest FAs since
+  // "taken" players can't be picked up.
   const allAvailable = allRows.filter(r => r.roster === 'fa');
-  const available = allAvailable.slice(0, 25); // top 25 by xFP V11 (allRows is pre-sorted)
+  const ownersKnown = allRows.some(r => r.roster === 'fa' || r.roster === 'taken');
+  const available = allAvailable.filter(comparable).slice(0, 25); // allRows is sorted by projected total
   const myWeakest = matched.length
-    ? [...matched].sort((a, b) => a.xfpV11 - b.xfpV11).slice(0, 5)
+    ? [...matched].sort((a, b) => a.xfpRoS - b.xfpRoS).slice(0, 5)
     : [];
   const swaps = [];
   for (const drop of myWeakest) {
     for (const add of available) {
-      if (add.xfpV11 > drop.xfpV11 + 0.5) {
-        swaps.push({ drop, add, gain: add.xfpV11 - drop.xfpV11 });
+      if (add.xfpRoS > drop.xfpRoS + 0.5) {
+        swaps.push({ drop, add, gain: add.xfpRoS - drop.xfpRoS });
         break; // best available drop pair
       }
     }
@@ -1750,22 +1712,22 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
             </span> RP
           </h2>
           <p style={{ fontSize:13, color:colors.dim, margin:'8px 0 0', fontStyle:'italic', lineHeight:1.5 }}>
-            Rotation averages an xFP of{' '}
+            Healthy starters project to{' '}
             <span style={{ color:colors.accent, fontVariantNumeric:'tabular-nums' }}>
               {meanXfp == null ? '—' : meanXfp.toFixed(2)}
-            </span>{' '}FP/start across {matched.length} of {rotation.length} arms with V11 coverage.
-            {' '}{swaps.length > 0 && (<>The model flags <strong>{swaps.length}</strong> potential xFP-positive swaps below.</>)}
+            </span>{' '}FP/start for the rest of the season ({matched.length} of {rotation.length} arms).
+            {' '}{swaps.length > 0 && (<>The model flags <strong>{swaps.length}</strong> swaps below that project higher.</>)}
           </p>
         </div>
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px 24px' }}>
           {[
             { lbl:'Top Rotation Arm',
-              p: matched[0] ? matched.reduce((b,p) => p.xfpV11 > b.xfpV11 ? p : b, matched[0]) : null,
-              vKey: 'xfpV11' },
+              p: matched[0] ? matched.reduce((b,p) => p.xfpRoS > b.xfpRoS ? p : b, matched[0]) : null,
+              vKey: 'xfpRoS' },
             { lbl:'Weakest Slot',
-              p: myWeakest[0] || null, vKey: 'xfpV11' },
+              p: myWeakest[0] || null, vKey: 'xfpRoS' },
             { lbl:'Best Available',
-              p: available[0] || null, vKey: 'xfpV11' },
+              p: available[0] || null, vKey: 'xfpRoS' },
             { lbl:'Best Swap Gain',
               custom: swaps[0]
                 ? `+${swaps[0].gain.toFixed(2)} FP/start (${(swaps[0].add.name || '').split(',')[0]} → ${(swaps[0].drop.name || '').split(' ').pop()})`
@@ -1808,10 +1770,10 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
                            fontFamily:MONO, letterSpacing:1.5, textTransform:'uppercase', fontWeight:600 }}>#</th>
               <SortTh col="name"      label="Pitcher"   align="l" width={170} sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
               <SortTh col="proTeam"   label="Team"      align="l" width={50}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
-              <SortTh col="xfpV11"    label="xFP prev"  width={70}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
+              <SortTh col="xfpRoS"    label="RoS/St"    width={70}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
               <SortTh col="xfpRank"   label="Rank"      width={50}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
               <SortTh col="kPct"      label="K%"        width={50}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
-              <SortTh col="ipTrend"   label="Trend"     width={70}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
+              <SortTh col="recencyGap" label="L21Δ"     width={70}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
               <SortTh col="gs"        label="GS"        width={36}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
               <SortTh col="fpActual"  label={`${XFP_SEASON} FP`}   width={60}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
               <SortTh col="fpPerGame" label="ESPN FP/G" width={70}  sortCol={rotSort.col} sortDir={rotSort.dir} onSort={handleRotSort} colors={colors} />
@@ -1823,11 +1785,6 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
           <tbody>
             {rotationDisplay.map((p, idx) => {
               const isFav = p.mlbId != null && favorites.includes(p.mlbId);
-              const trendStyle = p.ipTrend === 'HIGH'
-                ? { color:colors.pos, border:`1px solid ${colors.pos}` }
-                : p.ipTrend === 'LOW'
-                ? { color:colors.warn, border:`1px solid ${colors.warn}` }
-                : { color:colors.dim, border:`1px solid ${colors.border}` };
               return (
                 <tr key={p.name} style={{ borderBottom:`1px solid ${colors.faint}` }}>
                   <td style={{ padding:'7px 8px', fontSize:14, fontFamily:SERIF, fontStyle:'italic',
@@ -1844,10 +1801,10 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
                     {p.proTeam || '—'}
                   </td>
                   <td style={{ padding:'5px 8px', textAlign:'right',
-                               background: editorialHeat(p.xfpV11, 8, 17) }}>
+                               background: editorialHeat(p.xfpRoS, 8, 17) }}>
                     <span style={{ fontSize:17, fontFamily:SERIF, fontStyle:'italic',
-                                   color: p.xfpV11 != null ? colors.accent : colors.faint }}>
-                      {p.xfpV11 == null ? '—' : fmt(p.xfpV11, 2)}
+                                   color: p.xfpRoS != null ? colors.accent : colors.faint }}>
+                      {fmt(p.xfpRoS, 2)}
                     </span>
                   </td>
                   <td style={dataCell(colors, colors.dim)}>
@@ -1856,14 +1813,7 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
                   <td style={dataCell(colors, p.kPct == null ? colors.faint : colors.text)}>
                     {p.kPct == null ? '—' : fmtPct(p.kPct, 1)}
                   </td>
-                  <td style={{ padding:'7px 8px', textAlign:'right' }}>
-                    {p.ipTrend ? (
-                      <span style={{ ...trendStyle, padding:'1px 6px', fontFamily:MONO,
-                                     fontSize:9, letterSpacing:1, borderRadius:2 }}>
-                        {p.ipTrend}
-                      </span>
-                    ) : <span style={{ color:colors.faint }}>—</span>}
-                  </td>
+                  <td style={dataCell(colors, colors.dim)}>{fmtSign(p.recencyGap, 1)}</td>
                   <td style={dataCell(colors, colors.dim)}>{p.gs == null ? '—' : p.gs}</td>
                   <td style={dataCell(colors, p.fpActual == null ? colors.faint : colors.text)}>
                     {p.fpActual == null || (p.gs ?? 0) < 5 ? '—' : fmt(p.fpActual, 2)}
@@ -1875,14 +1825,12 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
                     {p.pctOwned == null ? '—' : fmt(p.pctOwned, 1) + '%'}
                   </td>
                   <td style={{ padding:'7px 8px', textAlign:'right' }}>
-                    {p.xfpV11 == null ? (
+                    {(p.xfpRoS == null || p.onIL || p.dataQualityTag === 'marcel_il') && (
                       <span style={{ color:colors.warn, fontSize:9, fontFamily:MONO,
                                      letterSpacing:1, padding:'1px 6px',
                                      border:`1px solid ${colors.warn}`, borderRadius:2 }}>
-                        NO PRIOR
+                        {p.xfpRoS == null ? 'NO PROJECTION' : p.onIL ? 'IL' : 'LOW CONF'}
                       </span>
-                    ) : (
-                      <span style={{ color:colors.faint, fontSize:9, fontFamily:MONO }}>—</span>
                     )}
                   </td>
                 </tr>
@@ -1892,7 +1840,7 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
         </table>
         <div style={{ paddingTop:6, fontSize:10, color:colors.dim, fontFamily:MONO,
                       letterSpacing:1, fontStyle:'italic' }}>
-          ↳ "NO PRIOR" tag = pitcher not in the prior-season model universe (rookie debut without FG Pitching+ history)
+          ↳ Tagged arms are left out of the average and the swaps. LOW CONF = no data this season, so the number is past seasons only
         </div>
       </div>
 
@@ -1902,7 +1850,9 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
       <div style={{ padding:'0 32px 8px' }}>
         {swaps.length === 0 ? (
           <div style={{ padding:'14px 0', fontSize:13, fontStyle:'italic', color:colors.dim }}>
-            Your rotation already projects above the available pool. No xFP-positive swaps to flag.
+            {ownersKnown
+              ? 'Your rotation already projects above the available pool. No swaps to flag.'
+              : 'ESPN could not be read when this page was built, so free agents are unknown.'}
           </div>
         ) : (
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(360px, 1fr))', gap:14 }}>
@@ -1923,7 +1873,7 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
                       {s.drop.name}
                     </div>
                     <div style={{ fontSize:11, color:colors.dim, fontFamily:MONO, marginTop:4 }}>
-                      xFP {fmt(s.drop.xfpV11, 2)} · {s.drop.ipTrend ?? '—'} · #{s.drop.xfpRank ?? '—'}
+                      {fmt(s.drop.xfpRoS, 2)} per start · #{s.drop.xfpRank ?? '—'}
                     </div>
                   </div>
                   <div style={{ textAlign:'center', fontSize:18, color:colors.accent }}>→</div>
@@ -1934,7 +1884,7 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
                       {s.add.name}
                     </div>
                     <div style={{ fontSize:11, color:colors.dim, fontFamily:MONO, marginTop:4 }}>
-                      xFP {fmt(s.add.xfpV11, 2)} · {s.add.ipTrend} · #{s.add.rank}
+                      {fmt(s.add.xfpRoS, 2)} per start · #{s.add.rank}
                     </div>
                   </div>
                 </div>
@@ -1944,13 +1894,12 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
         )}
       </div>
       <div style={{ padding:'4px 32px 18px', fontSize:11, fontStyle:'italic', color:colors.dim }}>
-        Caveat: "available" = any SP not currently on your roster. Some may be rostered on other
-        league teams. Verify ownership in ESPN before adding/dropping.
+        "Available" = on no league roster when this page was built. Check ESPN before you add or drop.
       </div>
 
       {/* Available leaderboard */}
       <SectionHeading num="III" label="Top Available SPs"
-        right="NOT ON YOUR ROSTER · CLICK ANY HEADER TO SORT" colors={colors} />
+        right="FREE AGENTS · CLICK ANY HEADER TO SORT" colors={colors} />
       <div style={{ padding:'0 32px 8px' }}>
         <table style={{ width:'100%', borderCollapse:'collapse', fontVariantNumeric:'tabular-nums' }}>
           <thead>
@@ -1958,10 +1907,8 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
               <th style={{ padding:'8px 8px', textAlign:'left', fontSize:9, color:colors.dim,
                            fontFamily:MONO, letterSpacing:1.5, textTransform:'uppercase', fontWeight:600 }}>#</th>
               <SortTh col="name"     label="Pitcher"   align="l" width={170} sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
-              <SortTh col="xfpV11"   label="xFP prev"  width={70}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
-              <SortTh col="stuffXfp" label="Stuff"     width={56}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
-              <SortTh col="ipPremium" label="IP Prem"  width={64}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
-              <SortTh col="ipTrend"  label="Trend"     width={70}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
+              <SortTh col="xfpRoS"   label="RoS/St"    width={70}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
+              <SortTh col="ipPerStart" label="IP/St"   width={56}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
               <SortTh col="kPct"     label="K%"        width={50}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
               <SortTh col="swstrPct" label="SwStr%"    width={56}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
               <SortTh col="gs"       label="GS"        width={36}  sortCol={availSort.col} sortDir={availSort.dir} onSort={handleAvailSort} colors={colors} />
@@ -1971,11 +1918,6 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
           <tbody>
             {availableDisplay.map((p, idx) => {
               const isFav = favorites.includes(p.mlbId);
-              const trendStyle = p.ipTrend === 'HIGH'
-                ? { color:colors.pos, border:`1px solid ${colors.pos}` }
-                : p.ipTrend === 'LOW'
-                ? { color:colors.warn, border:`1px solid ${colors.warn}` }
-                : { color:colors.dim, border:`1px solid ${colors.border}` };
               return (
                 <tr key={p.mlbId} style={{ borderBottom:`1px solid ${colors.faint}` }}>
                   <td style={{ padding:'7px 8px', fontSize:14, fontFamily:SERIF, fontStyle:'italic',
@@ -1987,21 +1929,12 @@ function MyTeamTab({ myTeam, allRows, colors, editorialHeat, favorites, toggleFa
                     <span style={{ fontSize:14, fontWeight:500 }}>{p.name}</span>
                   </td>
                   <td style={{ padding:'5px 8px', textAlign:'right',
-                               background: editorialHeat(p.xfpV11, 8, 17) }}>
+                               background: editorialHeat(p.xfpRoS, 8, 17) }}>
                     <span style={{ fontSize:16, fontFamily:SERIF, fontStyle:'italic', color:colors.accent }}>
-                      {fmt(p.xfpV11, 2)}
+                      {fmt(p.xfpRoS, 2)}
                     </span>
                   </td>
-                  <td style={dataCell(colors)}>{fmt(p.stuffXfp, 2)}</td>
-                  <td style={dataCell(colors, p.ipPremium > 0.1 ? colors.pos : p.ipPremium < -0.1 ? colors.neg : colors.dim)}>
-                    {fmtSign(p.ipPremium, 2)}
-                  </td>
-                  <td style={{ padding:'7px 8px', textAlign:'right' }}>
-                    <span style={{ ...trendStyle, padding:'1px 6px', fontFamily:MONO,
-                                   fontSize:9, letterSpacing:1, borderRadius:2 }}>
-                      {p.ipTrend}
-                    </span>
-                  </td>
+                  <td style={dataCell(colors, colors.dim)}>{fmt(p.ipPerStart, 2)}</td>
                   <td style={dataCell(colors, p.kPct == null ? colors.faint : colors.text)}>
                     {p.kPct == null ? '—' : fmtPct(p.kPct, 1)}
                   </td>
@@ -2211,17 +2144,17 @@ function ModelTab({ meta, h2Meta, colors }) {
   const versions = [
     { v: 'V8',   feats: '4-feat core (swstr, c_plus_swstr, xwoba_per_pa, xwoba_x_swstr)', r: 0.558, status: 'frozen' },
     { v: 'V8.5', feats: 'V8 + bb_pfxz + pfxz_spread + pitch_entropy + ip_resid_lag1 + k_pct_lag1 (+ lag interactions)',  r: 0.600, status: 'superseded' },
-    { v: 'V11',  feats: 'V8.5 + pitching_plus + fp_strike_pct (14 features total)', r: 0.614, status: 'archived (r built with the leaky ip_resid; not point-in-time)' },
+    { v: 'V11',  feats: 'V8.5 + pitching_plus + fp_strike_pct (14 features total)', r: 0.614, status: 'archived May 2026 (r built with the leaky ip_resid; not point-in-time)' },
   ];
 
   return (
     <>
-      <SectionHeading num="I" label="Accuracy" right="V8 / V8.5 / V11 SIDE-BY-SIDE" colors={colors} />
+      <SectionHeading num="I" label="Archived SP Model — V11 (May 2026)" right="NOT USED FOR ANY NUMBER ON THE OTHER TABS" colors={colors} />
       <div style={{ padding:'0 32px 24px' }}>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:16, marginBottom:18 }}>
           {[
             { lbl: 'Cross-year r', v: meta.crossYearR, sub: 'leave-one-out 2015-2025 transitions, n=854' },
-            { lbl: '2026 YTD r',   v: meta.ytdR, sub: 'live deployment correlation, gs ≥ 5' },
+            { lbl: '2026 YTD r',   v: meta.ytdR, sub: 'not a forward test: the scored starts were also inputs' },
             { lbl: '2026 YTD MAE', v: meta.ytdMae, sub: 'mean absolute error, FP/start' },
           ].map(c => (
             <div key={c.lbl} style={{ borderTop:`2px solid ${colors.accent}`, paddingTop:8 }}>
@@ -2239,7 +2172,7 @@ function ModelTab({ meta, h2Meta, colors }) {
               <th style={{ padding:'8px', textAlign:'left', fontSize:9, color:colors.dim, fontFamily:MONO, letterSpacing:1.5, textTransform:'uppercase' }}>Metric</th>
               <th style={{ padding:'8px', textAlign:'right', fontSize:9, color:colors.dim, fontFamily:MONO, letterSpacing:1.5, textTransform:'uppercase' }}>V8 (frozen)</th>
               <th style={{ padding:'8px', textAlign:'right', fontSize:9, color:colors.dim, fontFamily:MONO, letterSpacing:1.5, textTransform:'uppercase' }}>V8.5</th>
-              <th style={{ padding:'8px', textAlign:'right', fontSize:9, color:colors.dim, fontFamily:MONO, letterSpacing:1.5, textTransform:'uppercase' }}>V11 (prod)</th>
+              <th style={{ padding:'8px', textAlign:'right', fontSize:9, color:colors.dim, fontFamily:MONO, letterSpacing:1.5, textTransform:'uppercase' }}>V11</th>
             </tr>
           </thead>
           <tbody>
@@ -2335,25 +2268,6 @@ function ModelTab({ meta, h2Meta, colors }) {
             sample-weighted blends of 2025 + 2026 (V8.1 layer). The non-circular constraint forbids
             per-start K/IP/H/ER/BB/HBP from appearing as features.
           </div>
-        </div>
-        <div>
-          <div style={{ fontSize:9, letterSpacing:2, textTransform:'uppercase', color:colors.dim, fontFamily:MONO, marginBottom:8 }}>Refresh Mid-Season</div>
-          <pre style={{ fontSize:11, fontFamily:MONO, color:colors.text, padding:'10px 14px',
-                        background:colors.stripe, borderLeft:`3px solid ${colors.accent}`,
-                        margin:0, whiteSpace:'pre-wrap', lineHeight:1.5 }}>{`# 1. FanGraphs Pitching+ (undetected-chromedriver)
-python scripts/xfp/pull_fg_undetected.py
-
-# 2. Re-aggregate Statcast if this season's parquet was refreshed
-python scripts/xfp/build_sp_multiyr.py
-
-# 3. Re-blend, re-project, rebuild dashboard
-python scripts/xfp/xfp_v11_lock.py
-python scripts/xfp/build_index_dashboard.py
-
-# 4. Push to refresh GitHub Pages
-git -C xfp-model add docs/index.html
-git -C xfp-model commit -m "data: refresh"
-git -C xfp-model push`}</pre>
         </div>
       </div>
 

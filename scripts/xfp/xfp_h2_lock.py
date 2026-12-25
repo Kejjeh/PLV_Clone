@@ -133,20 +133,6 @@ def main():
     # (the helper warns loudly when the column is absent entirely).
     report_position_match_rate(out)
 
-    # PA premium — playing-time bonus relative to league avg of 3.5 PA/game.
-    # Approximate games played from PA / 3.5 (rough). For a hitter with PA close to
-    # team_games × 3.5, premium ≈ 0; high-PA leadoff/2-hole hitters get a bonus.
-    # Skip when no 2026 PA data (premium = 0).
-    out['pa_premium'] = 0.0
-    has_pa = out[f'pa_{SEASON_YEAR}'].notna() & (out[f'pa_{SEASON_YEAR}'] > 0)
-    if has_pa.any():
-        # Estimate team games — assume 35 (today is 2026-05-06 ≈ 35 games into season)
-        approx_games = 35
-        out.loc[has_pa, 'pa_premium'] = (
-            (out.loc[has_pa, f'pa_{SEASON_YEAR}'] / approx_games - PA_PER_GAME)
-            * out.loc[has_pa, 'xfp_h2_per_pa']
-        ).round(3)
-
     # Round display-side fields
     for c in ('xfp_h2_per_pa', 'core_xfp_per_pa', f'fp_per_pa_actual_{SEASON_YEAR}'):
         if c in out.columns:
@@ -163,7 +149,6 @@ def main():
         'rank', 'batter', 'player_name',
         'primary_position', 'fantasy_positions_display', f'team_{SEASON_YEAR}',
         'xfp_h2_per_pa', 'core_xfp_per_pa', 'xfp_h2_full_fp', 'core_xfp_full_fp',
-        'pa_premium',
         f'pa_{SEASON_YEAR}', f'fp_per_pa_actual_{SEASON_YEAR}', f'fp_total_actual_{SEASON_YEAR}',
         f'r_{SEASON_YEAR}', f'rbi_{SEASON_YEAR}', f'hr_{SEASON_YEAR}',
         'cohort', f'weight_{SEASON_YEAR}', 'has_bat_tracking',

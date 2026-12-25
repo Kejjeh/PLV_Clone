@@ -26,10 +26,8 @@ import pandas as pd
 from plv_clone.league_config import MY_TEAM_NAME
 
 ROOT = Path(__file__).resolve().parents[2]
-# V12 is now the primary pitcher projection (V11 + il_60_stints_lag1).
-# V11 stays in the dataset as a comparison column.
+# V12: the cross-year pitcher model, a comparison column next to rp3.
 V12_PROJ_CSV = ROOT / 'data' / 'outputs' / 'xfp_v12_projections.csv'
-PROJ_CSV = ROOT / 'data' / 'outputs' / 'xfp_v11_projections.csv'  # legacy fallback
 MULTI_CSV = ROOT / 'data' / 'research' / 'xfp_cache' / 'sp_multiyr_2015_2025.csv'
 MODEL_PKL = ROOT / 'data' / 'models' / 'xfp_v11_pipeline.pkl'
 V12_MODEL_PKL = ROOT / 'data' / 'models' / 'xfp_v12_pipeline.pkl'
@@ -38,6 +36,8 @@ H2_MODEL_PKL = ROOT / 'data' / 'models' / 'xfp_h2_pipeline.pkl'
 # Rest-of-Season (within-season) projections — added 2026-05-06 for in-season use
 RH1_PROJ_CSV = ROOT / 'data' / 'outputs' / 'xfp_rh3_projections.csv'
 RP1_PROJ_CSV = ROOT / 'data' / 'outputs' / 'xfp_rp3_projections.csv'
+SP_VOLUME_CSV = ROOT / 'data' / 'outputs' / 'xfp_sp_volume_projections.csv'
+H_VOLUME_CSV = ROOT / 'data' / 'outputs' / 'xfp_volume_projections.csv'
 # Reliever projections — added 2026-05-06
 # RP-RS2 (current): RP-RS1 + statcast-derived in-season role-usage features
 # (gf_pct_to, sv_per_g_to, hld_per_g_to). Stratified-validated +0.033 overall,
@@ -59,7 +59,6 @@ OUT_DOCS = ROOT / 'xfp-model' / 'docs' / 'index.html'
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _norm  # noqa: E402
 from plv_clone.league_config import SEASON_YEAR
-from plv_clone.season_calendar import opening_day
 
 
 def xfp_name_key(name: str) -> tuple[str, str]:
@@ -134,7 +133,8 @@ def _label_roster_status(records: list[dict], name_key_fn,
     """In-place: set rec['roster'] to 'mine' | 'taken' | 'fa' based on ESPN league rosters.
 
     Default-fall-through is 'fa'. Player on my team -> 'mine'.
-    Player on any other team -> 'taken'.
+    Player on any other team -> 'taken'. If ESPN can't be read, everyone but
+    my own players gets None (unknown).
 
     Join contract (audit C5, 2026-07-30): roster identity is
     (safe_name_key, team) via build_safe_name_index / safe_lookup — never a
@@ -151,8 +151,13 @@ def _label_roster_status(records: list[dict], name_key_fn,
         from plv_clone.league_state import LeagueState
         teams = LeagueState().all_teams()
     except Exception as e:
-        print(f'  [_label_roster_status] ESPN unavailable, defaulting to fa: {e}')
-        return  # ESPN unavailable; leave existing labels
+        # Nobody may be called a free agent on a guess: the page would tell the
+        # reader to add a player who is on another team.
+        print(f'  [_label_roster_status] ESPN unavailable, ownership unknown: {e}')
+        for rec in records:
+            if rec.get('roster') != 'mine':
+                rec['roster'] = None
+        return
 
     from plv_clone.utils.name_match import (
         build_safe_name_index, safe_lookup, safe_name_key, team_key)
@@ -217,47 +222,17 @@ def extract_my_team() -> dict | None:
 # ─── Records ──────────────────────────────────────────────────────────────────
 
 def build_records() -> tuple[list[dict], dict, list[dict]]:
-    proj = pd.read_csv(PROJ_CSV)
+    # rp3 (rebuilt nightly) decides who is on the page.
+    proj = pd.read_csv(RP1_PROJ_CSV).rename(columns={'xfp_rp3_per_start': 'xfp_rp1_per_start'})
+    # K%, SwStr% and innings per start for this season, starts only.
     multi = pd.read_csv(MULTI_CSV)
-    latest = (
-        multi.sort_values(['pitcher', 'year'])
-             .groupby('pitcher')
-             .tail(1)[['pitcher', 'swstr_pct']]
-    )
-    proj = proj.merge(latest, on='pitcher', how='left')
-
-    # V12 — the new primary projection (V11 + il_60_stints_lag1).
-    # Merge xfp_v12 + il_60_stints_lag1 as new columns on top of the V11 base
-    # so existing fields (stuff_xfp, ip_premium, ip_trend) still flow through.
+    multi = multi[multi['year'] == SEASON_YEAR]
+    proj = proj.merge(multi[['pitcher', 'k_pct', 'swstr_pct', 'ip_per_start']],
+                      on='pitcher', how='left')
     if V12_PROJ_CSV.exists():
-        v12 = pd.read_csv(V12_PROJ_CSV)
-        v12_keep = ['pitcher', 'xfp_v12', 'il_60_stints_lag1', 'rank_v12']
-        v12_keep = [c for c in v12_keep if c in v12.columns]
-        proj = proj.merge(v12[v12_keep], on='pitcher', how='left')
-
-    # RP1 — Rest-of-Season FP/start projection (in-season prediction).
-    # Distinct from V12: V12 predicts year T+1 from full year T data;
-    # RP1 predicts the REMAINDER of year T from year-T-to-date features.
-    if RP1_PROJ_CSV.exists():
-        rp1 = pd.read_csv(RP1_PROJ_CSV)
-        rp1_keep = ['pitcher', 'xfp_rp3_per_start', 'gs_to', 'fp_per_start_to',
-                    'fp_per_start_last21', 'recency_form_gap',
-                    'xfp_rp3_p25', 'xfp_rp3_p75', 'xfp_rp3_sigma',
-                    'next_opp_team', 'next2_avg_bat_index',
-                    'xfp_rp3_per_start_sched', 'is_on_il_at_split',
-                    'replacement_xfp_per_start', 'replacement_delta', 'signal',
-                    'prior_source', 'data_quality_tag', 'player_name',
-                    'slump_pct_rank', 'slump_n_comparable', 'slump_bounce_pct',
-                    'slump_next_rate', 'slump_delta']
-        rp1_keep = [c for c in rp1_keep if c in rp1.columns]
-        # Rename rp1's player_name so it doesn't collide; we'll use it as a fallback
-        rp1_subset = rp1[rp1_keep].rename(columns={'player_name': 'rp1_player_name'})
-        proj = proj.merge(rp1_subset, on='pitcher', how='outer')
-        if 'xfp_rp3_per_start' in proj.columns:
-            proj = proj.rename(columns={'xfp_rp3_per_start': 'xfp_rp1_per_start'})
-        # For rookie rows that only exist in rp1 (MiLB-derived), backfill name
-        if 'rp1_player_name' in proj.columns:
-            proj['player_name'] = proj['player_name'].fillna(proj['rp1_player_name'])
+        v12 = pd.read_csv(V12_PROJ_CSV, usecols=['pitcher', 'xfp_v12', 'il_60_stints_lag1'])
+        proj = proj.merge(v12, on='pitcher', how='left')
+    starts_left = _season_left(pd.read_csv(SP_VOLUME_CSV))['starts']
 
     def num(v, dp=None):
         if pd.isna(v):
@@ -273,31 +248,20 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
         if pd.isna(r.get('player_name')):
             # Rookie / minor-leaguer with no MLB name source — drop quietly
             continue
-        # Season-to-date starts and FP/start come from rp3 (rebuilt nightly,
-        # data through yesterday). The V11 file's gs_2026 / fp_per_start_actual
-        # _2026 froze at its 2026-05-04 inputs (xfp-model audit D5/D9) while
-        # the page claimed data through August; keep them only as a fallback
-        # for a pitcher rp3 does not score. (Dashboard audit 2026-12-06.)
-        if pd.notna(r.get('gs_to')):
-            gs_val = int(r['gs_to'])
-            fp_actual_val = num(r.get('fp_per_start_to'), 2)
-        else:
-            gs_val = int(r[f'gs_{SEASON_YEAR}']) if pd.notna(r.get(f'gs_{SEASON_YEAR}')) else None
-            fp_actual_val = num(r.get(f'fp_per_start_actual_{SEASON_YEAR}'), 2)
+        gs_val = int(r['gs_to'])
+        fp_actual_val = num(r['fp_per_start_to'], 2)
         # Cumulative FP for the season (≥ 5 GS gate so the number is meaningful).
         fp_total_val = (
             round(gs_val * fp_actual_val, 1)
-            if gs_val is not None and gs_val >= 5 and fp_actual_val is not None
+            if gs_val >= 5 and fp_actual_val is not None
             else None
         )
-        # V12 is the new primary projection. Falls back to V11 for pitchers V12 doesn't cover.
-        xfp_v11_val = num(r.get('xfp_v11'), 2) if pd.notna(r.get('xfp_v11')) else None
-        xfp_primary = num(r.get('xfp_v12'), 2) if pd.notna(r.get('xfp_v12')) else xfp_v11_val
-        # Residual: how far off the primary projection is from per-start actual.
+        xfp_v12 = num(r.get('xfp_v12'), 2)
+        # Residual: how far V12 is from the per-start actual.
         # Positive = over-projection, Negative = pitcher outperforming.
         residual_val = (
-            round(xfp_primary - fp_actual_val, 2)
-            if fp_actual_val is not None and gs_val is not None and gs_val >= 5 and xfp_primary is not None
+            round(xfp_v12 - fp_actual_val, 2)
+            if fp_actual_val is not None and gs_val >= 5 and xfp_v12 is not None
             else None
         )
         # IL feature value for transparency
@@ -305,7 +269,6 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
         # RP1 — Rest-of-Season prediction (within-season). Different from xfpV12
         # which is a year-over-year season-aggregate projection.
         ros_per_start = num(r.get('xfp_rp1_per_start'), 2) if pd.notna(r.get('xfp_rp1_per_start')) else None
-        gs_to_val = int(r['gs_to']) if pd.notna(r.get('gs_to')) else None
         # RoS-decision-layer columns (R3): CI bounds, schedule adjustment, signal
         ros_p25 = num(r.get('xfp_rp3_p25'), 2)
         ros_p75 = num(r.get('xfp_rp3_p75'), 2)
@@ -328,9 +291,8 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
         records.append({
             'mlbId': int(r['pitcher']),
             'name': r['player_name'],
-            'xfpV12': xfp_primary,
-            'xfpV11': xfp_v11_val,
-            'xfpV85': num(r['xfp_v8_5'], 2),
+            'xfpV12': xfp_v12,
+            'xfpPrior': num(r.get('prior_fp_per_start'), 2),  # earlier seasons only
             'xfpRoS': ros_per_start,        # Rest-of-Season FP/start projection
             'xfpRoSp25': ros_p25,
             'xfpRoSp75': ros_p75,
@@ -349,23 +311,17 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
             'slumpBouncePct': slump_bounce,
             'slumpNextRate': slump_next,
             'slumpDelta': slump_delta,
-            'gsToDate': gs_to_val,          # starts already made
-            'deltaV12V11': round(xfp_primary - xfp_v11_val, 2)
-                if (xfp_primary is not None and xfp_v11_val is not None) else None,
+            'gsToDate': gs_val,             # starts already made
             'il60Lag1': il60,
             'delta': residual_val,
             'fpTotal': fp_total_val,
-            'stuffXfp': num(r.get('stuff_xfp'), 2),
-            'ipPremium': num(r.get('ip_premium'), 2),
-            'ipTrend': r.get('ip_trend'),
-            'kPct': num(r.get(f'k_pct_{SEASON_YEAR}'), 3),
+            'ipPerStart': num(r.get('ip_per_start'), 2),
+            'kPct': num(r.get('k_pct'), 3),
             'swstrPct': num(r.get('swstr_pct'), 3),
             'gs': gs_val,
             'fpActual': fp_actual_val,
-            'hasFG': bool(r['v11_has_pitching_plus']) if pd.notna(r.get('v11_has_pitching_plus')) else False,
-            'rollingIp': num(r.get('rolling_ip_last5'), 2),
             # ESPN fields (filled from MY_TEAM where available)
-            'roster': 'fa',             # 'mine' | 'taken' | 'fa' (set finally by _label_roster_status)
+            'roster': 'fa',             # 'mine' | 'taken' | 'fa' | None = unknown (set finally by _label_roster_status)
             'espnPos': None,
             'proTeam': None,
             'pctOwned': None,
@@ -375,50 +331,12 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
             'gpEspn': None,
         })
 
-    # Compute SP projected RoS TOTAL FP = xfpRoS × estimated remaining starts.
-    # Estimated remaining starts uses elapsed-fraction extrapolation, calibrated
-    # against historical actuals. Empirical calibration ratios (actual/formula),
-    # measured on 2018-2025 data:
-    #   split  formula            actual ratio
-    #   30     gs × 5.17           0.87  (formula over-predicts)
-    #   60     gs × 2.08           1.08  (slight under)
-    #   90     gs × 1.06           1.29
-    #   120    gs × 0.54           1.66  (formula under-predicts; surviving SPs stay healthy)
-    # We interpolate between these for the current elapsed_days.
-    from datetime import date as _date
-    season_start = pd.Timestamp(opening_day())
-    elapsed_days = max((pd.Timestamp(_date.today()) - season_start).days, 1)
-    season_days = 185
-    fraction_played = min(elapsed_days / season_days, 0.95)
-    raw_factor = (1.0 / fraction_played - 1.0)
-
-    # Calibration interpolation table
-    _calib_table = [(30, 0.87), (60, 1.08), (90, 1.29), (120, 1.66)]
-    if elapsed_days <= 30:
-        calib = 0.87
-    elif elapsed_days >= 120:
-        calib = 1.66
-    else:
-        for (a, ca), (b, cb) in zip(_calib_table[:-1], _calib_table[1:]):
-            if a <= elapsed_days <= b:
-                calib = ca + (cb - ca) * (elapsed_days - a) / (b - a)
-                break
-        else:
-            calib = 1.0
-    sp_remaining_factor = raw_factor * calib
-
+    # Rest-of-season total = FP per start × projected starts left (volume model).
     for rec in records:
-        gs = rec.get('gsToDate')
-        ros = rec.get('xfpRoS')
-        if gs is None or ros is None or gs == 0:
-            rec['rosTotalFp'] = None
-            rec['rosTotalFpSched'] = None
-        else:
-            # Cap at max plausible remaining starts (32 max minus what's done)
-            rem_starts = min(gs * sp_remaining_factor, max(32 - gs, 0))
-            rec['rosTotalFp'] = round(ros * rem_starts, 1)
-            sched = rec.get('xfpRoSSched')
-            rec['rosTotalFpSched'] = round(sched * rem_starts, 1) if sched is not None else None
+        starts, ros, sched = starts_left.get(rec['mlbId']), rec['xfpRoS'], rec['xfpRoSSched']
+        known = starts is not None and ros is not None
+        rec['rosTotalFp'] = round(ros * starts, 1) if known else None
+        rec['rosTotalFpSched'] = round(sched * starts, 1) if known and sched is not None else None
 
     # Position-aware total replacement: top-60 SPs by rosTotalFp = replacement
     sp_with_total = [r for r in records if r.get('rosTotalFp') is not None]
@@ -493,10 +411,12 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
                 'fpProj': p.get('fpProj') if isinstance(p.get('fpProj'), (int, float)) else None,
                 'fpPerGame': p.get('fpPerGame') if isinstance(p.get('fpPerGame'), (int, float)) else None,
                 'mlbId': xfp_rec['mlbId'] if xfp_rec else (rp_rec['mlbId'] if rp_rec else None),
-                'xfpV11': xfp_rec['xfpV11'] if xfp_rec else None,
+                'xfpRoS': xfp_rec['xfpRoS'] if xfp_rec else None,
+                'recencyGap': xfp_rec['recencyGap'] if xfp_rec else None,
+                'onIL': xfp_rec['onIL'] if xfp_rec else False,
+                'dataQualityTag': xfp_rec['dataQualityTag'] if xfp_rec else None,
                 'xfpRank': xfp_rec['rank'] if xfp_rec else (rp_rec['rank'] if rp_rec else None),
                 'kPct': xfp_rec['kPct'] if xfp_rec else None,
-                'ipTrend': xfp_rec['ipTrend'] if xfp_rec else None,
                 'fpActual': xfp_rec['fpActual'] if xfp_rec else None,
                 'gs': xfp_rec['gs'] if xfp_rec else None,
                 # RP-specific model output (RP-RS1)
@@ -588,6 +508,9 @@ def build_hitter_records() -> tuple[list[dict], list[dict]]:
         if 'xfp_rh3_per_pa' in proj.columns:
             proj = proj.rename(columns={'xfp_rh3_per_pa': 'xfp_rh1_per_pa'})
 
+    # Plate appearances per game the hitter's club has played.
+    pa_pace = pd.read_csv(H_VOLUME_CSV).set_index('mlbam_id')['pa_per_teamgame_to'].to_dict()
+
     def num(v, dp=None):
         if pd.isna(v):
             return None
@@ -652,7 +575,8 @@ def build_hitter_records() -> tuple[list[dict], list[dict]]:
             'replDelta':    repl_delta,                          # xfp − replacement (FP/PA)
             'signal':       signal_h,                            # 'add'|'hold'|'drop'
             'paToDate':     pa_to_date,                          # NEW: PA cumulated so far
-            'paPremium':    num(r.get('pa_premium'), 3),
+            # FP per club game from batting more often than the 3.5 PA average.
+            'paPremium':    num((pa_pace.get(int(r['batter']), float('nan')) - 3.5) * r['xfp_h2_per_pa'], 3),
             'pa':           int(pa_2026) if pa_2026 is not None else None,
             'fpPerPaActual': fp_actual_per_pa,
             'fpTotal':      fp_total_actual,
