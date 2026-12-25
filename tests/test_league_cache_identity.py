@@ -53,12 +53,19 @@ def _roster_for(tag: str) -> tuple[list[str], int]:
 def test_a_recycled_address_never_serves_another_leagues_roster():
     """The regression, at the scale that exposed it."""
     wrong = []
-    for i in range(150):
-        tag = f"P{i}"
-        names, _ = _roster_for(tag)
-        if names != [tag]:
-            wrong.append((i, tag, names))
-        gc.collect()
+    # Each collect() would otherwise walk every object the rest of the suite
+    # has loaded (28 s in a full run). Only this test's leagues matter here.
+    gc.collect()
+    gc.freeze()
+    try:
+        for i in range(150):
+            tag = f"P{i}"
+            names, _ = _roster_for(tag)
+            if names != [tag]:
+                wrong.append((i, tag, names))
+            gc.collect()
+    finally:
+        gc.unfreeze()
     assert not wrong, (
         f"{len(wrong)} of 150 calls returned another league's roster — the "
         f"id() cache key was recycled. First: {wrong[:3]}"
