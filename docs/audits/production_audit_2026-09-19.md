@@ -202,7 +202,8 @@ Ranked by decision impact. None needs a network to reproduce unless marked.
 - O11 `PUBLISH_GATED` gates on the model rebuild only; a stale il-fix, FG,
   team-override or park cache still publishes under a fresh "Generated"
   stamp; matchup.html has no "data through" stamp (index.html does).
-- O12 `mlb_stats.predict_rotation_starts` marks a team-date "taken" only by
+- O12 (**FIXED 2026-12-25**, any announced starter closes the game, also in
+  `sp_bench_mc`) `mlb_stats.predict_rotation_starts` marks a team-date "taken" only by
   ROSTERED confirmed probables, so a prediction can land on a game already
   assigned to an unrostered starter.
 - O13 `punt_detector.py` hardcodes 6/8/10 thresholds; `build_period_xfp_board`
