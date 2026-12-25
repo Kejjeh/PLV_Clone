@@ -163,7 +163,7 @@ def test_fg_alignment_flags_null_or_duplicate_ids():
 
 
 # ---------------------------------------------------------------- feature availability
-def test_feature_availability_table_matches_synthetic_panel():
+def test_feature_availability_table_matches_synthetic_panel(thin_ridge_grid):
     import xfp_v7_pipeline as v7
     import xfp_v8_pipeline as v8
     d = v8.derive_v8_features(v7.add_ip_resid_lag(v7.derive_features(make_panel())))

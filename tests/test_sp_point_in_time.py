@@ -12,6 +12,7 @@ import xfp_v8_pipeline as v8
 from sp_xfp_panel import make_panel
 
 warnings.filterwarnings('ignore')
+pytestmark = pytest.mark.usefixtures('thin_ridge_grid')
 V85 = ['avg_velo', 'zone_pct', 'o_swing_pct', 'swstr_pct', 'c_plus_swstr', 'xwoba_per_pa',
        'z_swing_pct', 'xwoba_x_swstr', 'ip_resid_lag1', 'k_pct_lag1', 'pitch_entropy', 'bb_pfxz']
 

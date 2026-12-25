@@ -8,9 +8,47 @@ and scoring logic without requiring real Statcast data.
 
 from __future__ import annotations
 
+import socket
+
 import numpy as np
 import pandas as pd
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _no_internet():
+    """Tests are offline: a result must not depend on whether a site answers.
+
+    Loopback stays open (Windows event loops need it), so a local proxy is
+    unset as well. Uses its own MonkeyPatch: sharing the test's fixture would
+    keep the test's patches alive until after other fixtures tear down.
+    """
+    real = socket.getaddrinfo
+
+    def local_only(host, *args, **kwargs):
+        if host in (None, "", "localhost", "127.0.0.1", "::1"):
+            return real(host, *args, **kwargs)
+        raise socket.gaierror(f"tests are offline: {host}")
+
+    with pytest.MonkeyPatch.context() as patch:
+        for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+            patch.delenv(name, raising=False)
+            patch.delenv(name.lower(), raising=False)
+        patch.setattr(socket, "getaddrinfo", local_only)
+        yield
+
+
+@pytest.fixture
+def thin_ridge_grid(monkeypatch):
+    """Fit 8 ridge penalties per model instead of 80.
+
+    For tests of WHICH ROWS a fit may see. That does not depend on how finely
+    the penalty is searched, and the full grid took most of their time.
+    """
+    import sklearn.linear_model as lm
+    real = lm.RidgeCV
+    monkeypatch.setattr(lm, "RidgeCV",
+                        lambda alphas, **kwargs: real(alphas=alphas[::10], **kwargs))
 
 
 N_PITCHES = 200
