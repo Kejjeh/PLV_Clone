@@ -128,6 +128,13 @@ def test_every_self_hosted_step_enters_the_working_tree_first(name):
 
 
 @pytest.mark.parametrize("name", SELF_HOSTED)
+def test_no_workflow_names_a_fixed_user_folder(name):
+    """Covers what the step test cannot see: upload paths, env values, comments."""
+    text = (WORKFLOW_DIR / name).read_text(encoding="utf-8")
+    assert "Users\\" not in text and "Users/" not in text
+
+
+@pytest.mark.parametrize("name", SELF_HOSTED)
 def test_the_first_self_hosted_step_masks_the_profile_folder(name):
     first = _powershell_steps(_load(name))[0][2]
     assert '"::add-mask::$(Split-Path -Leaf $env:USERPROFILE)"' in first

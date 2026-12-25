@@ -23,7 +23,8 @@ from plv_clone.league_state import LeagueState
 from plv_clone.utils.name_match import resolve_batter_id, KNOWN_COLLISIONS, _normalize
 
 REPO = Path(__file__).resolve().parents[1]
-# When run from worktree, prefer the main repo data dir
+# This checkout's own data. The statcast parquet files are git-ignored, so run
+# it from the main checkout, not from a worktree.
 MAIN_REPO = _MAIN_REPO_ROOT
 CACHE_DIR = MAIN_REPO / "data/research/xfp_cache"
 OUT_PATH = MAIN_REPO / "data/research/career_form_rank_2026-05-24.md"

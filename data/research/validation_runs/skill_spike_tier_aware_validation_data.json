@@ -1,5 +1,5 @@
 {
-  "pre_registration_path": "%USERPROFILE%\\plv_clone\\data\\research\\validation_runs\\skill_spike_tier_aware_2026-06-03.md",
+  "pre_registration_path": "data/research/validation_runs/skill_spike_tier_aware_2026-06-03.md",
   "ace_window_choice": 5,
   "ace_calib_3g_edge": 2.286732439077527,
   "ace_calib_5g_edge": 9.121713942176314,

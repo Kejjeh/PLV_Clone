@@ -196,6 +196,27 @@ def test_no_module_outside_the_allowlist_embeds_an_absolute_machine_path():
     )
 
 
+USER_FOLDER_RE = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+\w")
+
+
+def test_no_python_file_names_a_windows_user_folder():
+    """The scan above leaves out the one-off and research trees, because they are
+    not run every day. A fixed user folder is never right in any of them."""
+    hits = [
+        f"{f.relative_to(REPO_ROOT).as_posix()}:{i}"
+        for f in _python_files() if "tests" not in f.parts
+        for i, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1)
+        if USER_FOLDER_RE.search(line)
+    ]
+    assert not hits, "a fixed user folder in: " + ", ".join(hits)
+
+
+def test_the_user_folder_detector_fires():
+    assert USER_FOLDER_RE.search(r"ROOT = r'c:\Users\someone\x'")
+    assert USER_FOLDER_RE.search("ROOT = 'C:/Users/someone/x'")
+    assert not USER_FOLDER_RE.search("ROOT = Path.home() / 'x'")
+
+
 def test_the_absolute_path_ratchet_only_moves_down():
     """The allowlist is per-FILE; the total catches a literal inside a listed one."""
     total = sum(absolute_path_literals(_scanned_modules()).values())
