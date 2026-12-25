@@ -109,7 +109,7 @@ always verify via `league.teams` roster scan (Sheehan error, 2026-05-25).
 
 ```python
 import sys
-sys.path.insert(0, r'%USERPROFILE%\plv_clone')
+sys.path.insert(0, '.')  # run from the repo root
 from app.espn_connector import _get_league
 import unicodedata, re
 
@@ -155,9 +155,8 @@ pitchers.
 ```python
 import duckdb
 import pandas as pd
-from pathlib import Path
 
-REPO = Path(r'%USERPROFILE%\plv_clone')
+from plv_clone.paths import ROOT as REPO
 PARQ = (REPO / 'data/research/xfp_cache/statcast_2026.parquet').as_posix()
 rp3 = pd.read_csv(REPO / 'data/outputs/xfp_rp3_projections.csv')
 
@@ -510,9 +509,8 @@ Signal H would have caught this.
 from app.espn_connector import get_my_roster_with_injuries, _get_league
 import duckdb
 import pandas as pd
-from pathlib import Path
 
-REPO = Path(r'%USERPROFILE%\plv_clone')
+from plv_clone.paths import ROOT as REPO
 PARQ = (REPO / 'data/research/xfp_cache/statcast_2026.parquet').as_posix()
 rp3 = pd.read_csv(REPO / 'data/outputs/xfp_rp3_projections.csv')
 
@@ -637,9 +635,8 @@ from app.espn_connector import get_my_roster_with_injuries, _get_league
 from plv_clone.utils.name_match import lookup_batter_id_cached, fuzzy_match_name
 import duckdb
 import pandas as pd
-from pathlib import Path
 
-REPO = Path(r'%USERPROFILE%\plv_clone')
+from plv_clone.paths import ROOT as REPO
 PARQ = (REPO / 'data/research/xfp_cache/statcast_2026.parquet').as_posix()
 rh3 = pd.read_csv(REPO / 'data/outputs/xfp_rh3_projections.csv')
 

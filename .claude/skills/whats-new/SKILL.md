@@ -7,7 +7,7 @@ description: Delta briefing of everything notable since the user's LAST LOOK —
 
 ## What this is
 
-the owner opens most sessions with "bring in everything through yesterday — what's
+The owner opens most sessions with "bring in everything through yesterday — what's
 new, any standouts?". This engine answers that in one pass: a compact
 sectioned briefing of everything that changed since `last_seen`, joined from
 stores the nightly refresh already writes. **No model math, no

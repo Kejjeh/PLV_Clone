@@ -33,11 +33,11 @@ Recurring rediscoveries that cost agents 3-5 tool calls each. Start here:
    in one script. Reserve agent fan-out for genuine broad FA-pool scans.
 6. **`sp_bench_mc.py`** imports `fetch_schedules_by_team(team_ids, start, end)`
    (batch) from `build_matchup_dashboard`; keep in sync if that module refactors.
-7. **BE slot = active for Josh.** He manages lineup daily — every healthy bench
+7. **BE slot = active for the owner.** He manages lineup daily — every healthy bench
    player gets activated before lock. **Only `IL`/`IR` slots and `injuryStatus`
    in `IL_INJURY_STATES` / `DAY_TO_DAY` zero a player.** `INACTIVE_LINEUP_SLOTS`
    in `build_matchup_dashboard.py` intentionally excludes `BE`/`BENCH`/`BN`.
-   Never tell Josh a bench player "won't score" — the slot doesn't matter, health
+   Never tell the owner a bench player "won't score" — the slot doesn't matter, health
    does. Canonical fix 2026-06-15.
 8. **Never bucket pitchers by ESPN `.position` tag alone.** ESPN can mislabel
    dual-eligible pitchers (canonical: Detmers 2026 — `position='RP'` but
@@ -193,7 +193,7 @@ Recurring rediscoveries that cost agents 3-5 tool calls each. Start here:
 16. **A TBD probable is not a no-start — read the rotation ORDER
     (2026-08-28).**
 
-**Cost a wrong recommendation on 2026-08-28.** Josh's ESPN app showed a PP
+**Cost a wrong recommendation on 2026-08-28.** The owner's ESPN app showed a PP
 (probable-pitcher) badge on Tyler Glasnow for 8/30. The MLB Stats API
 `schedule` endpoint hydrated with `probablePitcher` returned NO Glasnow for
 8/29-8/31, and I read that absence as evidence he wasn't pitching. He was.
@@ -222,7 +222,7 @@ For a specific date, read the order.
 **Consequence, and why it matters beyond one start.** The leverage engine
 assigns no event to an unannounced start, so an arm mid-cycle looks like he
 has ZERO starts left. That silently corrupts two things at once:
-  * the SP-cap count — Josh looked like 9/10 with a spare slot when he was
+  * the SP-cap count — the owner looked like 9/10 with a spare slot when he was
     actually 10/10, exactly full; and
   * the optimizer's drop side — `ADD x / DROP Tyler Glasnow` scored +8.8pp
     purely because the engine credited Glasnow with nothing to lose.

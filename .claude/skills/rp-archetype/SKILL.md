@@ -140,8 +140,7 @@ Example: `/rp-archetype Mason Miller`
 
 ```python
 import pandas as pd, json
-from pathlib import Path
-REPO = Path(r'%USERPROFILE%\plv_clone')
+from plv_clone.paths import ROOT as REPO
 
 master = pd.read_csv(REPO / 'data/research/rp_ratings_master.csv')
 careers = pd.read_parquet(REPO / 'data/research/rp_archetype_career_panel.parquet')
