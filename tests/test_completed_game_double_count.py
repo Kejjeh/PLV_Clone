@@ -5,7 +5,7 @@ ESPN score ALREADY contains what today's finished games produced. Projecting
 them again counts them twice — realized points land in the WTD score AND in the
 "remaining" projection.
 
-Found 2026-08-29 (period 21, elimination round): four of Josh's hitters had
+Found 2026-08-29 (period 21, elimination round): four of the owner's hitters had
 completed Saturday games being re-projected on top of a live score that already
 included them, inflating P(win). The split-doubleheader case is the sharp edge —
 NYY game 1 was Final while game 2 had not started, so a (team, date) key cannot

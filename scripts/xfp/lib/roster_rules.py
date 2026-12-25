@@ -10,7 +10,7 @@ The rules encoded here are league constants, not preferences, with one exception
 that is a standing owner rule and is marked as such.
 
   * 29 roster spots = 13 active hitters + 9 active pitchers + 4 bench + 3 IL.
-  * BE counts as ACTIVE for scoring (gotcha #7 — Josh manages the lineup daily,
+  * BE counts as ACTIVE for scoring (gotcha #7 — the owner manages the lineup daily,
     so every healthy bench player gets activated before lock). A swap therefore
     does not need to land in a specific slot; it needs the roster to stay
     fillable.
@@ -18,7 +18,7 @@ that is a standing owner rule and is marked as such.
     never propose an RP drop to absorb an SP return or free a spot. An RP may
     only be dropped for an RP. This is the one rule here that is a preference
     rather than a league constraint, and it is enforced anyway because violating
-    it produces advice Josh will not take.
+    it produces advice the owner will not take.
   * Positional coverage: you cannot drop the last player able to fill a required
     slot (the catcher case is the one that actually bites).
   * SP starts are capped per PERIOD, not per week, and the cap is period-aware
@@ -151,7 +151,7 @@ def lineup_capacity_problem(*, n_hitters_after: int, hitter_games_after: float,
 
     This guards a real limitation of the Monte-Carlo engine. ``_classify`` counts
     every non-IL player at their team's full remaining game count, because BE
-    counts as active for Josh (gotcha #7 — he rotates the bench in daily). That
+    counts as active for the owner (gotcha #7 — he rotates the bench in daily). That
     is a good approximation while total desired hitter-games fit inside the
     available lineup slots. It stops being one the moment they don't:
 

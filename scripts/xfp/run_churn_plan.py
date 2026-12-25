@@ -185,7 +185,7 @@ def _rp_floor_guard(moves: list[dict]) -> None:
     if dropped_rp and len(added_rp) < len(dropped_rp):
         raise SystemExit(
             f"REFUSED: plan drops RP(s) {dropped_rp} without matching RP add(s) — "
-            f"Josh's standing rule: 4 true RPs is a FLOOR; RP drops are only "
+            f"the owner's standing rule: 4 true RPs is a FLOOR; RP drops are only "
             f"RP-for-RP upgrades (CLAUDE.md 2026-07-18).")
 
 

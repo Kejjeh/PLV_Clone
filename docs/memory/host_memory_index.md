@@ -1,8 +1,8 @@
-# Josh's host memory dir — index (full text)
+# The owner's host memory dir — index (full text)
 
 <!-- Extracted VERBATIM from CLAUDE.md on 2026-08-28 (issue #46). This
 indexes `~/.claude/projects/c--Users-Joshua-plv-clone/memory/`, a WINDOWS
-path on Josh's host that is NOT reachable from the Linux containers these
+path on the owner's host that is NOT reachable from the Linux containers these
 sessions run in. Cite these files; don't try to read them. New detail goes
 in docs/memory/ instead, which every platform can reach. -->
 

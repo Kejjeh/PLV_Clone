@@ -3,7 +3,7 @@
 The optimizer searches thousands of permutations and will find and exploit any
 gap in these rules, so each one is pinned. The 4-RP floor in particular is a
 STANDING OWNER RULE (2026-07-18), not a league constraint: violating it produces
-advice Josh will not take, which is worse than producing none.
+advice the owner will not take, which is worse than producing none.
 """
 from __future__ import annotations
 

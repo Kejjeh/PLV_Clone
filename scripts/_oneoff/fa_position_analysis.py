@@ -118,7 +118,7 @@ IL_STATES  = frozenset({"TEN_DAY_DL", "FIFTEEN_DAY_DL", "SIXTY_DAY_DL",
 
 def avail_tag(row):
     """Return availability marker based only on IL slot + injury status.
-    BE/BENCH/BN = active (Josh manages lineup daily). Empty string = fully active."""
+    BE/BENCH/BN = active (the owner manages lineup daily). Empty string = fully active."""
     slot   = row.get("lineup_slot", "")
     status = row.get("injury_status", "")
     if slot in IL_SLOTS or status in IL_STATES:

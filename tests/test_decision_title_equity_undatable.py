@@ -10,7 +10,7 @@ banner reading ``[FRESH]``.
 
 Not reachable from the repo's own producer today — ``run_season_sim.py`` always
 writes ``period`` — so this closes a contract hole rather than fixing a number
-Josh is currently being shown. The weight itself is unchanged and still
+the owner is currently being shown. The weight itself is unchanged and still
 displayed (degrade rather than refuse); only the LABEL moves.
 
 Rule 13: display-only. ``annotate`` still does not re-sort.

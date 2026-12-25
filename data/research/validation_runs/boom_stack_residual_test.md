@@ -141,13 +141,13 @@ To make this hypothesis testable honestly:
 
 ## Files inspected
 
-- `c:/Users/Joshua/plv_clone/data/outputs/predictions_history.csv`
-- `c:/Users/Joshua/plv_clone/scripts/xfp/build_synthetic_calibration_panel.py`
-- `c:/Users/Joshua/plv_clone/scripts/xfp/lib/boom_stack.py`
-- `c:/Users/Joshua/plv_clone/scripts/xfp/lib/hitter_boom_stack.py`
-- `c:/Users/Joshua/plv_clone/data/research/hitter_ratings_master.csv`
-- `c:/Users/Joshua/plv_clone/data/research/sp_ratings_master.csv`
-- `c:/Users/Joshua/plv_clone/data/research/xfp_cache/` (statcast +
+- `%USERPROFILE%/plv_clone/data/outputs/predictions_history.csv`
+- `%USERPROFILE%/plv_clone/scripts/xfp/build_synthetic_calibration_panel.py`
+- `%USERPROFILE%/plv_clone/scripts/xfp/lib/boom_stack.py`
+- `%USERPROFILE%/plv_clone/scripts/xfp/lib/hitter_boom_stack.py`
+- `%USERPROFILE%/plv_clone/data/research/hitter_ratings_master.csv`
+- `%USERPROFILE%/plv_clone/data/research/sp_ratings_master.csv`
+- `%USERPROFILE%/plv_clone/data/research/xfp_cache/` (statcast +
   ancillary feature stores)
 
 No regression was fit. No proxy `boom_stack` was constructed. Reporting

@@ -382,7 +382,7 @@ def test_fetch_week_probables_never_predicts_two_starters_into_one_team_game():
 def test_second_same_team_arm_slides_to_the_next_open_game_not_dropped():
     """The team-game uniqueness rule must RELOCATE the loser, not delete him.
 
-    Canonical 2026-08-03: Josh owned two Rays starters (Jax, Rasmussen) and TB
+    Canonical 2026-08-03: the owner owned two Rays starters (Jax, Rasmussen) and TB
     had three unannounced games (8/7-8/9). Both arms' gaps landed on 8/7; Jax
     won the slot and Rasmussen was dropped ENTIRELY, even though 8/8 and 8/9
     sat open. That cost a real start — the week read 9 of 10 cap when it was

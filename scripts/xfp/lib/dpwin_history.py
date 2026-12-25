@@ -11,7 +11,7 @@ unanswerable, and it is exactly the question the decision ledger needs to ask:
 
 Without an at-the-time record there is no counterfactual to settle against. So
 this store keeps **every evaluated candidate move**, not just the chosen one: the
-rejected surface IS the counterfactual. A row is written whether or not Josh acts
+rejected surface IS the counterfactual. A row is written whether or not the owner acts
 on it.
 
 It is deliberately append-only and idempotent on

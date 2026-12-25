@@ -150,7 +150,7 @@ def test_off_surface_player_buckets_via_projection_map_membership(tmp_path, monk
 
 def test_move_attributes_only_to_a_run_generated_before_it(tmp_path):
     """With runs at 00:30 and 10:42 and a 09:00 transaction, attribution goes
-    to the 00:30 run — the 10:42 surface did not exist when Josh clicked."""
+    to the 00:30 run — the 10:42 surface did not exist when the owner clicked."""
     today = date.today().isoformat()
     run_early = f"{today}T003000_7"
     run_late = f"{today}T104200_7"

@@ -3,7 +3,7 @@
 WHY THIS EXISTS
 The volume model (xfp_volume_pipeline) already accounts for playing-time
 change — it reads pa_last21, lineup_spot_to and the IL features. What did NOT
-exist was anything that TELLS Josh when a role moves: /volume-watch is
+exist was anything that TELLS the owner when a role moves: /volume-watch is
 on-demand, so a Matt-Chapman-shaped collapse (pa_last21 = 0 while naive season
 pace still says 3.20 PA/team-game) sat unflagged until someone thought to look.
 
@@ -12,7 +12,7 @@ The obvious trigger — `proj_ros_pa_per_teamgame - naive_pace` — is WRONG as 
 role-loss detector. That model gap carries league-wide shrinkage toward the
 mean (2026-08-01: mean -0.109, SD 0.604), so on any given night EVERY hitter
 on a roster shows a negative gap and the alert is pure noise. The 2026-08-01
-board showed all 12 of Josh's healthy hitters as "faders" at the 74th-97th
+board showed all 12 of the owner's healthy hitters as "faders" at the 74th-97th
 volume percentile — none of them had actually lost playing time.
 
 So role-LOSS keys on RECENT vs SEASON pace (pa_last21 / team games in that
@@ -45,7 +45,7 @@ def test_recent_pace_returns_none_when_team_games_unknown_or_zero():
 
     Dividing by it would render the entire league as a role-loss alert on any
     night the schedule join breaks — the single most dangerous failure mode
-    for a step that emails Josh.
+    for a step that emails the owner.
     """
     assert recent_pace(0, 0) is None
     assert recent_pace(40, None) is None
@@ -115,7 +115,7 @@ def test_real_near_miss_bellinger_shape_does_fire():
 
 def test_healthy_everyday_regulars_stay_silent_at_the_calibrated_gate():
     """The other half of the calibration. These are live 2026-08-01 rows for
-    Josh's actual everyday bats; all sit at ~0.95-1.00 of season pace, far
+    the owner's actual everyday bats; all sit at ~0.95-1.00 of season pace, far
     from the 0.75 gate. If a future loosening starts firing on these, the
     alert has become noise and this test fails first.
     """

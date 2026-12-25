@@ -19,7 +19,7 @@ the gitignored local `.env`; `espn_api`/pandas also not installed there). Run th
 **local** Claude Code session on this same branch (`claude/sp-roundups-roster-updates-zpc2td`),
 which has creds + deps, to reconcile the live roster and finalize the moves.
 
-## Roster deltas confirmed by Josh (2026-07-16) — supersede the 7/8 audit
+## Roster deltas confirmed by the owner (2026-07-16) — supersede the 7/8 audit
 - ❌ **Carlos Rodón — DROPPED.** He is NOT on the roster and is NOT an IL returner for us.
   (Kill the stale "Rodón returns 7/19" note everywhere — it came from the 7/8 audit.)
 - ✅ **Troy Melton (DET) — ADDED.** Now MINE, not FA. Executed as (best understanding)

@@ -1,6 +1,6 @@
 """Tests for scripts/xfp/build_monday_brief — the headless Monday brief composer.
 
-The brief is the thing Josh reads before touching the roster, so the failure mode
+The brief is the thing the owner reads before touching the roster, so the failure mode
 that matters is not "it crashed" — it is "it printed a confident-looking page
 that quietly omitted a check". Every test here defends against that:
 

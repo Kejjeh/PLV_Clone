@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "xfp
 
 from lib.playoff_reach import reach_probabilities  # noqa: E402
 
-# Live 2026 shape: 6 playoff teams, rounds at periods 21/22/23, Josh never a
+# Live 2026 shape: 6 playoff teams, rounds at periods 21/22/23, the owner never a
 # top-2 seed (seed_dist_miss_then_1toN = [miss, s1..s6]).
 LIVE = {"period": 19, "playoff_teams": 6, "reg_season_end": 20,
         "playoff_rounds": [[21, 1], [22, 2], [23, 2]],

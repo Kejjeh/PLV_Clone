@@ -31,7 +31,7 @@ in-panel-window adds and re-pre-registers** — that is this document.
 - In-window raw count checked before design freeze: **61 adds** (≥40
   powered threshold). Per-team: NYL 17, LNB 12, Frendy 8, Solomon 8,
   2015 6, EdwinDiaz 6, Boone 4, TreasureIsland 0.
-- Josh's own team (New York Ligers) is INCLUDED in the training pool for
+- The owner's own team (New York Ligers) is INCLUDED in the training pool for
   power; pooled-excluding-NYL reported as a sensitivity (deploy use case
   is opponents).
 - Player resolution: `mlbam_id` from the ledger when present (59%
@@ -133,7 +133,7 @@ in-panel-window adds and re-pre-registers** — that is this document.
 | v1 (hardcoded profiles) | **3/17 (17.6%)** | 4/17 (23.5%) | 95 | 5/39 (12.8%) |
 | v2 (panel refit)        | **10/17 (58.8%)** | 11/17 (64.7%) | 8 | 12/39 (30.8%) |
 
-Sensitivity excluding Josh's own team (deploy use case = opponents):
+Sensitivity excluding the owner's own team (deploy use case = opponents):
 v2 **7/12 (58.3%)** vs v1 **2/12 (16.7%)**.
 
 Per-team TEST (Rule 5: every team is below n=5 except NYL/LNB at exactly

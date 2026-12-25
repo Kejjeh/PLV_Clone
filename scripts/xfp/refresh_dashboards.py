@@ -1002,7 +1002,7 @@ def main():
     # 4.945. Playing-time alerts off the volume models. The models themselves
     # already ACCOUNT for role change (pa_last21 / lineup_spot_to / the IL
     # features are all in VOLUME_FEATS) — what was missing was anything that
-    # TELLS Josh. /volume-watch is on-demand, so 2026-08-01 found Matt Chapman
+    # TELLS the owner. /volume-watch is on-demand, so 2026-08-01 found Matt Chapman
     # at ZERO PA in 21 days while rh3's naive expected_pa_remaining still
     # projected him a full-time 3.20 PA/team-game, and nothing had said a word.
     # Runs after 4.91 (needs the volume CSV) and after 4.94 so the day's

@@ -517,7 +517,7 @@ INBOX_MD = Path(r"C:\Users\Joshua\Obsidian\Brain\inbox.md")
 
 
 def sec_inbox(last_seen) -> None:
-    """Josh's Obsidian capture note (vault trial 2026-07-20). Fail-soft view:
+    """The owner's Obsidian capture note (vault trial 2026-07-20). Fail-soft view:
     prints the inbox body when the file changed since last_seen (else a quiet
     'unchanged' line). The CALLER (Claude, in /whats-new or /daily-rhythm)
     triages items — vetoes -> decision-gates, lessons -> rules, questions ->

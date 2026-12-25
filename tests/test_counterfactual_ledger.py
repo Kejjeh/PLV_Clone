@@ -340,7 +340,7 @@ def _hist_row(run_id, snapshot, name, mlbam, bucket, dpwin):
 
 def test_reconciler_attributes_a_move_and_picks_the_passed_on_alternative(tmp_path):
     """The happy path: an executed add joins the surface that preceded it, and the
-    counterfactual is the best candidate Josh did NOT take."""
+    counterfactual is the best candidate the owner did NOT take."""
     import reconcile_decisions as RD
 
     hist = pd.DataFrame([

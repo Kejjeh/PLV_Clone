@@ -14,7 +14,7 @@ WHY ROLE-LOSS DOES NOT USE THE MODEL GAP
 The tempting trigger is `proj_ros_pa_per_teamgame - naive_pace`. It is wrong.
 That gap carries league-wide shrinkage toward the mean (measured 2026-08-01:
 mean -0.109, SD 0.604 across 792 rows), so on a normal night EVERY hitter on a
-roster shows a negative gap. The same day's board listed all 12 of Josh's
+roster shows a negative gap. The same day's board listed all 12 of the owner's
 healthy hitters as "faders" while they sat at the 74th-97th volume percentile
 and none had lost a start. Keying on that would make the alert pure noise, and
 a noisy alert is worse than none — it trains you to ignore the line.

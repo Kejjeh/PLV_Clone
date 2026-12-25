@@ -9,7 +9,7 @@ a stated claim about the future, with a number and a deadline attached,
 recorded BEFORE the outcome is known.
 
 The 2026-08-05 season review found the gap concretely. Ten swaps had resolved
-in four months, and neither Josh nor Claude could say who had been right about
+in four months, and neither the owner nor Claude could say who had been right about
 anything, because no claim had ever been written down in a form that could be
 wrong. A verdict of "BUY" is not falsifiable. "Grisham scores at least 15 more
 FP than Duran over the next 21 days" is.

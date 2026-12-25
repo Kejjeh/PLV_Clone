@@ -2,7 +2,7 @@
 """Log a falsifiable prediction at the moment advice is given.
 
 This is the missing half of the decision ledger. The optimizer records what
-Josh CHOSE; this records what Claude CLAIMED, with a number and a deadline, so
+the owner CHOSE; this records what Claude CLAIMED, with a number and a deadline, so
 that six weeks later the scorecard can say who was right instead of telling
 another story about it.
 

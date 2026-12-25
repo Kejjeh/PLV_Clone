@@ -5,7 +5,7 @@ then this.
 
 ## OFFSEASON — wound down 2026-09-01
 
-The 2026 season is over (Josh lost in the playoffs). Wind-down actions
+The 2026 season is over (the owner lost in the playoffs). Wind-down actions
 taken, all reversible:
 
 - All 5 GitHub Actions workflows disabled via `gh workflow disable`
@@ -140,8 +140,8 @@ build. Restart checklist below is unchanged.
 - **`requirements.lock` is a whole-machine pip freeze**, not this project's
   closure (pins alpaca-py, backtrader, openai… from unrelated work). Fresh
   machines should prefer `pip install -e ".[dev]"`. Repro: read the lock.
-- **91 files hardcode `c:/Users/Joshua/...` roots** (e.g.
-  `scripts/xfp/validate_sustainability.py:25`). Fine on Josh's PC (all
+- **91 files hardcode an absolute Windows path as the root** (e.g.
+  `scripts/xfp/validate_sustainability.py:25`). Fine on the owner's PC (all
   automation is self-hosted there); breaks anywhere else.
   `plv_clone.paths.ROOT` is the fix; migrate only files you touch anyway.
 - **Duplicate bare `_get_league`** in
@@ -183,7 +183,7 @@ build. Restart checklist below is unchanged.
 5. **DONE 2026-12-25** — *`xfp_h2_lock.py` `approx_games=35` freeze*: the
    page now computes PA Prem from the volume file's PA per club game.
 
-## Open questions (for Josh)
+## Open questions (for the owner)
 
 1. **CLAUDE.md compression trade-off**: the handoff pass compressed CLAUDE.md
    320 → 146 lines, keeping all 34 numbered rules verbatim-in-spirit but one
