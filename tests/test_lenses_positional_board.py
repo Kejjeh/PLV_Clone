@@ -47,10 +47,11 @@ finally:
 
 from plv_clone.cap_math import STARTS_PER_SP_PER_WEEK as SPW  # noqa: E402
 
-# The season window the rest of the repo already uses (build_xfp_boards.py,
-# run_consensus_diff.py). Restated here so the spec owns its own calendar.
-SEASON_END = date(2026, 9, 20)
-PLAYOFF_START = date(2026, 8, 17)
+from plv_clone.season_calendar import fantasy_calendar  # noqa: E402
+
+# The dates themselves are pinned in tests/test_season_calendar.py.
+PLAYOFF_START, SEASON_END = fantasy_calendar()
+YEAR = SEASON_END.year
 _RATE = SPW / 7.0
 
 
@@ -82,7 +83,7 @@ def test_the_board_horizon_tracks_the_calendar_not_a_frozen_june_date():
         _playoff_days(today) / max(1, _days_left(today)), abs=0.01), (
         "PLYO scales hitters and RPs too — a frozen 6/20 mis-states all three buckets")
 
-    july, sept = date(2026, 7, 1), date(2026, 9, 1)
+    july, sept = date(YEAR, 7, 1), date(YEAR, 9, 1)
     assert rpb.sp_starts_remaining(july) > rpb.sp_starts_remaining(sept) > 0, (
         "the same per-start projection must not report the same RoS total in "
         "July and in September")
@@ -95,5 +96,5 @@ def test_the_playoff_share_is_whole_once_the_playoff_window_opens():
     assert rpb.playoff_share(inside) == pytest.approx(1.0)
     assert rpb.playoff_share(PLAYOFF_START) == pytest.approx(1.0)
 
-    before = date(2026, 7, 1)
+    before = date(YEAR, 7, 1)
     assert 0.0 < rpb.playoff_share(before) < 1.0

@@ -39,6 +39,25 @@ def _no_internet():
 
 
 @pytest.fixture
+def all_star_2026(monkeypatch):
+    """Use the 2026 All-Star block whatever the current season is.
+
+    For tests that read a 2026 date or period 15. The dicts are edited in place
+    because other modules hold a reference to them.
+    """
+    from plv_clone import cap_math
+    for live, by_season in (
+        (cap_math.PERIOD_CAP_OVERRIDES, cap_math._CAP_OVERRIDES_BY_SEASON),
+        (cap_math.PERIOD_WINDOW_OVERRIDES, cap_math._WINDOW_OVERRIDES_BY_SEASON),
+    ):
+        recorded = dict(by_season[2026])
+        for period in list(live):
+            monkeypatch.delitem(live, period)
+        for period, value in recorded.items():
+            monkeypatch.setitem(live, period, value)
+
+
+@pytest.fixture
 def thin_ridge_grid(monkeypatch):
     """Fit 8 ridge penalties per model instead of 80.
 

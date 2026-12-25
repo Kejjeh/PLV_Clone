@@ -19,6 +19,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "xfp"))
@@ -26,6 +28,8 @@ sys.path.insert(0, str(ROOT / "scripts" / "xfp"))
 from scripts.xfp.lib.period_meta import (  # noqa: E402
     resolve_period_meta, resolve_current_period_meta, espn_period_meta,
 )
+
+pytestmark = pytest.mark.usefixtures("all_star_2026")
 
 
 class _FakeSettings:
