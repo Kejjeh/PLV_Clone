@@ -26,6 +26,7 @@ def _warn(section, exc):
 
 ROOT = Path(__file__).resolve().parents[3]
 C = ROOT / 'data' / 'research' / 'xfp_cache'
+OUT = ROOT / 'data' / 'outputs'
 PA_EVENTS = {'single','double','triple','home_run','strikeout','strikeout_double_play',
              'walk','intent_walk','hit_by_pitch','field_out','force_out',
              'grounded_into_double_play','double_play','triple_play','fielders_choice',
@@ -233,6 +234,30 @@ def pitcher_trend_table(cur: int = SEASON_YEAR, base: int = SEASON_YEAR - 1) -> 
     return t
 
 
+def _watch_files() -> list[Path]:
+    return [OUT / f'trend_watch_{kind}.csv' for kind in ('hitters', 'pitchers', 'levels')]
+
+
+def save_watch_tables() -> None:
+    """Write the three tables trend_line reads, for builds with no statcast
+    cache (the hourly cloud matchup page has only committed files)."""
+    tables = hitter_trend_table(), pitcher_trend_table(), hitter_level_table()
+    for table, path in zip(tables, _watch_files()):
+        table.to_csv(path, index_label='mlbam_id')
+
+
+def watch_tables() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """(hitter trends, pitcher trends, hitter levels): computed from the
+    statcast cache, or the saved copies when this machine has no cache."""
+    try:
+        return hitter_trend_table(), pitcher_trend_table(), hitter_level_table()
+    except FileNotFoundError:
+        files = _watch_files()
+        if not all(path.exists() for path in files):
+            raise
+        return tuple(pd.read_csv(path, index_col='mlbam_id') for path in files)
+
+
 def _confirm_phrase(prim: int, conf_good: int, metric: str) -> str:
     """Sign-aware confirmation. prim = +1 riser / -1 decliner. conf_good = +1 if
     the confirmation metric moved the GOOD way, -1 the bad way, 0 flat."""
@@ -327,3 +352,7 @@ def trend_line(name, *, team=None, position=None, role=None, hit_tbl=None, pit_t
         # no YoY baseline (rookie / thin prior year) — fall back to a level read
         tag, _ = level_for_mlbam(pid, lvl_tbl=lvl_tbl)
     return tag
+
+
+if __name__ == '__main__':
+    save_watch_tables()

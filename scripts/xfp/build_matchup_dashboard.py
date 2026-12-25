@@ -1965,16 +1965,16 @@ def render_trend_watch(my_lineup):
     never a publish-gating error marker) so it can't break the build. Engine + validation:
     scripts/xfp/lib/trend_signal.py, early_season_bat_speed_2026-06-16.md."""
     try:
-        from scripts.xfp.lib.trend_signal import (trend_line, hitter_trend_table,
-                                                  pitcher_trend_table)
-        ht, pt = hitter_trend_table(), pitcher_trend_table()
+        from scripts.xfp.lib.trend_signal import trend_line, watch_tables
+        ht, pt, lt = watch_tables()
         risers, decliners = [], []
         for p in my_lineup:
             role = detect_pitcher_role(p)
             is_p = role in ('SP', 'RP')
             tag = trend_line(p.name, team=getattr(p, 'proTeam', None),
                              position=getattr(p, 'position', None),
-                             role=role if is_p else None, hit_tbl=ht, pit_tbl=pt)
+                             role=role if is_p else None, hit_tbl=ht, pit_tbl=pt,
+                             lvl_tbl=lt)
             if not tag:
                 continue
             if tag.startswith('\U0001f53a'):
