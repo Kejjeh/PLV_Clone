@@ -403,6 +403,13 @@ def main():
         'python -X utf8 scripts/xfp/research/early_season_trending_2026.py',
         timeout=300)
 
+    # 1.975. Save the matchup page's Physical Trend Watch tables. The hourly
+    # cloud build has no statcast cache, so it reads these committed copies
+    # (issue #100). Fail-soft, display only.
+    run('1.975. Save Physical Trend Watch tables for the cloud build',
+        'python -X utf8 scripts/xfp/lib/trend_signal.py',
+        timeout=300)
+
     # 1.98. RETIRED 2026-09-01 (ADR-0009 addendum). This slot ran the weekly
     # stamp-gated `plv update` — the dormant PLV chain — solely to keep
     # master_hitter_{year}.csv's positions fresh for rh3/h2. Positions now
