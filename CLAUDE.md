@@ -6,6 +6,7 @@ system is the xFP layer (`src/plv_clone/` package + `scripts/xfp/` engines);
 the repo's namesake PLV/Process+ clone is **dormant** (ADR-0009). State:
 **OFFSEASON** — 2026 season ended 2026-09-01 (playoff loss); all scheduled
 workflows disabled. Restart checklist: HANDOFF.md.
+Principles: `docs/PRODUCT.md` · `docs/DESIGN.md` · `docs/SECURITY.md`; past mistakes: `docs/memory/lessons.md`.
 Orientation: `docs/ARCHITECTURE.md` (map) · `docs/DECISIONS.md` (settled —
 don't re-litigate) · `HANDOFF.md` (state of play, next steps).
 
@@ -101,7 +102,8 @@ loaded from the gitignored `.env`. Never write credential values into a file.
 
 ## Before you finish any task
 
-1. `python scripts/ci/smoke.py` — must pass (<1 min, offline).
+1. `python scripts/ci/smoke.py` — must pass (<1 min, offline). Then `python scripts/ci/verify.py` (offline,
+   ~25 s; the real page-building commands and all six pages on an invented Saturday; expect `VERIFY PASSED`; `/verify`).
 2. Touched code? `python scripts/ci/run_summary.py -- python -m pytest`.
 3. Touched `build_matchup_dashboard.py`? Also run `/matchup-audit`.
 4. Behavior-preserving refactor of model/pipeline code? Referee it with
