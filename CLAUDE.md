@@ -103,7 +103,7 @@ loaded from the gitignored `.env`. Never write credential values into a file.
 ## Before you finish any task
 
 1. `python scripts/ci/smoke.py` — must pass (<1 min, offline). Then `python scripts/ci/verify.py` (offline,
-   ~25 s; the real nightly commands and all six pages on an invented Saturday; expect `VERIFY PASSED`; `/verify`).
+   ~25 s; the real page-building commands and all six pages on an invented Saturday; expect `VERIFY PASSED`; `/verify`).
 2. Touched code? `python scripts/ci/run_summary.py -- python -m pytest`.
 3. Touched `build_matchup_dashboard.py`? Also run `/matchup-audit`.
 4. Behavior-preserving refactor of model/pipeline code? Referee it with

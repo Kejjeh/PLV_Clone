@@ -22,7 +22,7 @@ Lines marked **(inferred)** are conclusions, not something the repo states. Owne
 3. **Mark the owner's players, and always show them,** even below a table's cut-off.
 4. **Say why a number is soft.** LOW-CONF, est, no proj, unavailable: a word beside the number, with the reason.
 5. **Every page says when it was built** and how far its data goes.
-6. **A section that fails says so in place.** The rest of the page still works, and the build stops before a broken section is published.
+6. **A section that fails says so in place.** Trend watch and the decision console say "unavailable this build", and the page still publishes. A matchup section that shows an error stops the build.
 7. **A label names the unit.** Points a game, a start, an outing and a season are four different things.
 8. **A link lands on the player it names.** If that player has no card, say so. **(inferred)**
 9. **Best first.** Every table opens sorted by the number people decide on. **(inferred)**

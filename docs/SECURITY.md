@@ -13,7 +13,7 @@ The repository, the site and every Actions log are public. The league is private
 | What | Where it lives | Rule |
 |---|---|---|
 | The ESPN cookies (`ESPN_S2`, `ESPN_SWID`) | The ignored `.env`, and Actions secrets | They are a full sign-in. Read through `plv_clone.espn` only. Never printed, never in an address that is logged |
-| The owner's computer | The self-hosted runner (daily refresh, Monday brief, Pitcher List cache) | Only code already on the default branch may run there, on a schedule or by hand |
+| The owner's computer | The self-hosted runner (daily refresh, Monday brief, Pitcher List cache) | The jobs run whatever branch is checked out in the owner's working folder, next to its `.env` and saved git login. Never leave unreviewed code checked out there. Jobs start only on a schedule or by hand |
 | The right to publish | The `deploy` and `publish` jobs, `pages: write` | The job that builds on the owner's computer holds `contents: read` |
 | The league id | `ESPN_LEAGUE_ID` | Never in code, fixtures, issues, pull requests or logs |
 | Other managers | ESPN | Team names appear on the pages. Real names do not **(inferred)** |
