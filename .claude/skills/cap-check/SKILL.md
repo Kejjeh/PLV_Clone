@@ -31,7 +31,8 @@ It already owns the load-bearing pieces (do not re-implement any of them):
 - **Pitcher role** via `detect_pitcher_role` (dual-eligible Detmers-safe) — only
   active (non-IL) SPs are counted; bench = active for scoring.
 - **Start projection** = confirmed MLB probables where posted + rotation-cadence
-  fallback, **sliding off All-Star-break / off days** so a start is never dropped
+  turns for what is not posted yet (a confirmed Monday does not hide a Saturday
+  turn), on the arm's own team's undecided days, **sliding off All-Star-break / off days** so a start is never dropped
   because its slot lands on a no-game date (locked by `tests/test_weekly_cap_check.py`).
 - **Bench value** = blend of rp3 per_start + recent L5 start FP, so an
   opener-dragged / role-change rp3 (the canonical Griffin Jax case) can't mis-bench
