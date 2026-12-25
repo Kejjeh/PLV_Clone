@@ -562,3 +562,58 @@ def test_bench_mc_predictor_skips_game_assigned_to_another_starter(monkeypatch):
     out = sp_bench_mc._predict_rotation_starts_robust(
         686613, 117, {117: games}, [], date(2026, 5, 24), date(2026, 5, 27))
     assert [(g["date"], g["opp_team"]) for g in out] == [("2026-05-25", "SEA")]
+
+
+def _hou_week(assigned_days, open_days):
+    return [{"date": f"2026-05-{d}",
+             "games": [_hou_vs_bal(d, hou_probable=999999 if d in assigned_days else None)]}
+            for d in sorted([*assigned_days, *open_days])]
+
+
+def test_moved_start_pushes_the_next_turn_back_with_it():
+    """The 5/24 turn moves to 5/26 because 5/24 and 5/25 are assigned. The next
+    turn was projected for 5/29, which is now only three days later."""
+    log = {"stats": [{"splits": [
+        {"date": d, "stat": {"gamesStarted": "1"}}
+        for d in ("2026-05-19", "2026-05-14", "2026-05-09")]}]}
+
+    def starts(open_days):
+        return fetch_week_probables(
+            week_start=date(2026, 5, 24), week_end=date(2026, 5, 30),
+            pitcher_ids=[686613],
+            http_get=_make_http_get({
+                "schedule?sportId=1": {"dates": _hou_week([24, 25], open_days)},
+                "people/686613?hydrate": {"people": [{"id": 686613, "currentTeam": {"id": 117}}]},
+                "people/686613/stats": log,
+            }),
+        ).starts
+    assert sorted(d for _, d in starts([26, 27, 28, 29, 30])) == [
+        date(2026, 5, 26), date(2026, 5, 30)]
+    # Nothing far enough out: one start, not two on three days' spacing.
+    assert sorted(d for _, d in starts([26, 27, 28, 29])) == [date(2026, 5, 26)]
+
+
+def test_predictor_never_slides_a_start_under_the_minimum_spacing():
+    """Four-day cadence, next turn 5/23, no game that day. 5/22 is only three
+    days after the last start, so nothing fits."""
+    assert predict_rotation_starts(
+        gamelog_dates=[date(2026, 5, 19), date(2026, 5, 15), date(2026, 5, 11)],
+        confirmed_dates=[],
+        team_schedule=[(date(2026, 5, 22), "BAL")],
+        week_start=date(2026, 5, 20), week_end=date(2026, 5, 24),
+    ) == []
+
+
+def test_bench_mc_next_turn_counts_from_the_moved_start(monkeypatch):
+    from plv_clone.paths import ROOT
+    monkeypatch.syspath_prepend(str(ROOT / "scripts" / "xfp"))
+    import sp_bench_mc
+    log = {"stats": [{"splits": [
+        {"date": d, "stat": {"gamesStarted": 1}}
+        for d in ("2026-05-19", "2026-05-14", "2026-05-09")]}]}
+    monkeypatch.setattr(sp_bench_mc, "_fetch_json", lambda url: log)
+    games = [{"date": f"2026-05-{d}", "opp_team": "BAL",
+              "my_probable_id": 999999 if d < 26 else None} for d in range(24, 32)]
+    out = sp_bench_mc._predict_rotation_starts_robust(
+        686613, 117, {117: games}, [], date(2026, 5, 24), date(2026, 5, 31))
+    assert [g["date"] for g in out] == ["2026-05-26", "2026-05-31"]

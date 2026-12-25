@@ -30,6 +30,7 @@ import pandas as pd
 
 from plv_clone.paths import ROOT
 from plv_clone.fantasy.scoring import pitcher_fp
+from plv_clone.mlb_stats import MIN_DAYS_BETWEEN_STARTS
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'scripts' / 'xfp'))
 
@@ -297,6 +298,7 @@ def _predict_rotation_starts_robust(mlbam, team_id, schedules_by_team,
     predicted = []
     nd = anchor
     for _ in range(3):
+        previous = nd
         nd = nd + timedelta(days=gap)
         if nd > week_end:
             break
@@ -306,7 +308,10 @@ def _predict_rotation_starts_robust(mlbam, team_id, schedules_by_team,
         # Match within ±2 days (was ±1 in dashboard) — wider net for cases where
         # rotation slot drifts by a day due to off-days
         for offset in (0, 1, -1, 2, -2):
-            d_try = (nd + timedelta(days=offset)).isoformat()
+            cand = nd + timedelta(days=offset)
+            if (cand - previous).days < MIN_DAYS_BETWEEN_STARTS:
+                continue
+            d_try = cand.isoformat()
             if (d_try in team_dates_in_window
                     and today.isoformat() <= d_try <= week_end.isoformat()):
                 match_game = team_dates_in_window[d_try]
@@ -318,6 +323,8 @@ def _predict_rotation_starts_robust(mlbam, team_id, schedules_by_team,
                 'my_probable_id': mlbam,
                 'confirmed': False,
             })
+            # The next turn counts from the day he actually pitches.
+            nd = datetime.fromisoformat(match_game['date']).date()
     return predicted
 
 
