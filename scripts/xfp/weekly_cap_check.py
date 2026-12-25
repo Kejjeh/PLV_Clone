@@ -9,8 +9,8 @@ cap).
 Cap is period-aware (10 standard week / 16 ASG block / 20 two-week playoff) via
 ``resolve_current_period_meta``; never hardcoded. Bench = active for scoring, so
 only IL slots / injury statuses zero a starter. Projected starts come from
-confirmed MLB probables where posted, filled out by each arm's recent rotation
-cadence for the back half of the week.
+confirmed MLB probables where posted, plus each arm's recent rotation cadence for
+the turns not announced yet — a Monday probable does not hide a Saturday turn.
 
 Run:  python scripts/xfp/weekly_cap_check.py
       python scripts/xfp/weekly_cap_check.py --date 2026-07-20   # plan a future Monday
@@ -90,34 +90,35 @@ def _ip_float(s) -> float:
 
 
 def _arm_form(mlbam: int):
-    """(last start date, recent cadence days, L5 start FP avg) from the game log.
-    L5 lets us de-stale rp3 for role-change arms (an opener-turned-starter whose
+    """(last start date, recent cadence days, L5 start FP avg, team id of the
+    last start) from the game log. L5 lets us de-stale rp3 for role-change arms (an opener-turned-starter whose
     season rp3 lags his real recent starts)."""
     gl = _get(f"{MLB}/people/{mlbam}/stats",
               {"stats": "gameLog", "group": "pitching", "season": 2026})
     try:
         splits = gl["stats"][0]["splits"]
     except Exception:
-        return None, DEFAULT_CADENCE, None
-    dts, fps = [], []
+        return None, DEFAULT_CADENCE, None, None
+    dts, fps, team_id = [], [], None
     for s in splits:
         st = s["stat"]
         if int(st.get("gamesStarted", 0)) < 1:
             continue
         dts.append(date.fromisoformat(s["date"]))
+        team_id = (s.get("team") or {}).get("id")
         ip = _ip_float(st.get("inningsPitched"))
         fps.append(int(st.get("strikeOuts", 0)) + ip * 3.3 - int(st.get("hits", 0))
                    - 2 * int(st.get("earnedRuns", 0)) - int(st.get("baseOnBalls", 0))
                    - int(st.get("hitByPitch", 0)))
     if not dts:
-        return None, DEFAULT_CADENCE, None
+        return None, DEFAULT_CADENCE, None, None
     if len(dts) >= 4:
         gaps = [(dts[i] - dts[i - 1]).days for i in range(-3, 0)]
         cad = max(4, min(round(sum(gaps) / len(gaps)), 7))
     else:
         cad = DEFAULT_CADENCE
     l5 = round(sum(fps[-5:]) / len(fps[-5:]), 2) if fps else None
-    return dts[-1], cad, l5
+    return dts[-1], cad, l5, team_id
 
 
 def _proj_val(rp3_val, l5):
@@ -131,11 +132,19 @@ def _proj_val(rp3_val, l5):
 
 
 def _window_schedule(mlbams: set, start: date, end: date):
-    """One pass over the window → (confirmed probables {mlbam:[date]}, set of
-    days with MLB games). Reused for both confirmed starts and cadence sliding,
-    so we hit the schedule endpoint once per day, not once per pitcher-day."""
+    """One pass over the window, so we hit the schedule endpoint once per day,
+    not once per pitcher-day. Returns:
+
+    - confirmed: {mlbam: [date]} posted probables
+    - game_days: days with any MLB game (fallback when the team is unknown)
+    - open_days: {team_id: {date}} days that team plays with no starter posted
+      yet for at least one game — the only days an unannounced turn can land on
+    - team_of: {mlbam: team_id} from the posted probable
+    """
     confirmed: dict[int, list] = {}
     game_days: set[date] = set()
+    open_days: dict[int, set] = {}
+    team_of: dict[int, int] = {}
     d = start
     while d <= end:
         sched = _get(f"{MLB}/schedule",
@@ -146,31 +155,51 @@ def _window_schedule(mlbams: set, start: date, end: date):
             for g in dd.get("games", []):
                 for side in ("home", "away"):
                     pp = g["teams"][side].get("probablePitcher")
+                    tid = (g["teams"][side].get("team") or {}).get("id")
+                    if tid is not None:
+                        days = open_days.setdefault(tid, set())
+                        if not pp:
+                            days.add(d)
                     if pp and pp["id"] in mlbams:
                         confirmed.setdefault(pp["id"], []).append(d)
+                        if tid is not None:
+                            team_of[pp["id"]] = tid
         d += timedelta(days=1)
-    return confirmed, game_days
+    return confirmed, game_days, open_days, team_of
 
 
 def _project_starts(mlbam, last, cad, confirmed, game_days, win_start, win_end):
-    """Confirmed probables in-window, else roll the rotation forward by cadence,
-    sliding off any dead day (All-Star break / off-day) to the next game day so a
-    start is never dropped just because its slot lands on a no-game date."""
-    if mlbam in confirmed:
-        return sorted(d for d in confirmed[mlbam] if win_start <= d <= win_end)
-    if last is None:
-        return []
-    out, d = [], last + timedelta(days=cad)
-    while d <= win_end:
-        slid = d
-        while slid <= win_end and slid not in game_days:
-            slid += timedelta(days=1)     # dead day → next game day
-        if slid > win_end:
-            break
-        if slid >= win_start:
-            out.append(slid)
-        d = slid + timedelta(days=cad)     # next turn measured from the actual start
-    return out
+    """Confirmed probables in-window PLUS the unannounced turns around them.
+
+    MLB posts probables only a few days out, so a confirmed Monday says nothing
+    about Saturday: returning the confirmed dates alone under-counted every
+    two-start arm at the cap (audit 2026-09-19, O1). The rotation rolls forward
+    by cadence from the last start and again from each confirmed start. A
+    projected turn must leave a full cadence before the next confirmed start,
+    so it never duplicates a start MLB has already dated.
+
+    `game_days` is the set of days a projected turn may land on. A slot on any
+    other day (All-Star break, off-day, day already assigned to someone else)
+    slides to the next one, so a turn is never dropped for a dead date."""
+    conf = sorted({d for d in confirmed.get(mlbam, ()) if win_start <= d <= win_end})
+    out = list(conf)
+    # Each anchor is a known start; fill the gap up to the next known start.
+    anchors = sorted({d for d in [last, *conf] if d is not None})
+    for i, anchor in enumerate(anchors):
+        nxt = anchors[i + 1] if i + 1 < len(anchors) else None
+        d = anchor + timedelta(days=cad)
+        while d <= win_end:
+            slid = d
+            while slid <= win_end and slid not in game_days:
+                slid += timedelta(days=1)     # dead day → next eligible day
+            if slid > win_end:
+                break
+            if nxt is not None and (nxt - slid).days < cad:
+                break
+            if slid >= win_start:
+                out.append(slid)
+            d = slid + timedelta(days=cad)     # next turn measured from the actual start
+    return sorted(out)
 
 
 def main():
@@ -240,7 +269,7 @@ def main():
 
     win_start = max(today, ws)
     mlbams = {mid for _, mid in sps if mid}
-    confirmed, game_days = _window_schedule(mlbams, win_start, we)
+    confirmed, game_days, open_days, team_of = _window_schedule(mlbams, win_start, we)
 
     # project starts + value
     starts = []  # (date, name, blended_value, tag, confirmed?)
@@ -248,11 +277,14 @@ def main():
         if not mid:
             print(f"  ! {name}: no mlbam match — skipped")
             continue
-        last, cad, l5 = _arm_form(mid)
+        last, cad, l5, last_team = _arm_form(mid)
+        # The arm's own team's undecided days; league-wide days only if the team
+        # is unknown or absent from the window's schedule.
+        eligible = open_days.get(team_of.get(mid, last_team), game_days)
         rp3_val, tag = per_start.get(mid, (None, "?"))
         val = _proj_val(rp3_val, l5)
-        for d in _project_starts(mid, last, cad, confirmed, game_days, win_start, we):
-            starts.append((d, name, val, tag, mid in confirmed))
+        for d in _project_starts(mid, last, cad, confirmed, eligible, win_start, we):
+            starts.append((d, name, val, tag, d in confirmed.get(mid, ())))
 
     starts.sort(key=lambda x: x[0])
     n_proj = len(starts)

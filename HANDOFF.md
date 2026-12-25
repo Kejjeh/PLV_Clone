@@ -159,7 +159,7 @@ build. Restart checklist below is unchanged.
 **P1 — all three completed 2026-09-01** (see "Completed" above).
 
 **P1 (from the 2026-09-19 audit, §4)**
-1. *O1 `/cap-check` early-return drops every SP's second turn once a probable
+1. **DONE 2026-12-25** — *O1 `/cap-check` early-return drops every SP's second turn once a probable
    exists* — `weekly_cap_check._project_starts`; repro on the existing test
    fixtures with one confirmed Monday. Systematic under-count at the cap.
 2. *O2 ESPN schedule path never fills `opp_probable_id`* — hydrate from
