@@ -179,7 +179,7 @@ Ranked by decision impact. None needs a network to reproduce unless marked.
 - O5 (**FIXED 2026-12-25**, `kind='batter'`) `mlb_stats.resolve_mlbam` prefers any PITCHER among the first five
   people matches, else `people[0]` — reached for HITTERS via the API
   fallback in three call sites. Needs a mocked-HTTP fixture (network path).
-- O6 `render_snapshot_diff` reads `tail(2)` of `predictions_history.csv`,
+- O6 (**FIXED 2026-12-25**, both read the live version only) `render_snapshot_diff` reads `tail(2)` of `predictions_history.csv`,
   which holds a baseline AND a shadow row per build → "since last snapshot"
   is the adjuster-chain delta, not a time delta. `render_accuracy_history`
   never filters `model_version`.
