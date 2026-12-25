@@ -83,21 +83,14 @@ def main():
     valid = blended.dropna(subset=V12_FEATS).copy()
     valid['xfp_v12'] = pipe.predict(valid[V12_FEATS].values)
 
-    # Pull V11 projections for side-by-side comparison
-    v11_proj = pd.read_csv(ROOT / 'data' / 'outputs' / 'xfp_v11_projections.csv')
-    v11_keep = ['pitcher', 'player_name', 'xfp_v11', 'xfp_v8_5',
-                f'gs_{SEASON_YEAR}', f'fp_per_start_actual_{SEASON_YEAR}', f'k_pct_{SEASON_YEAR}',
-                'stuff_xfp', 'ip_premium', 'rolling_ip_last5', 'ip_trend',
-                'ip_trend_score', 'v11_has_pitching_plus']
-    v11_keep = [c for c in v11_keep if c in v11_proj.columns]
-    out = valid[['pitcher', 'xfp_v12'] + V12_FEATS].merge(v11_proj[v11_keep], on='pitcher', how='left')
-    out['delta_v12_v11'] = (out['xfp_v12'] - out['xfp_v11']).round(3)
+    # Names and this season's actuals, from the same data the model reads.
+    names = df.sort_values('year').drop_duplicates('pitcher', keep='last')[['pitcher', 'player_name']]
+    actual_cols = {c: f'{c}_{SEASON_YEAR}' for c in ('gs', 'fp_per_start_actual', 'k_pct')}
+    actuals = df.loc[df['year'] == SEASON_YEAR, ['pitcher', *actual_cols]].rename(columns=actual_cols)
+    out = (valid[['pitcher', 'xfp_v12'] + V12_FEATS]
+           .merge(names, on='pitcher', how='left').merge(actuals, on='pitcher', how='left'))
     out['xfp_v12'] = out['xfp_v12'].round(3)
-
-    # Ranks
     out['rank_v12'] = out['xfp_v12'].rank(ascending=False, method='min').astype(int)
-    out['rank_v11'] = out['xfp_v11'].rank(ascending=False, method='min').fillna(0).astype(int)
-    out['rank_change'] = out['rank_v11'] - out['rank_v12']  # positive = climbed (better in V12)
 
     out = out.sort_values('xfp_v12', ascending=False).reset_index(drop=True)
 
@@ -134,7 +127,7 @@ def main():
     print(f'Reload verify: max diff {diff:.2e} ✓')
 
     # P13.5 — Archetype spot-check
-    print(f'\n=== P13.5: Archetype spot-check (V12 vs V11 vs actual {SEASON_YEAR}) ===')
+    print(f'\n=== P13.5: Archetype spot-check (V12 vs actual {SEASON_YEAR}) ===')
     for name in ARCHETYPES:
         rec = out[out['player_name'].astype(str).str.contains(name, na=False)]
         if rec.empty:
@@ -144,24 +137,11 @@ def main():
         actual = r.get(f'fp_per_start_actual_{SEASON_YEAR}')
         gs = r.get(f'gs_{SEASON_YEAR}')
         actual_str = f'{actual:5.2f} (gs={int(gs)})' if pd.notna(actual) and pd.notna(gs) else '—'
-        print(f'  {r["player_name"]:25s} V11={r["xfp_v11"]:5.2f} → V12={r["xfp_v12"]:5.2f} '
-              f'Δ={r["delta_v12_v11"]:+.2f}  rank: {r["rank_v11"]}→{r["rank_v12"]}  actual={actual_str}')
+        print(f'  {r["player_name"]:25s} V12={r["xfp_v12"]:5.2f}  rank: {r["rank_v12"]}  actual={actual_str}')
 
     # Coverage of il_60_stints_lag1
     print(f'\nil_60_stints_lag1 distribution in projection set:')
     print(out['il_60_stints_lag1'].value_counts().sort_index().to_string())
-
-    # Biggest movers V12 vs V11
-    print('\n=== Biggest V12 → V11 changes (top 8 each direction) ===')
-    print('\nDOWN (V12 lower than V11 — IL history hurts):')
-    drops = out.dropna(subset=['xfp_v11']).nsmallest(8, 'delta_v12_v11')
-    show_cols = ['player_name', 'xfp_v11', 'xfp_v12', 'delta_v12_v11', 'il_60_stints_lag1', f'fp_per_start_actual_{SEASON_YEAR}', f'gs_{SEASON_YEAR}']
-    # The V11 file is frozen at 2026, so it has no actuals for a later season.
-    show_cols = [c for c in show_cols if c in out.columns]
-    print(drops[show_cols].to_string(index=False))
-    print('\nUP (V12 higher than V11 — clean IL history bonus):')
-    ups = out.dropna(subset=['xfp_v11']).nlargest(8, 'delta_v12_v11')
-    print(ups[show_cols].to_string(index=False))
 
 
 if __name__ == '__main__':

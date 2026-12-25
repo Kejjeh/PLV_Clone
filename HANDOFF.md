@@ -180,9 +180,8 @@ build. Restart checklist below is unchanged.
 4. *Residual-path sibling of #54*: `PENDING_NO_ID` records retry forever in
    `settle_decisions.py` (~:497). Same terminal-state pattern applies;
    needs its own decision (out of #54's scope by design).
-5. *`xfp_h2_lock.py` `approx_games=35` freeze* (~:135): pa_premium has been
-   computed against a frozen May game count all season. Fixing changes
-   output values — do it at season start 2027 with a fresh A/B.
+5. **DONE 2026-12-25** — *`xfp_h2_lock.py` `approx_games=35` freeze*: the
+   page now computes PA Prem from the volume file's PA per club game.
 
 ## Open questions (for Josh)
 

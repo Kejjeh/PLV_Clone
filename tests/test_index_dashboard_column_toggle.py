@@ -28,8 +28,8 @@ TEMPLATE_PY = ROOT / "scripts" / "xfp" / "lib" / "index_dashboard_template.py"
 # which is a SortTh / carries a `col` prop today).
 _HIDEABLE_COLS = [
     "rosTotalFp", "rosReplDeltaTotal", "signal", "xfpRoS", "xfpRoSSched",
-    "recencyGap", "gsToDate", "xfpV12", "replDelta", "xfpV11", "il60Lag1",
-    "fpTotal", "delta", "stuffXfp", "ipPremium", "ipTrend", "kPct",
+    "recencyGap", "gsToDate", "xfpV12", "replDelta", "xfpPrior", "il60Lag1",
+    "fpTotal", "delta", "ipPerStart", "kPct",
     "swstrPct", "gs", "fpActual", "roster",
 ]
 _LOCKED_COLS = ["rank", "name"]
