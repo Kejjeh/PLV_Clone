@@ -34,7 +34,7 @@ def _audit(monkeypatch, *, team_games_to, left, starts):
                            "team_games_to": [team_games_to],
                            "team_games_remaining_implied": [left]})
     # Not committed: built on the PC from raw data.
-    relievers = pd.DataFrame({"pitcher": [695243], "year": [2026], "split_day": [159],
+    relievers = pd.DataFrame({"pitcher": [695243], "year": [bid.SEASON_YEAR], "split_day": [159],
                               "fp_with_role_to": [276.0], "g_to": [55], "sv_to": [32],
                               "hld_to": [0], "role_lag1": ["CLOSER"]})
     real = pd.read_csv

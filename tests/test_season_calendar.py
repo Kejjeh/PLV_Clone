@@ -179,7 +179,10 @@ def test_no_nightly_file_pins_a_one_season_file_name():
 
 
 def test_the_allowed_list_has_no_stale_entries():
-    found = {f for f, hits in rollover_scan.scan(SEASON_YEAR).items()
+    # Every season since the list was made: after a rollover the scan looks for
+    # the new year, and a file that names 2026 for a reason still needs its entry.
+    found = {f for year in range(2026, SEASON_YEAR + 1)
+             for f, hits in rollover_scan.scan(year).items()
              if any(h.kind == "int" for h in hits)}
     assert set(YEAR_NUMBERS_ALLOWED) <= found, (
         f"remove from YEAR_NUMBERS_ALLOWED: {set(YEAR_NUMBERS_ALLOWED) - found}")

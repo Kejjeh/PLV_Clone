@@ -259,7 +259,7 @@ def test_default_period_uses_flat_sp_cap_10():
     assert is_period_covered(None) is False
 
 
-def test_asg_period_15_uses_cap_16_and_two_week_window():
+def test_asg_period_15_uses_cap_16_and_two_week_window(all_star_2026):
     """Period 15 (2026 All-Star block) → cap 16 over Jul 6–19."""
     from datetime import date
     from plv_clone.cap_math import (
@@ -273,7 +273,7 @@ def test_asg_period_15_uses_cap_16_and_two_week_window():
     assert (end - start).days + 1 > 7
 
 
-def test_sp_cap_for_period_default_override_arg():
+def test_sp_cap_for_period_default_override_arg(all_star_2026):
     """A caller can pass a non-10 default; overrides still win for listed periods."""
     from plv_clone.cap_math import sp_cap_for_period
     assert sp_cap_for_period(5, default=12) == 12    # uncovered -> caller default
@@ -291,7 +291,7 @@ def test_general_rule_10_times_weeks_playoff_two_week_round_is_20():
     assert sp_cap_for_period(8) == 10                # weeks defaults to 1
 
 
-def test_asg_override_beats_the_10_times_weeks_formula():
+def test_asg_override_beats_the_10_times_weeks_formula(all_star_2026):
     """Period 15 = 16 even though weeks would say otherwise — override precedence.
     The ASG break removes game-days so 10×weeks (would be 10 or 20) is WRONG."""
     from plv_clone.cap_math import sp_cap_for_period
