@@ -61,6 +61,7 @@ except Exception:
 # as a FREE AGENT (2026-07-28). NOT join_key — that one sorts tokens and drops
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _norm  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 
 def display_name(name):
@@ -304,7 +305,7 @@ def name_cards(dh, dsp, names):
     for nm in [x.strip() for x in names.split(',') if x.strip()]:
         rows = boards[boards['norm'] == _norm(nm)]
         if rows.empty:
-            print(f"\n{nm}: no volume-model row (below PA/GS floor, RP, or not in 2026 sample)")
+            print(f"\n{nm}: no volume-model row (below PA/GS floor, RP, or not in {SEASON_YEAR} sample)")
             continue
         for _, r in rows.iterrows():
             unit = r['unit']

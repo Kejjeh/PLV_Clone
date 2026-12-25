@@ -241,7 +241,7 @@ def main():
     print(f'  is_team_prior_closer=1: {(rolling["is_team_prior_closer"]==1).sum()}')
 
     # Spot-check 2026 ATL: who's flagged as temp_closer (prior_closer_on_il=1)?
-    print('\n--- 2026 ATL relievers (Suarez/Iglesias case) ---')
+    print(f'\n--- {SEASON_YEAR} ATL relievers (Suarez/Iglesias case) ---')
     atl = rolling[(rolling['year']==SEASON_YEAR) & (rolling['team_abbr']=='ATL')
                   & (rolling['split_day']==rolling[rolling['year']==SEASON_YEAR]['split_day'].max())]
     cols = ['pitcher','team_abbr','split_day','g_to','prior_closer_on_il','is_team_prior_closer','sv_lag1','hld_lag1']

@@ -150,7 +150,7 @@ def compute_il_return_flag(pitcher_id: int) -> dict:
         return out
     last = last_map.get(pid)
     if last is None:
-        out['reason'] = 'no_2026_start'
+        out['reason'] = 'no_start_this_season'
         return out
     try:
         sched_map = _load_next_scheduled_start()

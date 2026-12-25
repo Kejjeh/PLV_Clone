@@ -135,11 +135,11 @@ def batch_slump_diagnostics(batter_ids: list[int]) -> dict[int, dict]:
             ORDER BY batter, game_date
         """).df()
     except Exception as e:
-        print(f"  [warn] 2026 query failed: {e}")
+        print(f"  [warn] {SEASON_YEAR} query failed: {e}")
         return {}
 
     cal_parts = []
-    for yr in range(2019, 2026):
+    for yr in range(2019, SEASON_YEAR):
         p = CACHE / f"statcast_{yr}.parquet"
         if not p.exists():
             continue
@@ -367,7 +367,7 @@ def main() -> None:
             "current_l150": cf.get("current_l150"),
             "form_bucket": cf.get("form_bucket", "INSUFFICIENT"),
             "sust_bucket": c.get("bucket", "N/A"),
-            "fp_2026": round(c.get("fp_2026") or c.get("fp_cur", 0) or 0, 2),
+            "fp_season": round(c.get("fp_season") or c.get("fp_cur", 0) or 0, 2),
             "fp_prior": round(c.get("fp_prior", 0) or 0, 2),
             "n_material": c.get("n_material", 0),
             "form_gap": rh3.get("recency_form_gap"),
@@ -446,17 +446,17 @@ def main() -> None:
         if p:
             df.at[i, "process_verdict"] = p.get("process_verdict", "UNKNOWN")
             df.at[i, "process_notes"]   = p.get("process_notes", "")
-            df.at[i, "whiff_pct_25"]    = (p.get("2025") or {}).get("whiff_pct")
-            df.at[i, "whiff_pct_26"]    = (p.get("2026_szn") or {}).get("whiff_pct")
+            df.at[i, "whiff_pct_25"]    = (p.get("prior") or {}).get("whiff_pct")
+            df.at[i, "whiff_pct_26"]    = (p.get("season") or {}).get("whiff_pct")
             df.at[i, "whiff_pct_l21d"]  = (p.get("l21d") or {}).get("whiff_pct")
-            df.at[i, "chase_pct_25"]    = (p.get("2025") or {}).get("chase_pct")
-            df.at[i, "chase_pct_26"]    = (p.get("2026_szn") or {}).get("chase_pct")
+            df.at[i, "chase_pct_25"]    = (p.get("prior") or {}).get("chase_pct")
+            df.at[i, "chase_pct_26"]    = (p.get("season") or {}).get("chase_pct")
             df.at[i, "chase_pct_l21d"]  = (p.get("l21d") or {}).get("chase_pct")
-            df.at[i, "ev90_25"]         = (p.get("2025") or {}).get("ev90")
-            df.at[i, "ev90_26"]         = (p.get("2026_szn") or {}).get("ev90")
+            df.at[i, "ev90_25"]         = (p.get("prior") or {}).get("ev90")
+            df.at[i, "ev90_26"]         = (p.get("season") or {}).get("ev90")
             df.at[i, "ev90_l21d"]       = (p.get("l21d") or {}).get("ev90")
-            df.at[i, "avg_bat_speed_25"] = (p.get("2025") or {}).get("avg_bat_speed")
-            df.at[i, "avg_bat_speed_26"] = (p.get("2026_szn") or {}).get("avg_bat_speed")
+            df.at[i, "avg_bat_speed_25"] = (p.get("prior") or {}).get("avg_bat_speed")
+            df.at[i, "avg_bat_speed_26"] = (p.get("season") or {}).get("avg_bat_speed")
 
     # ── Step 6: slump trajectory (slumpers only) ──────────────────────────────
     print(f"[6/11] slump trajectory for {len(slump_ids)} slumpers...")
@@ -840,7 +840,7 @@ def main() -> None:
 
         cal = r.get("cal_hist") or {}
         if isinstance(cal, dict) and cal:
-            month_name = date(2026, CURRENT_MONTH, 1).strftime("%B")
+            month_name = date(SEASON_YEAR, CURRENT_MONTH, 1).strftime("%B")
             cal_str = "  |  ".join(
                 f"{yr}: {v['xwoba']:.3f} ({v['pa']}PA)" for yr, v in sorted(cal.items()))
             lines.append(f"- **{month_name} career history:** {cal_str}\n")

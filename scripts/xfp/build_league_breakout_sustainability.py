@@ -18,6 +18,7 @@ pd.set_option('display.max_columns', 40)
 from plv_clone.paths import ROOT
 sys.path.insert(0, str(ROOT))
 from plv_clone.league_state import LeagueState, default_state
+from plv_clone.league_config import SEASON_YEAR
 
 MULTIYR = 'data/research/xfp_cache/hitters_multiyr_2015_2026.csv'
 HITTER_POSITIONS = {'C','1B','2B','3B','SS','OF','DH','MI','CI','LF','CF','RF','UTIL'}
@@ -102,11 +103,11 @@ def score_candidate(pid, pool_row, df):
     sub = df[df['batter'] == pid].sort_values('year')
     if sub.empty:
         return None
-    has_25 = (sub['year'] == 2025).any()
-    has_26 = (sub['year'] == 2026).any()
+    has_25 = (sub['year'] == SEASON_YEAR - 1).any()
+    has_26 = (sub['year'] == SEASON_YEAR).any()
     if not has_26:
         return None
-    r26 = sub[sub['year'] == 2026].iloc[0]
+    r26 = sub[sub['year'] == SEASON_YEAR].iloc[0]
     pa26 = int(r26['pa']) if pd.notna(r26['pa']) else 0
     if pa26 < 80:
         return None
@@ -132,7 +133,7 @@ def score_candidate(pid, pool_row, df):
             'peak_xc': round(peak_xc, 3), 'mlb_yrs': int(sub['year'].nunique()),
         }
 
-    r25 = sub[sub['year'] == 2025].iloc[0]
+    r25 = sub[sub['year'] == SEASON_YEAR - 1].iloc[0]
 
     def f(row, col):
         v = row.get(col)

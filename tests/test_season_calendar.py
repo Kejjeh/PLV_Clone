@@ -136,16 +136,12 @@ YEAR_NUMBERS_ALLOWED = {
     "src/plv_clone/cap_math.py": "All-Star block overrides, keyed by season",
     "scripts/xfp/build_sp_multiyr.py": "recorded season date ranges, one row per season",
     "scripts/xfp/backfill_pl_streamers.py": "default dates of a one-time 2026 backfill",
-    # The cross-year locks blend last season with this one and still name both.
-    # They change together with their *_2026 output columns.
-    "scripts/xfp/v11_full_spotcheck.py": "pending: season columns",
-    "scripts/xfp/v11_spotcheck.py": "pending: season columns",
-    "scripts/xfp/xfp_h2_lock.py": "pending: season columns",
-    "scripts/xfp/xfp_h2_midseason.py": "pending: season columns",
-    "scripts/xfp/xfp_v7_pipeline.py": "pending: season columns",
-    "scripts/xfp/xfp_v8_pipeline.py": "pending: season columns",
-    "scripts/xfp/xfp_v8_5_pipeline.py": "pending: season columns",
-    "scripts/xfp/xfp_v8_midseason.py": "pending: season columns",
+    # The V7 to V8.5 scripts are the 2026 record. The nightly V12 lock imports
+    # only their helpers, and those take the year from the data.
+    "scripts/xfp/xfp_v7_pipeline.py": "frozen 2026 pipeline",
+    "scripts/xfp/xfp_v8_pipeline.py": "frozen 2026 pipeline",
+    "scripts/xfp/xfp_v8_5_pipeline.py": "frozen 2026 pipeline",
+    "scripts/xfp/xfp_v8_midseason.py": "frozen 2026 pipeline",
 }
 
 

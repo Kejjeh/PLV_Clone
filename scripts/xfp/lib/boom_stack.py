@@ -403,7 +403,7 @@ def _component_skill_spike(pitcher_id: int) -> tuple[int, dict]:
     """
     starts = _load_starts_2026()
     my = starts[starts['pitcher'] == int(pitcher_id)]
-    detail = {'n_starts_2026': int(len(my)), 'reason': None}
+    detail = {'n_starts_season': int(len(my)), 'reason': None}
     if len(my) < 5:
         detail['reason'] = 'insufficient_starts'
         return 0, detail

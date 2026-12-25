@@ -169,7 +169,7 @@ def _analyze(name: str, pid: int, starts: pd.DataFrame, rp3: pd.DataFrame) -> di
     df = starts[starts['pitcher'] == pid].sort_values('gd')
     row: dict = {'name': name, 'mlbam': pid, 'gs': len(df)}
     if df.empty:
-        row.update(tier='NO-DATA', rank=-1, action='no 2026 starts in statcast cache')
+        row.update(tier='NO-DATA', rank=-1, action=f'no {SEASON_YEAR} starts in statcast cache')
         return row
 
     df = df.copy()

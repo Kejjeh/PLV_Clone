@@ -22,6 +22,8 @@ import numpy as np
 import pandas as pd
 import joblib
 
+from plv_clone.league_config import SEASON_YEAR
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,8 +75,8 @@ def main():
     print(f'\nTrained full FP pipeline: {n_train} rows | core FP pipeline: {n_core} rows')
 
     # Build mid-season-blended 2026 inputs
-    df_25 = df[df['year'] == 2025].copy().set_index('batter', drop=True)
-    df_26 = df[df['year'] == 2026].copy().set_index('batter', drop=True)
+    df_25 = df[df['year'] == SEASON_YEAR - 1].copy().set_index('batter', drop=True)
+    df_26 = df[df['year'] == SEASON_YEAR].copy().set_index('batter', drop=True)
     df_25.index.name = '_idx'
     df_26.index.name = '_idx'
 
@@ -104,10 +106,10 @@ def main():
     print(f'Projected: {len(valid)} hitters')
 
     # Merge back 2026 actuals (for the dashboard "2026 FP/PA actual" column)
-    actuals = df[df['year'] == 2026][['batter', 'pa', 'fp_per_pa_actual', 'fp_total', 'r', 'rbi', 'hr', 'team']].rename(
-        columns={'pa': 'pa_2026', 'fp_per_pa_actual': 'fp_per_pa_actual_2026',
-                 'fp_total': 'fp_total_actual_2026', 'r': 'r_2026', 'rbi': 'rbi_2026',
-                 'hr': 'hr_2026', 'team': 'team_2026'}
+    actuals = df[df['year'] == SEASON_YEAR][['batter', 'pa', 'fp_per_pa_actual', 'fp_total', 'r', 'rbi', 'hr', 'team']].rename(
+        columns={'pa': f'pa_{SEASON_YEAR}', 'fp_per_pa_actual': f'fp_per_pa_actual_{SEASON_YEAR}',
+                 'fp_total': f'fp_total_actual_{SEASON_YEAR}', 'r': f'r_{SEASON_YEAR}', 'rbi': f'rbi_{SEASON_YEAR}',
+                 'hr': f'hr_{SEASON_YEAR}', 'team': f'team_{SEASON_YEAR}'}
     )
     out = valid.merge(actuals, on='batter', how='left')
 
@@ -136,21 +138,21 @@ def main():
     # team_games × 3.5, premium ≈ 0; high-PA leadoff/2-hole hitters get a bonus.
     # Skip when no 2026 PA data (premium = 0).
     out['pa_premium'] = 0.0
-    has_pa = out['pa_2026'].notna() & (out['pa_2026'] > 0)
+    has_pa = out[f'pa_{SEASON_YEAR}'].notna() & (out[f'pa_{SEASON_YEAR}'] > 0)
     if has_pa.any():
         # Estimate team games — assume 35 (today is 2026-05-06 ≈ 35 games into season)
         approx_games = 35
         out.loc[has_pa, 'pa_premium'] = (
-            (out.loc[has_pa, 'pa_2026'] / approx_games - PA_PER_GAME)
+            (out.loc[has_pa, f'pa_{SEASON_YEAR}'] / approx_games - PA_PER_GAME)
             * out.loc[has_pa, 'xfp_h2_per_pa']
         ).round(3)
 
     # Round display-side fields
-    for c in ('xfp_h2_per_pa', 'core_xfp_per_pa', 'fp_per_pa_actual_2026'):
+    for c in ('xfp_h2_per_pa', 'core_xfp_per_pa', f'fp_per_pa_actual_{SEASON_YEAR}'):
         if c in out.columns:
             out[c] = out[c].astype(float).round(4)
     out['cohort'] = out['cohort'].fillna('—')
-    out['weight_2026'] = out['weight_2026'].fillna(0.0).round(3)
+    out[f'weight_{SEASON_YEAR}'] = out[f'weight_{SEASON_YEAR}'].fillna(0.0).round(3)
     out['rank'] = out['xfp_h2_per_pa'].rank(ascending=False, method='min').astype(int)
 
     # YTD metrics for the bundle
@@ -159,12 +161,12 @@ def main():
     # Final column order
     cols = [
         'rank', 'batter', 'player_name',
-        'primary_position', 'fantasy_positions_display', 'team_2026',
+        'primary_position', 'fantasy_positions_display', f'team_{SEASON_YEAR}',
         'xfp_h2_per_pa', 'core_xfp_per_pa', 'xfp_h2_full_fp', 'core_xfp_full_fp',
         'pa_premium',
-        'pa_2026', 'fp_per_pa_actual_2026', 'fp_total_actual_2026',
-        'r_2026', 'rbi_2026', 'hr_2026',
-        'cohort', 'weight_2026', 'has_bat_tracking',
+        f'pa_{SEASON_YEAR}', f'fp_per_pa_actual_{SEASON_YEAR}', f'fp_total_actual_{SEASON_YEAR}',
+        f'r_{SEASON_YEAR}', f'rbi_{SEASON_YEAR}', f'hr_{SEASON_YEAR}',
+        'cohort', f'weight_{SEASON_YEAR}', 'has_bat_tracking',
     ]
     cols = [c for c in cols if c in out.columns]
     out = out[cols].sort_values('xfp_h2_per_pa', ascending=False).reset_index(drop=True)
@@ -196,9 +198,9 @@ def main():
         'pa_per_game': PA_PER_GAME,
         'prior_xwoba': PRIOR_XWOBA,
         'prior_contact': PRIOR_CONTACT,
-        'ytd_r_2026': ytd['r'],
-        'ytd_mae_2026': ytd['mae'],
-        'ytd_n_2026': ytd['n'],
+        f'ytd_r_{SEASON_YEAR}': ytd['r'],
+        f'ytd_mae_{SEASON_YEAR}': ytd['mae'],
+        f'ytd_n_{SEASON_YEAR}': ytd['n'],
         'version': 'h2',
         'note': 'H2 = Ridge on 13 hitter features (rate-stat lags + sprint speed + bat-tracking proxies). Mid-season blend ships per H3 gate.',
     }
@@ -217,8 +219,8 @@ def main():
 
     # Spot-check top 10
     print(f'\nTop 10 by xFP H2 per PA:')
-    show_cols = ['rank', 'player_name', 'primary_position', 'team_2026', 'pa_2026',
-                 'xfp_h2_per_pa', 'core_xfp_per_pa', 'fp_per_pa_actual_2026', 'cohort']
+    show_cols = ['rank', 'player_name', 'primary_position', f'team_{SEASON_YEAR}', f'pa_{SEASON_YEAR}',
+                 'xfp_h2_per_pa', 'core_xfp_per_pa', f'fp_per_pa_actual_{SEASON_YEAR}', 'cohort']
     show_cols = [c for c in show_cols if c in out.columns]
     print(out.head(10)[show_cols].to_string(index=False))
 

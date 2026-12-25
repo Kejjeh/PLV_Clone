@@ -35,7 +35,7 @@ ours" → "real MLB data, our calc, verified == ESPN."
 `new_pl` · `old_pl` · `move` (▲ rose / ▼ fell) · `owner` (MINE⭐/FA) · `player` ·
 `rp3` (validated rank — HEADLINE) · `verdict` (triangulate) · `xfp` (**baseline xFP**) ·
 `L1 L3 L5 L8 season` (FP/start actuals) · `boom_pct boom%≥17` · `bust_pct bust%<5` ·
-`net_boom` · `hr9_2026` · `hr9_career` · `k_pct` · `flags` (velo SEVERE/LOW-VELO,
+`net_boom` · `hr9_season` · `hr9_career` · `k_pct` · `flags` (velo SEVERE/LOW-VELO,
 DECLINE-RISK, RISING) · `nick_sentiment`.
 
 ## Workflow
@@ -135,7 +135,7 @@ rostered by opponents. The engine does this from the JSON; verify the count look
 2. **marcel_il SP artifact** (gotcha #1): FA SPs sorted by xFP surface impossible 40+ fp/start
    swingmen. Rank by rp3, filter `headline_proj < 25`, trust rp3 only where `data_quality_tag`
    is `data_driven_*`.
-3. **HR: career vs 2026** is the structural-vs-luck lens. `hr9_2026 ≈ hr9_career` = structural
+3. **HR: career vs 2026** is the structural-vs-luck lens. `hr9_season ≈ hr9_career` = structural
    (no relief coming — e.g. Imanaga 1.92/1.81); `2026 ≫ career` = running hot (regress down);
    `2026 ≪ career` = low-HR mirage (regress up — e.g. Boyd 0.63/1.43). HR is a LEVEL/floor
    problem, not volatility (validated: +1 HR/9 → −4.2 FP/start, +13pp bust, std flat).
@@ -176,7 +176,7 @@ Show **every PL-ranked MINE/FA pitcher (all rows — never a "decision-relevant 
 | `rp3·verdict·baseline` | model rank + triangulate verdict + **baseline xFP** (the `blended_xfp` value), e.g. `#23 BUY 9.5`. Relabelled 2026-07-28 — see gotcha 7. |
 | `L1/L3/L5/L8/Sea` | the five FP-per-start windows, e.g. `11.9/11.4/11.9/6.5/12.6` |
 | `boom/bust(net)` | boom% / bust% (net), e.g. `41/18 (+23)` |
-| `HR 26/car` | hr9_2026 / hr9_career, e.g. `1.92/1.81` |
+| `HR yr/car` | hr9_season / hr9_career, e.g. `1.92/1.81` |
 | `K%` | k_pct |
 | `K/st (src)` | K per start + **K-FED / IP-FED** source, e.g. `6.8 K-FED`. `k_share = K/(K+3.3·IP)` = the fraction of the positive FP base that comes from strikeouts. **K-FED** (k_share ≥ 0.30) production repeats (r=.59); **IP-FED** fades (r=−.14) — rating_reimagine memo. Context only (Rule 13): never moves the rp3 headline; a high-FP line propped by innings (low k_share) is a fade-risk vs a K-fed line at the same FP. |
 | `flags` | velo SEVERE/LOW-VELO, DECLINE-RISK, RISING |

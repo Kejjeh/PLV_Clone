@@ -84,7 +84,7 @@ def test_missing_pitcher_and_bad_id(monkeypatch):
     monkeypatch.setattr(irf, '_load_next_scheduled_start', lambda: {})
     out = irf.compute_il_return_flag(10)
     assert out['is_first_back_long_il'] is False
-    assert out['reason'] == 'no_2026_start'
+    assert out['reason'] == 'no_start_this_season'
     assert out['reference_source'] == 'none'
     out = irf.compute_il_return_flag('abc')
     assert out['is_first_back_long_il'] is False

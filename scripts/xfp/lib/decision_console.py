@@ -55,6 +55,7 @@ from plv_clone.cap_math import (
     WeekProbables,
     weekly_sp_projection,
 )
+from plv_clone.league_config import SEASON_YEAR
 
 try:
     from .period_meta import resolve_current_period_meta, espn_period_meta
@@ -941,7 +942,7 @@ def _load_rprs2(rprs2):
         print(f"[decision_console] rprs2 unavailable "
               f"({type(e).__name__}: {e}) — RP bucket empty")
         return pd.DataFrame(columns=["pitcher", "name_api", "xfp_ros",
-                                     "role_lag1", "sv_2026", "hld_2026",
+                                     "role_lag1", f"sv_{SEASON_YEAR}", f"hld_{SEASON_YEAR}",
                                      "signal"])
 
 
@@ -1061,8 +1062,8 @@ def _rp_row(name, owner, team, own_pct, espn_id, mlbam, raw, xros, xpo,
     extras = {}
     if rr is not None:
         extras = {"role_lag1": str(rr.get("role_lag1", "") or ""),
-                  "sv_2026": None if pd.isna(rr.get("sv_2026")) else int(rr["sv_2026"]),
-                  "hld_2026": None if pd.isna(rr.get("hld_2026")) else int(rr["hld_2026"]),
+                  f"sv_{SEASON_YEAR}": None if pd.isna(rr.get(f"sv_{SEASON_YEAR}")) else int(rr[f"sv_{SEASON_YEAR}"]),
+                  f"hld_{SEASON_YEAR}": None if pd.isna(rr.get(f"hld_{SEASON_YEAR}")) else int(rr[f"hld_{SEASON_YEAR}"]),
                   "signal": str(rr.get("signal", "") or "")}
     return {
         "id": _row_id(mlbam, espn_id, name), "mlbam": mlbam,

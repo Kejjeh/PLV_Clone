@@ -238,7 +238,7 @@ def _component_skill_spike_hitter(batter_id: int, today: date) -> tuple[int, dic
     """
     games = _load_batter_games_2026()
     my = games[games['batter'] == int(batter_id)].copy()
-    detail = {'n_games_2026': int(len(my)), 'reason': None}
+    detail = {'n_games_season': int(len(my)), 'reason': None}
     # Only count games strictly before `today` to mirror leakage-safe construction
     my = my[my['game_date'].dt.date < today]
     if len(my) < MIN_PRIOR_GAMES:
@@ -289,7 +289,7 @@ def _component_recform_hot_hitter(batter_id: int, today: date) -> tuple[int, dic
     """
     games = _load_batter_games_2026()
     my = games[games['batter'] == int(batter_id)].copy()
-    detail = {'n_games_2026': int(len(my)), 'reason': None}
+    detail = {'n_games_season': int(len(my)), 'reason': None}
     my = my[my['game_date'].dt.date < today]
     if len(my) < MIN_PRIOR_GAMES:
         detail['reason'] = 'insufficient_games'

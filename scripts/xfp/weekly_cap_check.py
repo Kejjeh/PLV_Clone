@@ -57,6 +57,7 @@ DEFAULT_CADENCE = 5
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _norm  # noqa: E402
 from plv_clone.fantasy.scoring import parse_ip as _canon_parse_ip  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 
 def _get(url, params=None):
@@ -94,7 +95,7 @@ def _arm_form(mlbam: int):
     last start) from the game log. L5 lets us de-stale rp3 for role-change arms (an opener-turned-starter whose
     season rp3 lags his real recent starts)."""
     gl = _get(f"{MLB}/people/{mlbam}/stats",
-              {"stats": "gameLog", "group": "pitching", "season": 2026})
+              {"stats": "gameLog", "group": "pitching", "season": SEASON_YEAR})
     try:
         splits = gl["stats"][0]["splits"]
     except Exception:

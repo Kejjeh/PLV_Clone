@@ -131,7 +131,7 @@ def shadow_scout(names: list[str]) -> list[dict]:
 
 def format_card(c: dict) -> str:
     if c['verdict'] == 'NO_MLB_DATA':
-        return f"{c['player']:22s}  NO MLB 2026 data (<{POPULATION_PITCH_FLOOR} pitches) -- fall back to MiLB"
+        return f"{c['player']:22s}  NO MLB {SEASON_YEAR} data (<{POPULATION_PITCH_FLOOR} pitches) -- fall back to MiLB"
     g = c['grades']
     return (
         f"{c['player']:22s}  n={c['n_pitches']:>5d}  "

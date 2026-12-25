@@ -447,7 +447,7 @@ def main() -> int:
     ap.add_argument("--team", default=None, help="team hint for a colliding name")
     ap.add_argument("--since", default="asg",
                     help="'asg' (default) or YYYY-MM-DD — start of the window")
-    ap.add_argument("--year", type=int, default=2026)
+    ap.add_argument("--year", type=int, default=SEASON_YEAR)
     ap.add_argument("--prior", type=int, default=None, help="baseline year (default: year-1)")
     ap.add_argument("--roster", action="store_true", help="peg the whole live roster")
     a = ap.parse_args()

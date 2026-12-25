@@ -504,7 +504,7 @@ def sec_fa_standouts(last_seen: datetime, own_map: dict[int, str],
             if name is None:
                 continue  # no safe name for this mlbam in the offline maps
             vlines.append(f"{name:<24} FB velo {row['d_velo']:+.1f} mph "
-                          f"({row['z']:+.1f}s vs '25)")
+                          f"({row['z']:+.1f}s vs last season)")
         print("  FA FB-velo risers (z >= 1.5):")
         _emit(vlines, cap=8)
 

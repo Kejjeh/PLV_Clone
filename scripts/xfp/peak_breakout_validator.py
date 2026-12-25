@@ -24,7 +24,7 @@ from plv_clone.league_config import SEASON_YEAR
 # Paths
 # ---------------------------------------------------------------------------
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-_PARQUET_2025 = os.path.join(_REPO_ROOT, "data", "research", "xfp_cache", "statcast_2025.parquet")
+_PARQUET_2025 = os.path.join(_REPO_ROOT, "data", "research", "xfp_cache", f"statcast_{SEASON_YEAR - 1}.parquet")
 _PARQUET_2026 = os.path.join(_REPO_ROOT, "data", "research", "xfp_cache", f"statcast_{SEASON_YEAR}.parquet")
 
 # ---------------------------------------------------------------------------
@@ -182,7 +182,7 @@ def _empty_metrics() -> dict:
 
 
 def _compute_deltas(m2026: dict, m2025: dict) -> dict:
-    """Return delta for each metric (2026_szn minus 2025). None if either side is None."""
+    """Return delta for each metric (season minus 2025). None if either side is None."""
     metrics = ["avg_bat_speed", "ev90", "hard_hit_pct", "whiff_pct",
                "chase_pct", "z_contact_pct", "xwobacon"]
     out: dict[str, float | None] = {}
@@ -198,7 +198,7 @@ def _compute_deltas(m2026: dict, m2025: dict) -> dict:
 def _classify(deltas: dict, n_swings_2026: int) -> tuple[str, str, int]:
     """Return (peak_type, peak_note, n_process_signals)."""
     if n_swings_2026 < 100:
-        return "UNCONFIRMED", "Insufficient 2026 data (n_swings < 100).", 0
+        return "UNCONFIRMED", f"Insufficient {SEASON_YEAR} data (n_swings < 100).", 0
 
     signals: list[str] = []
     signal_count = 0
@@ -291,11 +291,11 @@ def batch_peak_validator(batter_ids: list[int]) -> dict[int, dict[str, Any]]:
 
         results[bid] = {
             "metrics": {
-                "2025":     m25,
-                "2026_szn": m26,
+                "prior":     m25,
+                "season": m26,
                 "l21d":     ml21,
             },
-            "deltas_szn_vs_2025": deltas,
+            "deltas_season_vs_prior": deltas,
             "peak_type":          peak_type,
             "peak_note":          peak_note,
             "trade_implication":  _TRADE_IMPLICATIONS[peak_type],
@@ -337,12 +337,12 @@ if __name__ == "__main__":
         print(f"  trade_implication: {r['trade_implication']}")
         print()
 
-        m25  = r["metrics"]["2025"]
-        m26  = r["metrics"]["2026_szn"]
+        m25  = r["metrics"]["prior"]
+        m26  = r["metrics"]["season"]
         ml21 = r["metrics"]["l21d"]
-        d    = r["deltas_szn_vs_2025"]
+        d    = r["deltas_season_vs_prior"]
 
-        header = f"  {'Metric':<18} {'2025':>9} {'2026_szn':>9} {'delta':>9} {'l21d':>9}"
+        header = f"  {'Metric':<18} {'prior':>9} {'season':>9} {'delta':>9} {'l21d':>9}"
         print(header)
         print("  " + "-" * (len(header) - 2))
 

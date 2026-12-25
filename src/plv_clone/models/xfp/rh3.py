@@ -362,7 +362,7 @@ def main():
     proj_year = int(rolling['year'].max())
     df_26 = rolling[rolling['year'] == proj_year].copy()
     if df_26.empty:
-        print('No 2026 data.'); return
+        print(f'No {SEASON_YEAR} data.'); return
     latest_split = int(df_26['split_day'].max())
     df_26 = df_26[(df_26['split_day'] == latest_split) & (df_26['pa_to'] >= EVAL_PA_MIN)]
     valid = df_26.dropna(subset=RH3_FEATS).copy()

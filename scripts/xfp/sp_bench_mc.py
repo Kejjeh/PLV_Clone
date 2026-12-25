@@ -68,7 +68,7 @@ def sp_fp_from_stat(stat: dict) -> float:
     return pitcher_fp(k=k, ip=ip, h=h, er=er, bb=bb, hbp=hbp)
 
 
-def fetch_pitcher_starts_multi_year(mlbam: int, years=(2024, 2025, 2026),
+def fetch_pitcher_starts_multi_year(mlbam: int, years=(SEASON_YEAR - 2, SEASON_YEAR - 1, SEASON_YEAR),
                                       limit: int = 30) -> list[dict]:
     """Pull most-recent `limit` started games across years (newest first)."""
     if not mlbam:
@@ -613,7 +613,7 @@ def main():
 
     # Per-pitcher empirical FPs + samplers
     print(f'  pulling gameLog for {len({n for n,_,_ in remaining_mine + remaining_opp})} '
-          f'pitchers (last {args.history_window} starts each, 2024-2026)...')
+          f'pitchers (last {args.history_window} starts each, last three seasons)...')
     sp_samplers_mine = {}
     sp_samplers_opp = {}
     per_pitcher_stats = {}

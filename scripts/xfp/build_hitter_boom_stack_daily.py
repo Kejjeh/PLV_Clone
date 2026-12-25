@@ -153,7 +153,7 @@ def _summarize_detail(detail: dict) -> dict:
     ss = detail.get('skill_spike_hitter', {}) or {}
     if ss:
         out['skill_spike_hitter'] = {
-            'n_games_2026': ss.get('n_games_2026'),
+            'n_games_season': ss.get('n_games_season'),
             'delta_xwoba': round(ss['delta_xwoba'], 4) if 'delta_xwoba' in ss else None,
             'delta_k_pp': round(ss['delta_k_pp'], 2) if 'delta_k_pp' in ss else None,
             'season_xwoba': round(ss['season_xwoba'], 4) if 'season_xwoba' in ss else None,
@@ -163,7 +163,7 @@ def _summarize_detail(detail: dict) -> dict:
     rf = detail.get('recform_hot_hitter', {}) or {}
     if rf:
         out['recform_hot_hitter'] = {
-            'n_games_2026': rf.get('n_games_2026'),
+            'n_games_season': rf.get('n_games_season'),
             'season_fp_proxy_per_g': round(rf['season_fp_proxy_per_g'], 2) if 'season_fp_proxy_per_g' in rf else None,
             'last10_fp_proxy_per_g': round(rf['last10_fp_proxy_per_g'], 2) if 'last10_fp_proxy_per_g' in rf else None,
             'delta': round(rf['delta'], 2) if 'delta' in rf else None,

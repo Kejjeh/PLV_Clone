@@ -51,6 +51,7 @@ PA = {'single','double','triple','home_run','strikeout','strikeout_double_play',
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _nm  # noqa: E402
 from plv_clone.season_calendar import seasons
+from plv_clone.league_config import SEASON_YEAR
 
 
 def main():
@@ -93,7 +94,7 @@ def main():
                                       k=('events', lambda s: s.isin(['strikeout', 'strikeout_double_play']).sum()))
         for pid, r in g.iterrows():
             c = career.setdefault(pid, [0, 0]); c[0] += r['hr']; c[1] += r['bf']
-            if y == 2026:
+            if y == SEASON_YEAR:
                 cur[pid] = [r['hr'], r['bf']]; kk[pid] = round(r['k'] / r['bf'] * 100) if r['bf'] else None
 
     def hr9(dd, pid):
@@ -140,7 +141,7 @@ def main():
             verdict=get('verdict_top') or get('verdict'),
             xfp=round(float(get('headline_proj')), 1) if get('headline_proj') is not None else None,
             **ac, net_boom=(ac.get('boom_pct', 0) - ac.get('bust_pct', 0)) if ac else None,
-            hr9_2026=hr9(cur, pid), hr9_career=hr9(career, pid), k_pct=kk.get(pid),
+            hr9_season=hr9(cur, pid), hr9_career=hr9(career, pid), k_pct=kk.get(pid),
             flags=' '.join(fl), il=(inj.get(k, 'ACTIVE') not in ('ACTIVE', 'nan', '')),
             nick_sentiment=sent.get(k, '—')))
     df = pd.DataFrame(rows).sort_values('new_pl')
@@ -183,7 +184,7 @@ def main():
                                 f"#{int(r['rp3'])} {r['verdict'] if (isinstance(r['verdict'], str)) else '—'} {g(r['xfp'], 1)}"),
             'L1/L3/L5/L8/Sea': '/'.join(g(r[c], 1) for c in ('L1', 'L3', 'L5', 'L8', 'season')),
             'boom%/bust%(net)': bb,
-            'HR 26/car': f"{g(r['hr9_2026'])}/{g(r['hr9_career'])}",
+            'HR yr/car': f"{g(r['hr9_season'])}/{g(r['hr9_career'])}",
             'K%': g(r['k_pct']),
             # K-composition: K/start + K-FED/IP-FED source (K-fed FP repeats
             # r=.59, IP-fed fades -.14 — rating_reimagine memo; context only).

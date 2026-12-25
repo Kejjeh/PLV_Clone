@@ -50,6 +50,7 @@ HIT = pd.read_csv(C / 'hitters_multiyr_2015_2026.csv')
 # as a FREE AGENT (2026-07-28). NOT join_key — that one sorts tokens and drops
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _norm  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 
 def _bucket(pos):
@@ -159,7 +160,7 @@ def main():
             if bid in B.index:
                 print(fmt(B.loc[bid], nm))
             else:
-                print(f"  {nm:<22} — no qualifying 2026 sample (<{args.min_games}G / unresolved)")
+                print(f"  {nm:<22} — no qualifying {SEASON_YEAR} sample (<{args.min_games}G / unresolved)")
         return
 
     from app.espn_connector import get_my_roster

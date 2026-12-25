@@ -25,6 +25,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 # Canonical join-key normalizer (order-independent, accent/punct-safe); keys are
 # produced and consumed only within this module, so the swap is join-preserving.
 from plv_clone.utils.name_match import join_key as _norm  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 def classify_bucket(pos):
     p = str(pos).upper()
@@ -154,7 +155,7 @@ def main():
     rp3['fp_to'] = rp3['fp_per_start_to'] * rp3['gs_to']
     rp3['key'] = rp3['display_name'].apply(_norm)
     rprs2 = PROJECTIONS.rprs2()
-    rprs2['fp_to'] = rprs2['fp_actual_2026']
+    rprs2['fp_to'] = rprs2[f'fp_actual_{SEASON_YEAR}']
     rprs2['key'] = rprs2['name_api'].apply(_norm)
     # Build name->fp lookup
     fp_map = {}
@@ -164,8 +165,8 @@ def main():
             if k not in fp_map or v > fp_map[k]:
                 fp_map[k] = v
     fa_df['key'] = fa_df['player_name'].apply(_norm)
-    fa_df['fp_2026'] = fa_df['key'].map(fp_map).fillna(0)
-    fa_filt = fa_df[fa_df['fp_2026'] >= 50].drop(columns=['key']).sort_values('fp_2026', ascending=False)
+    fa_df[f'fp_{SEASON_YEAR}'] = fa_df['key'].map(fp_map).fillna(0)
+    fa_filt = fa_df[fa_df[f'fp_{SEASON_YEAR}'] >= 50].drop(columns=['key']).sort_values(f'fp_{SEASON_YEAR}', ascending=False)
     fa_filt.to_csv(f'{OUT_DIR}/fa_above_50fp.csv', index=False)
     print(f"fa_above_50fp.csv: {len(fa_filt)} FAs above 50 FP (model-derived)")
 

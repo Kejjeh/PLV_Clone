@@ -122,7 +122,7 @@ def test_component_skill_spike(monkeypatch):
     assert fired == 0 and d['delta_bb_pp'] == pytest.approx(0.0)
     fired, d = bs._component_skill_spike(111)
     assert fired == 0 and d['reason'] == 'insufficient_starts'
-    assert d['n_starts_2026'] == 4
+    assert d['n_starts_season'] == 4
 
 
 # ---------------------------------------------------------------------------

@@ -504,8 +504,8 @@ def check_il_join() -> None:
     # with no IL coverage at all, e.g. 2018)
     cur = merged[merged['year'] == SEASON_YEAR]
     if cur.empty:
-        add_row('data_health', 'il_join_match_rate', '2026', None, 'FAIL',
-                'no 2026 rows on the rolling grid')
+        add_row('data_health', 'il_join_match_rate', f'{SEASON_YEAR}', None, 'FAIL',
+                f'no {SEASON_YEAR} rows on the rolling grid')
         return
     cur_rate = float(cur['hit'].mean())
     sd_max = int(cur['split_day'].max())
@@ -515,7 +515,7 @@ def check_il_join() -> None:
     ratio = cur_rate / comp if comp and np.isfinite(comp) else float('nan')
     status = ('FAIL' if (not np.isfinite(ratio) or ratio < 0.25)
               else 'WARN' if ratio < 0.55 else 'PASS')
-    add_row('data_health', 'il_join_match_rate', '2026', cur_rate, status,
+    add_row('data_health', 'il_join_match_rate', f'{SEASON_YEAR}', cur_rate, status,
             f'ratio {ratio:.2f} vs prior-year same-split-day comparator '
             f'{comp:.3f} (n={len(cur)}); collapse (<0.25x) = dead join')
 
@@ -595,7 +595,7 @@ def check_il_tx_json_freshness() -> None:
 def check_ros_opp_xwoba() -> None:
     """NaN-pre-fill rate of ros_opp_xwoba_weighted on the 2026 rolling grid."""
     if not (ROLLING_P_CSV.exists() and ROS_SCHED_CSV.exists()):
-        add_row('data_health', 'ros_opp_xwoba_nan_rate', '2026', None, 'SKIP',
+        add_row('data_health', 'ros_opp_xwoba_nan_rate', f'{SEASON_YEAR}', None, 'SKIP',
                 'rolling or ros_schedule_features CSV missing')
         return
     rolling = pd.read_csv(ROLLING_P_CSV,
@@ -605,8 +605,8 @@ def check_ros_opp_xwoba() -> None:
     merged = rolling.merge(ros, on=['pitcher', 'year', 'split_day'], how='left')
     nan_rate = float(merged['ros_opp_xwoba_weighted'].isna().mean())
     status = 'FAIL' if nan_rate > 0.50 else ('WARN' if nan_rate > 0.20 else 'PASS')
-    add_row('data_health', 'ros_opp_xwoba_nan_rate', '2026', nan_rate, status,
-            f'fraction of 2026 rolling rows with no schedule-strength value pre-fill (n={len(merged)})')
+    add_row('data_health', 'ros_opp_xwoba_nan_rate', f'{SEASON_YEAR}', nan_rate, status,
+            f'fraction of {SEASON_YEAR} rolling rows with no schedule-strength value pre-fill (n={len(merged)})')
 
 
 def check_ros_cache_frozen() -> None:
@@ -620,7 +620,7 @@ def check_ros_cache_frozen() -> None:
     ros26 = ros[ros['year'] == SEASON_YEAR]
     if ros26.empty:
         add_row('data_health', 'ros_cache_split_day_lag', 'all', None, 'FAIL',
-                'no 2026 rows in ros schedule cache at all')
+                f'no {SEASON_YEAR} rows in ros schedule cache at all')
         return
     ros_max = int(ros26['split_day'].max())
     season_day = (TODAY - SEASON_START).days
@@ -633,7 +633,7 @@ def check_ros_cache_frozen() -> None:
         status = 'FAIL' if lag_roll > 14 else ('WARN' if lag_roll > 7 else 'PASS')
         add_row('data_health', 'ros_cache_split_day_lag', 'vs_rolling_grid',
                 lag_roll, status,
-                f'rolling 2026 max split_day={roll_max}; ' + seg_notes[0])
+                f'rolling {SEASON_YEAR} max split_day={roll_max}; ' + seg_notes[0])
     status = 'FAIL' if lag_cal > 21 else ('WARN' if lag_cal > 10 else 'PASS')
     add_row('data_health', 'ros_cache_split_day_lag', 'vs_calendar', lag_cal,
             status, seg_notes[0] + ' (weekly grid: some lag is normal)')

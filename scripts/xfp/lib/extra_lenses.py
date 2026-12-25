@@ -294,7 +294,7 @@ def _statcast_2026_pitch():
         return pd.read_parquet(p, columns=['pitcher', 'game_date', 'pitch_type',
                                            'release_speed', 'description', 'events', 'zone'])
     except Exception as e:
-        _warn("statcast_2026_pitch", e)
+        _warn(f"statcast_{SEASON_YEAR}_pitch", e)
         return None
 
 

@@ -33,8 +33,8 @@ sys.path.insert(0, str(REPO))
 CACHE_PATH = REPO / "data" / "research" / "xfp_cache" / "historical_comp_snapshots.parquet"
 NAME_RES_PATH = REPO / "data" / "research" / "xfp_cache" / f"name_resolution_{SEASON_YEAR}.csv"
 
-# Years used to build the historical snapshot DB (never include 2026 targets)
-HIST_YEARS = list(range(2015, 2026))
+# Years used to build the historical snapshot DB (never this season's targets)
+HIST_YEARS = list(range(2015, SEASON_YEAR))
 TARGET_YEARS = seasons(2015)  # the current season is the target batter's state
 
 

@@ -2653,7 +2653,7 @@ def _render_closer_tracker_simple():
         cols = closers.columns.tolist()
         for _, r in closers.head(15).iterrows():
             name_col = 'name' if 'name' in cols else ('player_name' if 'player_name' in cols else cols[0])
-            sv_col = 'sv' if 'sv' in cols else ('sv_2026' if 'sv_2026' in cols else 'saves')
+            sv_col = 'sv' if 'sv' in cols else (f'sv_{SEASON_YEAR}' if f'sv_{SEASON_YEAR}' in cols else 'saves')
             team_col = 'team' if 'team' in cols else 'proTeam'
             try:
                 out.append(f'<tr><td>{h(str(r.get(team_col, "?")))}</td>'

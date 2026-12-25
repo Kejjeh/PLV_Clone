@@ -17,7 +17,7 @@ SCHEMA = [
     'player_id', 'player_name', 'kind',
     'bucket', 'signal', 'model_at_call', 'sus_ev_at_call',
     'skill_attributable', 'luck_attributable', 'staleness_score',
-    'n_2026',
+    'n_2026',  # current-season sample; the log's column keeps its first name
     'actual_fp_per_unit_4wk_post', 'actual_fp_per_unit_8wk_post',
     'backfill_date_4wk', 'backfill_date_8wk',
 ]
@@ -33,7 +33,7 @@ def _ensure_header():
 def log_call(*, scope: str, player_id, player_name: str, kind: str,
              bucket: str, signal: str, model_at_call,
              sus_ev_at_call, skill_attributable, luck_attributable,
-             staleness_score, n_2026):
+             staleness_score, n_season):
     """Append one row. All fields except player_id may be None (written as '')."""
     _ensure_header()
     row = {
@@ -50,7 +50,7 @@ def log_call(*, scope: str, player_id, player_name: str, kind: str,
         'skill_attributable': f'{skill_attributable:.4f}' if skill_attributable is not None else '',
         'luck_attributable': f'{luck_attributable:.4f}' if luck_attributable is not None else '',
         'staleness_score': f'{staleness_score:.4f}' if staleness_score is not None else '',
-        'n_2026': n_2026 if n_2026 is not None else '',
+        'n_2026': n_season if n_season is not None else '',
         'actual_fp_per_unit_4wk_post': '',
         'actual_fp_per_unit_8wk_post': '',
         'backfill_date_4wk': '',

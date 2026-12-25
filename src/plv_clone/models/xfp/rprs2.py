@@ -112,6 +112,7 @@ FEATS_RPRS2 = BASE_FEATS + NEW_FEATS
 # validation_runs record. Backfill completed 2026-05-23.
 from plv_clone.models.xfp.validated_signals import check_feats_validated as _check_feats_validated
 from plv_clone.fantasy.scoring import parse_ip as _canon_parse_ip  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 with warnings.catch_warnings():
     warnings.simplefilter("default", UserWarning)
     _check_feats_validated(FEATS_RPRS2, target="rprs2", strict=True)
@@ -434,33 +435,33 @@ def main():
     # of ~15 inline re-derivations). A/B-verified vs the old inline expression
     # 2026-07-19: projections CSV identical.
     from plv_clone.fantasy.scoring import pitcher_fp as _pfp
-    cnt_df['fp_actual_2026'] = _pfp(
+    cnt_df[f'fp_actual_{SEASON_YEAR}'] = _pfp(
         k=cnt_df['strikeOuts'], ip=cnt_df['ip'], h=cnt_df['hits'],
         er=cnt_df['earnedRuns'], bb=cnt_df['baseOnBalls'],
         hbp=cnt_df['hitByPitch'], sv=cnt_df['saves'], hld=cnt_df['holds'],
     ).round(1)
-    cnt_df = cnt_df[['pitcher','name','saves','holds','fp_actual_2026']].rename(
-        columns={'name':'name_api','saves':'sv_2026','holds':'hld_2026'})
+    cnt_df = cnt_df[['pitcher','name','saves','holds',f'fp_actual_{SEASON_YEAR}']].rename(
+        columns={'name':'name_api','saves':f'sv_{SEASON_YEAR}','holds':f'hld_{SEASON_YEAR}'})
     valid = valid.merge(cnt_df, on='pitcher', how='left')
     # Match-rate guard (audit 2026-07-19, same failure shape as the 6-week
     # rp3 IL-join regression): if the counting-stats id space desyncs from the
     # rolling substrate, every fp_actual_2026 silently becomes 0 and xfp_ros
     # collapses to xfp_full_year for the whole board. Fail LOUD instead.
-    _cnt_match = float(valid['fp_actual_2026'].notna().mean()) if len(valid) else 0.0
-    print(f'  counting-stats join match rate: {_cnt_match:.0%} ({valid["fp_actual_2026"].notna().sum()}/{len(valid)})')
+    _cnt_match = float(valid[f'fp_actual_{SEASON_YEAR}'].notna().mean()) if len(valid) else 0.0
+    print(f'  counting-stats join match rate: {_cnt_match:.0%} ({valid[f"fp_actual_{SEASON_YEAR}"].notna().sum()}/{len(valid)})')
     if len(valid) >= 20 and _cnt_match < 0.5:
         raise RuntimeError(
             f'rprs2 counting-stats join matched only {_cnt_match:.0%} of the RP pool '
             f'— pitcher_counting_stats JSON is stale or id-desynced; refusing to '
             f'publish an xfp_ros board with the RoS subtraction silently zeroed.')
-    valid['fp_actual_2026'] = valid['fp_actual_2026'].fillna(0)
+    valid[f'fp_actual_{SEASON_YEAR}'] = valid[f'fp_actual_{SEASON_YEAR}'].fillna(0)
     # xfp_ros is the GENUINE rest-of-season figure: the full-season projection
     # (model target = fp_year_total) MINUS the FP already banked in 2026. This
     # is the correct mid-season scaling — do NOT publish xfp_full_year as the
     # forward number. The verdict_backtest_2026-06-11 "RP mis-scale" note was a
     # backtest-comparison artifact (its ranking lens compares full-season proj
     # vs partial actual on purpose); production is correct. See module docstring.
-    valid['xfp_ros'] = (valid['xfp_full_year'] - valid['fp_actual_2026']).round(1)
+    valid['xfp_ros'] = (valid['xfp_full_year'] - valid[f'fp_actual_{SEASON_YEAR}']).round(1)
     valid['xfp_ros_p25'], valid['xfp_ros_p75'] = quantile_band(
         valid['xfp_ros'].to_numpy(), valid['xfp_sigma'].to_numpy())
     assert ((valid['xfp_ros_p25'] <= valid['xfp_ros'])
@@ -543,8 +544,8 @@ def main():
     keep = ['rank','pitcher','name_api','data_quality_tag','lag_quality_tag',
             'role_lag1','sv_lag1','hld_lag1',
             'g_to','sv_to','hld_to','gf_to','gf_pct_to','sv_per_g_to',
-            'sv_2026','hld_2026',
-            'fp_actual_2026','xfp_full_year','xfp_p25','xfp_p75',
+            f'sv_{SEASON_YEAR}',f'hld_{SEASON_YEAR}',
+            f'fp_actual_{SEASON_YEAR}','xfp_full_year','xfp_p25','xfp_p75',
             'xfp_ros','xfp_ros_p25','xfp_ros_p75',
             'replacement_xfp','replacement_delta','signal']
     keep = [c for c in keep if c in valid.columns]
@@ -559,12 +560,12 @@ def main():
     _tmp = PROJ_CSV.with_suffix('.csv.tmp')
     valid[keep].to_csv(_tmp, index=False)
     _tmp.replace(PROJ_CSV)
-    print(f'Wrote {PROJ_CSV}: {len(valid)} 2026 RP RoS projections')
+    print(f'Wrote {PROJ_CSV}: {len(valid)} {SEASON_YEAR} RP RoS projections')
 
     print('\nTop 15 by projected RoS FP:')
     show = valid.sort_values('xfp_ros', ascending=False).head(15)
-    cols_show = ['rank','name_api','data_quality_tag','lag_quality_tag','role_lag1','g_to','sv_to','gf_to','sv_2026',
-                 'fp_actual_2026','xfp_full_year','xfp_ros','signal','replacement_delta']
+    cols_show = ['rank','name_api','data_quality_tag','lag_quality_tag','role_lag1','g_to','sv_to','gf_to',f'sv_{SEASON_YEAR}',
+                 f'fp_actual_{SEASON_YEAR}','xfp_full_year','xfp_ros','signal','replacement_delta']
     print(show[cols_show].to_string(index=False))
 
 

@@ -407,7 +407,7 @@ def _summarize_boom_detail(detail: dict) -> dict:
     ss = detail.get('skill_spike', {})
     if ss:
         out['skill_spike'] = {
-            'n_starts_2026': ss.get('n_starts_2026'),
+            'n_starts_season': ss.get('n_starts_season'),
             'delta_k_pp': round(ss['delta_k_pp'], 2) if 'delta_k_pp' in ss else None,
             'delta_bb_pp': round(ss['delta_bb_pp'], 2) if 'delta_bb_pp' in ss else None,
             'reason': ss.get('reason'),

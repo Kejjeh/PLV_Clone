@@ -38,6 +38,7 @@ from pathlib import Path
 
 from plv_clone.paths import ROOT as REPO
 from plv_clone.season_calendar import seasons
+from plv_clone.league_config import SEASON_YEAR
 CACHE = REPO / 'data' / 'research' / 'xfp_cache'
 OUT_CSV = CACHE / 'hitter_lineup_features_2018_2026.csv'
 
@@ -101,7 +102,7 @@ def _entropy_nats(spots: pd.Series) -> float:
 
 
 def main():
-    print('Building hitter lineup features 2018-2026...', flush=True)
+    print(f'Building hitter lineup features 2018-{SEASON_YEAR}...', flush=True)
     frames = []
     for y in YEARS:
         p = CACHE / f'hitter_lineup_appearances_{y}.parquet'

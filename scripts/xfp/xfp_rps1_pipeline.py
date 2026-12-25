@@ -24,6 +24,8 @@ import numpy as np
 import pandas as pd
 import joblib
 
+from plv_clone.league_config import SEASON_YEAR
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -163,8 +165,8 @@ def main():
     for f, c in sorted(zip(feats, coefs), key=lambda x: -abs(x[1]))[:12]:
         print(f'    {f:<22s} {c:+.4f}')
 
-    # Project 2026: target year is 2026, lag features come from 2025
-    proj_src = raw[raw['year'] == 2025].copy()
+    # Project this season; the lag features come from last season
+    proj_src = raw[raw['year'] == SEASON_YEAR - 1].copy()
     proj_src['role_closer'] = (proj_src['role'] == 'closer').astype(int)
     proj_src['role_setup']  = (proj_src['role'] == 'setup').astype(int)
     proj_src['role_middle'] = (proj_src['role'] == 'middle').astype(int)
@@ -209,9 +211,9 @@ def main():
         if col in out.columns and c not in out.columns:
             out[c] = out[col]
     out[keep].to_csv(PROJ_CSV, index=False)
-    print(f'Wrote {PROJ_CSV}: {len(out)} 2026 RP projections')
+    print(f'Wrote {PROJ_CSV}: {len(out)} {SEASON_YEAR} RP projections')
 
-    print('\nTop 15 by projected 2026 FP total:')
+    print(f'\nTop 15 by projected {SEASON_YEAR} FP total:')
     print(out.head(15)[['rank','name','team_abbr','role','sv','hld','fp','xfp_rps1_total']]
           .to_string(index=False))
 

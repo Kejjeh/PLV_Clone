@@ -269,7 +269,7 @@ def run_one_ptype(ptype: str, target_sd: int):
 
     live = build_live_features(ptype, target_sd)
     if live.empty:
-        print(f'  [{ptype}] no live 2026 rows; skipping', file=sys.stderr)
+        print(f'  [{ptype}] no live {SEASON_YEAR} rows; skipping', file=sys.stderr)
         return pd.DataFrame()
 
     # Impute missing features to training mean (z=0 after standardize)

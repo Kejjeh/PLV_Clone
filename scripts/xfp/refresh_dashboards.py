@@ -243,7 +243,7 @@ def main():
     # loud STALE warning past 5 days. This step keeps the RATE stats current.
     # (Root cause of the 2026-07-08 Jax RP-mislabel: this file sat un-refreshed
     # from 06-06 because it lived only as a manual _oneoff.)
-    ok_fg = run('0.8. Refresh FanGraphs 2026 snapshot (Stuff+/GS) [fail-soft]',
+    ok_fg = run('0.8. Refresh FanGraphs season snapshot (Stuff+/GS) [fail-soft]',
                 'python -X utf8 scripts/_oneoff/fg_2026_current.py',
                 timeout=240)
     if not ok_fg:
@@ -348,13 +348,13 @@ def main():
     # minutes later with no consumer in between — so run them here ONLY when
     # the model rebuild is being skipped (--no-models fast path).
     if args.no_models:
-        run('1.75 (was 1c). Build hitter rolling snapshot cache (weekly cadence 2024-2026)',
+        run('1.75 (was 1c). Build hitter rolling snapshot cache (weekly cadence since 2024)',
             'python -X utf8 scripts/xfp/build_rolling_hitters.py',
             timeout=300)
-        run('1.8 (was 1d). Build SP rolling snapshot cache (weekly cadence 2024-2026)',
+        run('1.8 (was 1d). Build SP rolling snapshot cache (weekly cadence since 2024)',
             'python -X utf8 scripts/xfp/build_rolling_pitchers.py',
             timeout=300)
-        run('1.85 (was 1e). Build RP rolling snapshot cache (weekly cadence 2024-2026)',
+        run('1.85 (was 1e). Build RP rolling snapshot cache (weekly cadence since 2024)',
             'python -X utf8 scripts/xfp/build_rolling_relievers.py',
             timeout=300)
 

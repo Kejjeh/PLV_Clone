@@ -248,7 +248,7 @@ def build():
 def main():
     d, n_train = build()
     print(f"Model: Ridge on {n_train} SP-seasons (2021-25, as-of-June-6 -> RoS). "
-          f"2026 SP pool: {len(d)} (>= {MIN_GS} GS).\n")
+          f"{SEASON_YEAR} SP pool: {len(d)} (>= {MIN_GS} GS).\n")
 
     has_own = (d["own"] != "").any()
     fmt = lambda r: (f"{r.player_name_fg:<21}{(r.own if has_own else str(r.team))[:15]:<16}"
