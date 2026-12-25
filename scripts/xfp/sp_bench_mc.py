@@ -290,8 +290,10 @@ def _predict_rotation_starts_robust(mlbam, team_id, schedules_by_team,
     confirmed_dt = [datetime.fromisoformat(d).date() for d in confirmed_dates]
     anchor = max([latest_actual] + confirmed_dt)
     team_games = schedules_by_team.get(team_id, [])
+    # A game MLB has already assigned to another starter is not open to him.
     team_dates_in_window = {g['date']: g for g in team_games
-                              if today.isoformat() <= g['date'] <= week_end.isoformat()}
+                              if today.isoformat() <= g['date'] <= week_end.isoformat()
+                              and g.get('my_probable_id') in (None, mlbam)}
     predicted = []
     nd = anchor
     for _ in range(3):

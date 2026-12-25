@@ -495,3 +495,70 @@ def test_fetch_week_probables_predict_ids_empty_is_confirmed_only():
         http_get=_make_http_get({"schedule?sportId=1": schedule_payload}),
     )
     assert result.starts == {(111111, date(2026, 5, 24)): "BAL"}
+
+
+def _hou_vs_bal(day, hou_probable=None):
+    home = {"team": {"id": 117, "abbreviation": "HOU"}}
+    if hou_probable is not None:
+        home["probablePitcher"] = {"id": hou_probable}
+    return {"gameDate": f"2026-05-{day}T19:00:00Z",
+            "teams": {"home": home,
+                      "away": {"team": {"id": 110, "abbreviation": "BAL"}}}}
+
+
+def _predict_one_hou_arm(dates):
+    """Starts found for one HOU arm on a clean 5-day cadence (next turn 5/24)."""
+    log = {"stats": [{"splits": [
+        {"date": d, "stat": {"gamesStarted": "1"}}
+        for d in ("2026-05-19", "2026-05-14", "2026-05-09")]}]}
+    return fetch_week_probables(
+        week_start=date(2026, 5, 24), week_end=date(2026, 5, 27),
+        pitcher_ids=[686613],
+        http_get=_make_http_get({
+            "schedule?sportId=1": {"dates": dates},
+            "people/686613?hydrate": {"people": [{"id": 686613, "currentTeam": {"id": 117}}]},
+            "people/686613/stats": log,
+        }),
+    ).starts
+
+
+def test_prediction_skips_game_assigned_to_a_starter_outside_the_pool():
+    """MLB has announced a teammate nobody here owns for 5/24. The predicted
+    turn moves to the next open game instead of double-booking that one (O12)."""
+    starts = _predict_one_hou_arm([
+        {"date": "2026-05-24", "games": [_hou_vs_bal(24, hou_probable=999999)]},
+        {"date": "2026-05-25", "games": [_hou_vs_bal(25)]},
+    ])
+    assert starts == {(686613, date(2026, 5, 25)): "BAL"}
+
+
+def test_prediction_dropped_when_every_reachable_game_is_assigned():
+    starts = _predict_one_hou_arm([
+        {"date": f"2026-05-{d}", "games": [_hou_vs_bal(d, hou_probable=999990 + d)]}
+        for d in (24, 25, 26)
+    ])
+    assert starts == {}
+
+
+def test_half_announced_doubleheader_still_has_an_open_start():
+    starts = _predict_one_hou_arm([
+        {"date": "2026-05-24",
+         "games": [_hou_vs_bal(24, hou_probable=999999), _hou_vs_bal(24)]},
+    ])
+    assert starts == {(686613, date(2026, 5, 24)): "BAL"}
+
+
+def test_bench_mc_predictor_skips_game_assigned_to_another_starter(monkeypatch):
+    """Sibling predictor in sp_bench_mc: same rule."""
+    from plv_clone.paths import ROOT
+    monkeypatch.syspath_prepend(str(ROOT / "scripts" / "xfp"))
+    import sp_bench_mc
+    log = {"stats": [{"splits": [
+        {"date": d, "stat": {"gamesStarted": 1}}
+        for d in ("2026-05-19", "2026-05-14", "2026-05-09")]}]}
+    monkeypatch.setattr(sp_bench_mc, "_fetch_json", lambda url: log)
+    games = [{"date": "2026-05-24", "opp_team": "BAL", "my_probable_id": 999999},
+             {"date": "2026-05-25", "opp_team": "SEA", "my_probable_id": None}]
+    out = sp_bench_mc._predict_rotation_starts_robust(
+        686613, 117, {117: games}, [], date(2026, 5, 24), date(2026, 5, 27))
+    assert [(g["date"], g["opp_team"]) for g in out] == [("2026-05-25", "SEA")]

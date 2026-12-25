@@ -7,6 +7,7 @@ literals.
 """
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -374,6 +375,12 @@ def fetch_week_probables(
     # pitcher_id -> list of (date, opp) for ALL their team's games in window
     team_schedule_by_pid: dict[int, list[tuple[date, str]]] = {p: [] for p in pitcher_set}
     confirmed_dates_by_pid: dict[int, list[date]] = {p: [] for p in pitcher_set}
+    # (team_id, date) -> games with no announced starter for that team. Counted
+    # from EVERY probable, not just pitcher_ids: a game assigned to a starter
+    # nobody in the pool owns is still not available to predict into (O12).
+    # A count, not a flag, so one announced half of a doubleheader leaves the
+    # other half open.
+    open_games: Counter[tuple[int, date]] = Counter()
 
     for date_block in sched.get("dates", []):
         for game in date_block.get("games", []):
@@ -389,6 +396,9 @@ def fetch_week_probables(
                 probable = self_side.get("probablePitcher") or {}
                 pid = probable.get("id")
                 if pid is None:
+                    self_tid = (self_side.get("team") or {}).get("id")
+                    if self_tid is not None:
+                        open_games[(self_tid, game_date)] += 1
                     continue
                 opp_team = (opp_side.get("team") or {}).get("abbreviation", "?").upper()
                 if int(pid) in pitcher_set:
@@ -484,19 +494,16 @@ def fetch_week_probables(
                               "tid": pid_team_id.get(pid),
                               "slide": meta["slide"], "gap": meta["gap"]})
 
-    # One starter per team-game. A team-date already held by an MLB-confirmed
-    # probable is closed to predictions; among competing predictions the
+    # One starter per team-game. A game MLB has already assigned to ANY starter
+    # is closed to predictions; among competing predictions the
     # least-speculative wins — no +/-1 slide first, then the shorter inferred
     # rotation gap, then pitcher id purely so the result is deterministic.
-    taken: set[tuple[int, date]] = {
-        (pid_team_id[p], d) for (p, d) in mlb_confirmed_keys if p in pid_team_id
-    }
     for r in sorted(pred_rows, key=lambda r: (r["slide"], r["gap"], r["pid"])):
         if r["tid"] is None:
             confirmed.setdefault((r["pid"], r["date"]), r["opp"])
             continue
         game_date, opp = r["date"], r["opp"]
-        if (r["tid"], game_date) in taken:
+        if open_games[(r["tid"], game_date)] <= 0:
             # Losing the coin-flip for a team-game does NOT mean he sits the
             # week. A rotation has as many slots as the club has games, so the
             # runner-up takes the next OPEN one — bounded, because a slot that
@@ -505,15 +512,17 @@ def fetch_week_probables(
             # arms, three unannounced games, one start silently deleted).
             game_date, opp = None, None
             for cand_date, cand_opp in sorted(team_schedule_by_pid.get(r["pid"], [])):
-                if cand_date <= r["date"] or (r["tid"], cand_date) in taken:
+                if cand_date <= r["date"] or open_games[(r["tid"], cand_date)] <= 0:
                     continue
+                if (r["pid"], cand_date) in confirmed:
+                    continue  # he already starts that day (split doubleheader)
                 if (cand_date - r["date"]).days > _MAX_ROTATION_SLIDE_DAYS:
                     break
                 game_date, opp = cand_date, cand_opp
                 break
             if game_date is None:
                 continue
-        taken.add((r["tid"], game_date))
+        open_games[(r["tid"], game_date)] -= 1
         confirmed.setdefault((r["pid"], game_date), opp)
 
     return WeekProbables(starts=confirmed, confirmed_keys=frozenset(mlb_confirmed_keys))
