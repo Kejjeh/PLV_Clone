@@ -85,6 +85,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from lib.volume_model import nothing_to_project
 from lib.volume_model import make_pipe as _lib_make_pipe, \
     cell_spearman as _lib_cell_spearman, wavg as _lib_wavg, \
     attach_team_games as _lib_attach_team_games, \
@@ -453,6 +454,9 @@ def main():
              .groupby('pitcher', as_index=False, sort=False)
              .tail(1))
     df_26 = df_26.dropna(subset=RP_VOLUME_FEATS).drop_duplicates('pitcher')
+    if nothing_to_project(df_26, proj_year=proj_year, unit='RP volume',
+                          min_team_games=TEAMGAMES_TO_MIN, out_csv=PROJ_CSV):
+        return verdict
     df_26['proj_ros_g_per_teamgame'] = np.clip(
         pipe.predict(df_26[RP_VOLUME_FEATS].values), *PRED_CLIP)
     df_26['naive_pace'] = df_26['g_per_teamgame_to']

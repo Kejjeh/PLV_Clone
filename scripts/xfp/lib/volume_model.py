@@ -308,3 +308,24 @@ def check_gates(per_year: dict, pooled: dict, *, pooled_gate: float,
     g3 = all(per_year.get(y, {'delta': -1})['delta'] > 0 for y in holdout_years)
     lines.append(f"Gate 3 holdout {holdout_years} both Δ>0: {'PASS' if g3 else 'FAIL'}")
     return (g1 and g2 and g3), lines
+
+
+# ------------------------------------------------------- early-season guard
+def nothing_to_project(rows: pd.DataFrame, *, proj_year: int, unit: str,
+                       min_team_games: int, out_csv) -> bool:
+    """True when no player qualifies for a projection yet. Says why, loudly.
+
+    In the first weeks of a season no club has played ``min_team_games``, so
+    the qualifying table is empty and ``predict`` raised "Found array with 0
+    sample(s)" (issue #114). The step now stops here and writes NOTHING: the
+    file on disk stays as it was, which early in a season means LAST season's
+    final projection. Readers must not present that as this season's volume.
+    """
+    if len(rows):
+        return False
+    print(f'\nNO {proj_year} {unit} PROJECTION WRITTEN: no player has a club '
+          f'with at least {min_team_games} games played yet (or none passed '
+          f'the other filters).', flush=True)
+    print(f'  {out_csv} is left unchanged. Early in a season it still holds '
+          f'the previous season\'s final projection (issue #114).', flush=True)
+    return True
