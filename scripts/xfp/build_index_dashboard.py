@@ -866,6 +866,14 @@ HTML_TEMPLATE = render_app()
 from plv_clone.utils.name_match import safe_name_key as _norm_audit  # noqa: E402
 
 
+def _pitcher_names() -> pd.DataFrame:
+    """``pitcher`` and ``name`` from this season's counting stats."""
+    path = ROOT / f'data/research/xfp_cache/pitcher_counting_stats_{SEASON_YEAR}.json'
+    if not path.exists():
+        return pd.DataFrame(columns=['pitcher', 'name'])
+    return pd.DataFrame(json.loads(path.read_text(encoding='utf-8')))[['pitcher', 'name']]
+
+
 def _marcel_fp(multiyr: pd.DataFrame, player_id: int, id_col: str,
                fp_col: str, gs_col: str, year_col: str = 'year') -> dict | None:
     """Compute 3-year weighted Marcel for a player, weights 5/4/3 on yr T-1/T-2/T-3."""
@@ -1004,12 +1012,7 @@ def build_team_audit() -> dict:
     rp_sp['key'] = rp_sp['player_name'].apply(_norm_audit)
     sp_lookup = {r['key']: r.to_dict() for _, r in rp_sp.iterrows()}
 
-    pcs_path = ROOT / f'data/research/xfp_cache/pitcher_counting_stats_{SEASON_YEAR}.json'
-    if pcs_path.exists():
-        with open(pcs_path) as f:
-            pcs = pd.DataFrame(json.load(f))[['pitcher', 'name']]
-    else:
-        pcs = pd.DataFrame(columns=['pitcher', 'name'])
+    pcs = _pitcher_names()
     rp_roll = pd.read_csv(ROOT / 'data/research/xfp_cache/rolling_relievers_2018_2026.csv')
     rp_roll = rp_roll[rp_roll['year'] == SEASON_YEAR].sort_values('split_day').drop_duplicates('pitcher', keep='last')
     rp_roll = rp_roll.merge(pcs, on='pitcher', how='left')

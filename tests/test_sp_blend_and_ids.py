@@ -8,6 +8,7 @@ import xfp_checks as xc
 import xfp_v8_midseason as ms
 from sp_xfp_panel import make_panel, surname
 from v11_spotcheck import build_blended_inputs
+from plv_clone.league_config import SEASON_YEAR
 
 
 def _row(year, pitcher=1, pitches=1000, bip=300, **kw):
@@ -22,7 +23,7 @@ def _row(year, pitcher=1, pitches=1000, bip=300, **kw):
 
 # ---------------------------------------------------------------- blend_pitcher
 def test_blend_rate_features_are_pitch_weighted():
-    r25 = _row(2025, pitches=3000, swstr_pct=0.10); r26 = _row(2026, pitches=1000, swstr_pct=0.14)
+    r25 = _row(SEASON_YEAR - 1, pitches=3000, swstr_pct=0.10); r26 = _row(SEASON_YEAR, pitches=1000, swstr_pct=0.14)
     b = ms.blend_pitcher(r25, r26)
     assert b['cohort'] == 'blended'
     assert np.isclose(b['weight_2026'], 0.25)
@@ -30,33 +31,33 @@ def test_blend_rate_features_are_pitch_weighted():
 
 
 def test_blend_xwoba_is_two_sample_bayes():
-    r25 = _row(2025, bip=400, xwoba_contact=0.30); r26 = _row(2026, bip=100, xwoba_contact=0.40)
+    r25 = _row(SEASON_YEAR - 1, bip=400, xwoba_contact=0.30); r26 = _row(SEASON_YEAR, bip=100, xwoba_contact=0.40)
     b = ms.blend_pitcher(r25, r26)
     expect = (400 * 0.30 + 100 * 0.40 + ms.PRIOR_N * ms.PRIOR_MEAN) / (500 + ms.PRIOR_N)
     assert np.isclose(b['xwoba_contact'], expect)
 
 
 def test_blend_2026_only_requires_min_pitches():
-    assert ms.blend_pitcher(None, _row(2026, pitches=ms.ROOKIE_MIN_PITCHES - 1)) is None
-    b = ms.blend_pitcher(None, _row(2026, pitches=ms.ROOKIE_MIN_PITCHES))
+    assert ms.blend_pitcher(None, _row(SEASON_YEAR, pitches=ms.ROOKIE_MIN_PITCHES - 1)) is None
+    b = ms.blend_pitcher(None, _row(SEASON_YEAR, pitches=ms.ROOKIE_MIN_PITCHES))
     assert b['cohort'] == '2026_only' and b['weight_2026'] == 1.0
 
 
 def test_blend_2025_only_keeps_prior_season():
-    b = ms.blend_pitcher(_row(2025), None)
+    b = ms.blend_pitcher(_row(SEASON_YEAR - 1), None)
     assert b['cohort'] == '2025_only' and b['weight_2026'] == 0.0
 
 
 def test_blended_row_carries_as_of_sample_sizes():
-    b = ms.blend_pitcher(_row(2025, pitches=2500), _row(2026, pitches=500))
+    b = ms.blend_pitcher(_row(SEASON_YEAR - 1, pitches=2500), _row(SEASON_YEAR, pitches=500))
     assert b['n_pitches_2025'] == 2500 and b['n_pitches_2026'] == 500
 
 
 def test_non_rate_features_use_latest_available_value_outright():
     """Pins the documented (and dashboard-labelled) behaviour: pitching_plus / pitch_entropy / bb_pfxz
     are NOT pitch-weighted -- the 2026 YTD value is used outright when present."""
-    df = pd.DataFrame([_row(2025, pitches=3000, pitching_plus=90.0, pitch_entropy=1.0, bb_pfxz=-0.2),
-                       _row(2026, pitches=300, pitching_plus=120.0, pitch_entropy=1.5, bb_pfxz=-0.9)])
+    df = pd.DataFrame([_row(SEASON_YEAR - 1, pitches=3000, pitching_plus=90.0, pitch_entropy=1.0, bb_pfxz=-0.2),
+                       _row(SEASON_YEAR, pitches=300, pitching_plus=120.0, pitch_entropy=1.5, bb_pfxz=-0.9)])
     feats = ['swstr_pct', 'pitching_plus', 'pitch_entropy', 'bb_pfxz', 'k_pct_lag1', 'ip_resid_lag1']
     b = build_blended_inputs(df, feats).iloc[0]
     assert np.isclose(b['pitching_plus'], 120.0)
@@ -66,14 +67,14 @@ def test_non_rate_features_use_latest_available_value_outright():
     assert xc.BLEND_SEMANTICS['swstr_pct'] == 'pitch_weighted'
 
 
-def test_blended_inputs_fall_back_to_2025_when_2026_value_missing():
-    df = pd.DataFrame([_row(2025, pitching_plus=95.0), _row(2026, pitching_plus=np.nan)])
+def test_blended_inputs_fall_back_to_last_season_when_this_one_is_missing():
+    df = pd.DataFrame([_row(SEASON_YEAR - 1, pitching_plus=95.0), _row(SEASON_YEAR, pitching_plus=np.nan)])
     b = build_blended_inputs(df, ['pitching_plus']).iloc[0]
     assert np.isclose(b['pitching_plus'], 95.0)
 
 
 def test_blended_interactions_recomputed_from_blended_primitives():
-    df = pd.DataFrame([_row(2025), _row(2026, swstr_pct=0.2, bip_pct=0.6)])
+    df = pd.DataFrame([_row(SEASON_YEAR - 1), _row(SEASON_YEAR, swstr_pct=0.2, bip_pct=0.6)])
     b = build_blended_inputs(df, ['xwoba_per_pa', 'xwoba_x_swstr']).iloc[0]
     assert np.isclose(b['xwoba_per_pa'], b['xwoba_contact'] * b['bip_pct'])
     assert np.isclose(b['xwoba_x_swstr'], b['xwoba_contact'] * b['swstr_pct'])
