@@ -61,6 +61,18 @@ def test_last_seasons_rates_are_not_shown_as_this_seasons(files):
     assert rookie["xfpV12"] is None
 
 
+def test_a_pitcher_with_no_starts_has_no_actual(files):
+    """rp3 fills fp_per_start_to with the prior when a pitcher has not started
+    this season. The page data and CSV download must not call that an actual."""
+    rp3 = pd.read_csv(B.RP1_PROJ_CSV)
+    rp3.loc[rp3["pitcher"] == ROOKIE, ["gs_to", "fp_per_start_to"]] = [0, 10.0]
+    rp3.to_csv(B.RP1_PROJ_CSV, index=False)
+    rookie = _records()[ROOKIE]
+    assert (rookie["gs"], rookie["xfpPrior"]) == (0, 10.0)
+    assert rookie["fpActual"] is None and rookie["fpTotal"] is None and rookie["delta"] is None
+    assert _records()[VETERAN]["fpActual"] == 13.5
+
+
 def test_season_total_is_rate_times_projected_starts(files):
     records = _records()
     assert records[VETERAN]["rosTotalFp"] == 48.0

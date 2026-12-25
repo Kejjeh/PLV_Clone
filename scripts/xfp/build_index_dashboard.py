@@ -249,7 +249,9 @@ def build_records() -> tuple[list[dict], dict, list[dict]]:
             # Rookie / minor-leaguer with no MLB name source — drop quietly
             continue
         gs_val = int(r['gs_to'])
-        fp_actual_val = num(r['fp_per_start_to'], 2)
+        # With no starts this season rp3 writes fp_per_start_to = the prior
+        # from earlier seasons. That is not an actual, so show nothing.
+        fp_actual_val = num(r['fp_per_start_to'], 2) if gs_val > 0 else None
         # Cumulative FP for the season (≥ 5 GS gate so the number is meaningful).
         fp_total_val = (
             round(gs_val * fp_actual_val, 1)
