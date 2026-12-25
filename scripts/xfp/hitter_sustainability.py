@@ -462,7 +462,7 @@ def main():
         from build_matchup_dashboard import player_mlbam_lookup, _resolve_mlbam_via_api
     except Exception:
         player_mlbam_lookup = lambda x: None
-        _resolve_mlbam_via_api = lambda x: None
+        _resolve_mlbam_via_api = lambda x, **kw: None
 
     results = []
     for n in names:

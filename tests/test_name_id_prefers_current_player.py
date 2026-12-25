@@ -114,3 +114,17 @@ def test_engine_asks_the_api_for_a_hitter(monkeypatch):
     p = type("P", (), {"name": "New Bat", "position": "OF", "proTeam": "NYY"})()
     assert E.resolve_player_mlbam(p) == 7
     assert asked == ["batter"]
+
+
+def test_hitter_report_still_prints_when_the_dashboard_cannot_be_imported(monkeypatch, capsys):
+    """hitter_sustainability swaps in stand-in lookups when the import fails;
+    they must accept the same arguments as the real ones."""
+    import hitter_sustainability as hs
+    calls = []
+    monkeypatch.setitem(sys.modules, "build_matchup_dashboard", None)
+    monkeypatch.setitem(sys.modules, "sustainability_logger",
+                        type("L", (), {"log_call": staticmethod(lambda **k: calls.append(k))}))
+    monkeypatch.setattr(sys, "argv", ["x", "--players", "Juan Soto", "--brief"])
+    hs.main()
+    assert "Juan Soto" in capsys.readouterr().out
+    assert [c["player_id"] for c in calls] == [None]
