@@ -808,23 +808,6 @@ def build_h2_meta() -> dict:
     }
 
 
-def _compute_data_thru() -> str | None:
-    """Latest FINALIZED game date in the statcast panel, for the masthead's
-    'DATA THRU' stamp. Excludes the gf_provisional bridge rows (same-day
-    in-progress feed) so the stamp matches the 'data through yesterday'
-    doctrine. Returns 'YYYY-MM-DD' or None on any read problem."""
-    try:
-        p = ROOT / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet'
-        if not p.exists():
-            return None
-        df = pd.read_parquet(p, columns=['game_date', 'source'])
-        final = df[df['source'].astype(str) != 'gf_provisional']
-        gd = (final if len(final) else df)['game_date']
-        return str(pd.to_datetime(gd).max().date())
-    except Exception:
-        return None
-
-
 def build_meta() -> dict:
     bundle = joblib.load(MODEL_PKL)
     pipe = bundle['pipeline']
@@ -846,7 +829,7 @@ def build_meta() -> dict:
         'scoreT1': round(float(bundle['score_tolerance_T1']), 3),
         'formula': bundle['formula'],
         'trainedDate': bundle['trained_date'],
-        'dataThru': _compute_data_thru(),
+        'dataThru': _data_through(),
         'nTrain': int(bundle['n_train']),
         'trainingYears': bundle.get('training_years', '2020-2025'),
         'ytdR': round(float(bundle.get('ytd_r_2026', 0)), 3),
@@ -1473,6 +1456,7 @@ def build_advisory_payload():
 # <script>-safety lives in the shared chrome (issue #84) so every builder
 # uses ONE implementation — a local copy is how this came to cover a single
 # file's payloads while three other builders had none.
+from lib.freshness import data_through as _data_through  # noqa: E402
 from lib.dashboard_chrome import script_json as _script_json, script_safe as _script_safe  # noqa: E402
 
 

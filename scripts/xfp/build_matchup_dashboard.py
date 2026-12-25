@@ -37,6 +37,7 @@ from plv_clone.utils.name_match import (  # noqa: E402
     KNOWN_COLLISIONS as _KNOWN_COLLISIONS,
     KNOWN_PITCHER_COLLISIONS as _KNOWN_PITCHER_COLLISIONS,
 )
+from scripts.xfp.lib.freshness import projection_data_through  # noqa: E402
 from scripts.xfp.lib.pitcher_role import detect_pitcher_role  # noqa: E402
 from scripts.xfp.lib.dashboard_chrome import (  # noqa: E402  (unified nav + theme owner)
     topnav, topnav_css, theme_css, theme_boot_js, theme_toggle_html,
@@ -2020,6 +2021,19 @@ def _sp_ros_totals(rp3, volume):
     return ros.to_dict()
 
 
+def _data_through_stamp(through, today=None):
+    """Header line: the last day of games the projections have seen.
+
+    The footer's "Generated" time is fresh on every build, even when the data
+    pull failed, so it can't show that the numbers are old.
+    """
+    if not through:
+        return '<p class="data-through neg">Projection data: date unknown</p>'
+    age = ((today or date.today()) - date.fromisoformat(through)).days
+    late = f' <span class="neg">({age} days ago)</span>' if age > 2 else ''
+    return f'<p class="data-through">Projection data through {h(through)}{late}</p>'
+
+
 def render_power_rankings():
     """League-wide team rankings by total RoS projection."""
     try:
@@ -3986,6 +4000,7 @@ a.player-link:hover {{ color: var(--accent); border-bottom-color: var(--accent);
 .chip-frame {{ background: rgba(140,180,220,0.18); color: #8cb4dc; }}
 .chip-il    {{ background: rgba(212,169,69,0.22);  color: var(--warn); }}
 .chip-bad   {{ background: rgba(193,102,107,0.22); color: var(--neg); }}
+.data-through {{ color: var(--dim); font-size: .78em; margin: .4em 0 0; }}
 .meta {{ color: var(--dim); font-size: .78em; margin-top: 2em; text-align: center;
          border-top: 1px solid var(--faint); padding-top: 1em;
          font-family: 'IBM Plex Mono', monospace; letter-spacing: .08em; }}
@@ -4156,6 +4171,7 @@ th.sortable::after {{ content: ' ⇅'; opacity: 0.3; font-size: .8em; }}
     <div>
       <h1>Ligers Weekly Matchup</h1>
       {topnav("matchup")}
+      {_data_through_stamp(projection_data_through())}
     </div>
     {theme_toggle_html()}
   </div>
