@@ -115,6 +115,7 @@ def main():
 
     df.to_csv(OUT / 'two_start_alerts.csv', index=False)
     payload = {
+        'as_of': str(pd.Timestamp.today().date()),
         'ligers_two_start': two_start_ligers.head(30).to_dict(orient='records'),
         'fa_two_start_streamers': fa_pitchers_with_2.head(30).to_dict(orient='records'),
     }

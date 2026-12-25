@@ -19,7 +19,7 @@ Usage:
     python scripts/xfp/opponent_scouting.py
 """
 from __future__ import annotations
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 import json
 import sys
@@ -200,7 +200,7 @@ def main():
     df.to_csv(OUT / 'opponent_scouting.csv', index=False)
     print(f'wrote {OUT / "opponent_scouting.csv"}')
 
-    payload = df.to_dict(orient='records')
+    payload = {'as_of': str(date.today()), 'teams': df.to_dict(orient='records')}
     with open(OUT / 'opponent_scouting.json', 'w', encoding='utf-8') as f:
         json.dump(payload, f, separators=(',', ':'), default=str)
     print(f'wrote {OUT / "opponent_scouting.json"}')

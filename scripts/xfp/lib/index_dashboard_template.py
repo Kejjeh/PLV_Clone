@@ -3115,6 +3115,11 @@ function AdvisoryTab({ advisory, myTeam, colors }) {
         Decision-support signals — none of these are model features. They're validated as marginal or
         as decision-support tools only. Use for tactical roster moves, not for model predictions.
       </div>
+      {(advisory.hidden_panels || []).length > 0 && (
+        <div style={{ fontSize:11, fontFamily:MONO, color:colors.accent, marginBottom:16 }}>
+          ⚠ Hidden as out of date: {advisory.hidden_panels.map(p => `${p.file} (${p.as_of || 'no date'})`).join(', ')}.
+        </div>
+      )}
 
       <h3 style={sectionH}>1. SP velocity decline (injury early-warning)</h3>
       <div style={subH}>Rolling-5-start mean fastball velocity vs career baseline. ≥ −1.0 mph drop flagged DECLINING.</div>
@@ -3176,7 +3181,7 @@ function AdvisoryTab({ advisory, myTeam, colors }) {
             Underperformers (value-rank ≪ standing-rank) may be trade targets;
             overperformers (value-rank ≫ standing-rank) are likely to regress.
           </div>
-          <Table rows={advisory.opponent_scouting} keyCol="team_id" columns={[
+          <Table rows={advisory.opponent_scouting.teams || []} keyCol="team_id" columns={[
             { key:'team_name', label:'Team' },
             { key:'wins', label:'W', align:'right' },
             { key:'losses', label:'L', align:'right' },

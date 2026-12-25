@@ -194,6 +194,7 @@ def main():
 
     # Per-opponent top-N for dashboard JSON
     payload = {
+        'as_of': str(pd.Timestamp.today().date()),
         'my_team': MY_TEAM_NAME, 'base_value': round(base_value, 1),
         'fairness_threshold': args.fairness, 'min_gain': args.min_gain,
         'by_opponent': {},

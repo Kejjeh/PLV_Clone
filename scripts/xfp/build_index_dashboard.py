@@ -1308,6 +1308,43 @@ def build_team_audit() -> dict:
     }
 
 
+#: Advisory-tab panels: payload key -> the JSON its on-demand script writes.
+ADVISORY_PANELS = [
+    ('lineup_optimizer', 'lineup_optimizer.json'),
+    ('opponent_scouting', 'opponent_scouting.json'),
+    ('lineup_overlap', 'opponent_lineup_overlap.json'),
+    ('smart_trade_finder', 'smart_trade_finder.json'),
+    ('waiver_watch', 'waiver_watch.json'),
+    ('playoff_ros', 'playoff_ros.json'),
+    ('two_start_alerts', 'two_start_alerts.json'),
+    ('punt_detector', 'punt_detector.json'),
+    ('save_handcuffs', 'save_handcuffs.json'),
+    ('monte_carlo', 'monte_carlo.json'),
+    ('bench_tracker', 'bench_tracker.json'),
+    ('eligibility_changes', 'eligibility_changes.json'),
+]
+ADVISORY_MAX_AGE_DAYS = 7
+
+
+def _fresh_panel(path):
+    """(payload, as_of) for one advisory JSON; payload is None unless current.
+
+    The 2026 index embedded these files whatever their age, so May's "you are
+    under cap this week" was still on the page in September. The date must come
+    from the file's own ``as_of``: mtimes reset on every checkout. A file
+    without one cannot be shown to be current, so it is hidden too.
+    """
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        as_of = data.get('as_of') if isinstance(data, dict) else None
+        age = (date.today() - date.fromisoformat(str(as_of)[:10])).days
+    except (OSError, ValueError):
+        return None, None
+    if age > ADVISORY_MAX_AGE_DAYS:
+        return None, as_of
+    return data, as_of
+
+
 def build_advisory_payload():
     """Aggregate advisory CSVs (decision-support, not model features) into JSON.
     Five panels: velocity drop, ensemble divergence, TTO penalty, bullpen quality,
@@ -1403,74 +1440,16 @@ def build_advisory_payload():
             for r in top[['player_name', 'ptg', 'swings', 'whiff_per_swing', 'xwoba_avg']].to_dict(orient='records'):
                 out['pitch_weakness_top'].append(_round(r, ['whiff_per_swing', 'xwoba_avg'], 3))
 
-    # 6. Lineup optimizer (Tier 2)
-    p = out_dir / 'lineup_optimizer.json'
-    if p.exists():
-        try:
-            import json as _json
-            with open(p, 'r', encoding='utf-8') as f:
-                out['lineup_optimizer'] = _json.load(f)
-        except Exception:
-            out['lineup_optimizer'] = None
-
-    # 7. Opponent scouting (Tier 2)
-    p = out_dir / 'opponent_scouting.json'
-    if p.exists():
-        try:
-            import json as _json
-            with open(p, 'r', encoding='utf-8') as f:
-                out['opponent_scouting'] = _json.load(f)
-        except Exception:
-            out['opponent_scouting'] = None
-
-    # 8. Opponent lineup overlap (Tier 2 deepening)
-    p = out_dir / 'opponent_lineup_overlap.json'
-    if p.exists():
-        try:
-            import json as _json
-            with open(p, 'r', encoding='utf-8') as f:
-                out['lineup_overlap'] = _json.load(f)
-        except Exception:
-            out['lineup_overlap'] = None
-
-    # 9. Smart trade finder (Tier 3)
-    p = out_dir / 'smart_trade_finder.json'
-    if p.exists():
-        try:
-            import json as _json
-            with open(p, 'r', encoding='utf-8') as f:
-                out['smart_trade_finder'] = _json.load(f)
-        except Exception:
-            out['smart_trade_finder'] = None
-
-    # 10. Waiver watch (Tier 3)
-    p = out_dir / 'waiver_watch.json'
-    if p.exists():
-        try:
-            import json as _json
-            with open(p, 'r', encoding='utf-8') as f:
-                out['waiver_watch'] = _json.load(f)
-        except Exception:
-            out['waiver_watch'] = None
-
-    # 11+ Tier 3 deepening artifacts (load all, render compactly)
-    for key, fname in [
-        ('playoff_ros', 'playoff_ros.json'),
-        ('two_start_alerts', 'two_start_alerts.json'),
-        ('punt_detector', 'punt_detector.json'),
-        ('save_handcuffs', 'save_handcuffs.json'),
-        ('monte_carlo', 'monte_carlo.json'),
-        ('bench_tracker', 'bench_tracker.json'),
-        ('eligibility_changes', 'eligibility_changes.json'),
-    ]:
+    # 6+. Panels written by on-demand scripts (nothing nightly runs them).
+    out['hidden_panels'] = []
+    for key, fname in ADVISORY_PANELS:
         p = out_dir / fname
-        if p.exists():
-            try:
-                import json as _json
-                with open(p, 'r', encoding='utf-8') as f:
-                    out[key] = _json.load(f)
-            except Exception:
-                out[key] = None
+        if not p.exists():
+            continue
+        payload, as_of = _fresh_panel(p)
+        out[key] = payload
+        if payload is None:
+            out['hidden_panels'].append({'file': p.stem, 'as_of': as_of})
 
     return out
 

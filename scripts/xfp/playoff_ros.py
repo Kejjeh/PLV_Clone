@@ -77,6 +77,7 @@ def main():
 
     # JSON payload for dashboard
     payload = {
+        'as_of': str(pd.Timestamp.today().date()),
         'playoff_weeks': PLAYOFF_WEEKS,
         'ros_weeks_total': RoS_WEEKS_TOTAL,
         'playoff_share': round(PLAYOFF_WEEKS / RoS_WEEKS_TOTAL, 3),
