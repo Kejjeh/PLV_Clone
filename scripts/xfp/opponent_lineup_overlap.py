@@ -349,6 +349,7 @@ def main():
                             for g in DISPLAY_ORDER}
 
     payload = {
+        'as_of': str(pd.Timestamp.today().date()),
         'my_team': MY_TEAM_NAME,
         'my_position_values': my_position_values,
         'my_slot_assignment': {s: my_slot_assignment[s] for s in my_slot_assignment},
