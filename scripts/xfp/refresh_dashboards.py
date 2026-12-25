@@ -471,6 +471,16 @@ def main():
         print('  ⚠ team override failed — projections may carry pre-trade '
               'clubs (non-gating; NOT an all-clear)')
 
+    # 2d. Date the projections for the pages' "data through" line. Only after a
+    # good rebuild: a failed one must leave the previous date in place.
+    if ok_models and not args.no_models:
+        try:
+            sys.path.insert(0, str(SCRIPTS))
+            from lib.freshness import PROJECTION_META, write_projection_meta
+            write_projection_meta(ROOT / 'data' / 'outputs' / PROJECTION_META.name)
+        except Exception as e:
+            print(f'  ⚠ projection date not written (non-gating): {e}')
+
     run('2.5. Build SP/hitter upgrade alerts',
         'python -X utf8 scripts/xfp/build_sp_alerts.py',
         timeout=120)

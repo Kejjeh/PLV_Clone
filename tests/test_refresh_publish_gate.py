@@ -72,6 +72,15 @@ def driver(monkeypatch, tmp_path):
 MODEL_REBUILD = "2. Rebuild xFP models"
 
 
+def test_only_a_good_rebuild_moves_the_projection_date(driver, tmp_path):
+    """The pages' "data through" line must stay on the old date after a failure."""
+    meta = tmp_path / "data" / "outputs" / "xfp_projections_meta.json"
+    driver(MODEL_REBUILD)
+    assert not meta.exists()
+    driver()
+    assert meta.exists()
+
+
 def test_a_gated_publish_announces_itself_to_the_caller(driver, tmp_path):
     """The nightly job must be able to SEE that the publish was withheld.
 

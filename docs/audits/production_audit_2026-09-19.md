@@ -187,7 +187,7 @@ Ranked by decision impact. None needs a network to reproduce unless marked.
   left, unmatched names are counted per team) `render_power_rankings`: `SP_REM = 24` calendar-blind; `.fillna(0)` /
   `.get(nk, 0)` count unmatched names as zero contributors; bypasses
   `ProjectionStore`.
-- O8 `ProjectionStore.rp3(live_il=True)` staleness is RELATIVE (shim vs
+- O8 (sidecar **ADDED 2026-12-25**, the shim check still uses mtime) `ProjectionStore.rp3(live_il=True)` staleness is RELATIVE (shim vs
   canonical mtime) with no absolute bound, and mtime resets on checkout —
   in this clone every CSV reads 0d old while the data is from 2026-08-28.
   Recommendation: have `refresh_dashboards.py` write a
@@ -200,7 +200,7 @@ Ranked by decision impact. None needs a network to reproduce unless marked.
   clock that is UTC in the cloud container (documented as ET); moves made
   09:00–13:00 ET shift a day. Same class: `freshness.ensure_fresh`'s
   "yesterday" and `build_index_dashboard`'s decision-console "today" check.
-- O11 `PUBLISH_GATED` gates on the model rebuild only; a stale il-fix, FG,
+- O11 (**stamp FIXED 2026-12-25**, gating still open) `PUBLISH_GATED` gates on the model rebuild only; a stale il-fix, FG,
   team-override or park cache still publishes under a fresh "Generated"
   stamp; matchup.html has no "data through" stamp (index.html does).
 - O12 (**FIXED 2026-12-25**, any announced starter closes the game, also in
