@@ -44,7 +44,6 @@ RESEARCH_DIR = REPO / "data" / "research"
 
 SURVIVAL_JSON = RESEARCH_DIR / "peak_survival_curves.json"
 SURVIVAL_CACHE_PARQUET = CACHE_DIR / "peak_survival_cache.parquet"
-SUST_CSV = RESEARCH_DIR / "league_sust_full_2026-05-25.csv"
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -493,14 +492,9 @@ def get_league_peak_survival_curves(force_recompute: bool = False) -> dict:
 # ---------------------------------------------------------------------------
 
 def _load_sust_csv() -> Optional[pd.DataFrame]:
-    """Load today's sustainability CSV if it exists."""
-    for candidate in [
-        SUST_CSV,
-        RESEARCH_DIR / "league_sust_full_2026-05-24.csv",
-    ]:
-        if candidate.exists():
-            return pd.read_csv(candidate)
-    return None
+    """Load this season's newest league audit, if there is one."""
+    audits = sorted(RESEARCH_DIR.glob(f"league_sust_full_{SEASON_YEAR}-*.csv"))
+    return pd.read_csv(audits[-1]) if audits else None
 
 
 def _classify_batter_peak_type(batter_id: int, sust_df: Optional[pd.DataFrame]) -> tuple[str, float]:

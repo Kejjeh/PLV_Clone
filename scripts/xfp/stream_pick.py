@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / '.env')
 sys.path.insert(0, str(ROOT))
 
+from plv_clone.league_config import SEASON_YEAR
 from plv_clone.league_state import LeagueState
 
 _ls = LeagueState()
@@ -75,7 +76,7 @@ def main():
     pitchers = json.loads(re.search(r'window\.XFP_PROJECTIONS\s*=\s*(\[.*?\]);', html, re.S).group(1))
     p_by = {name_key(p['name']): p for p in pitchers}
 
-    sched = pd.read_csv(ROOT / 'data/research/xfp_cache/pitcher_schedule_2026.csv')
+    sched = pd.read_csv(ROOT / f'data/research/xfp_cache/pitcher_schedule_{SEASON_YEAR}.csv')
     sched['game_date'] = pd.to_datetime(sched['game_date'])
     sched_window = sched[(sched['game_date'] >= start_d) & (sched['game_date'] <= end_d)]
     print(f'Probable starts in window: {len(sched_window)} from {sched_window["pitcher"].nunique()} pitchers\n')

@@ -21,7 +21,7 @@ import build_player_profiles_dashboard as builder
 def daily_build(tmp_path, monkeypatch):
     shell = tmp_path / "player_profiles.html"
     monkeypatch.setattr(builder, "OUT_LOCAL", shell)
-    monkeypatch.setattr(builder, "OUT_PUB", tmp_path / "no_such_dir" / shell.name)
+    monkeypatch.setattr(builder, "OUT_PUB", tmp_path / "site" / shell.name)
     monkeypatch.setattr(builder, "build_payload",
                         lambda: {"hitters": [], "sps": [], "years": [2025, 2026]})
     monkeypatch.setattr(sys, "argv", ["build", "--payload-only"])
@@ -45,3 +45,14 @@ def test_an_unchanged_page_is_left_alone(daily_build):
     before = shell.stat().st_mtime_ns
     assert daily_build().stat().st_mtime_ns == before
     assert (shell.parent / "player_profiles_data.js").exists()
+
+
+def test_the_published_copy_is_restored_every_run(daily_build, tmp_path, monkeypatch):
+    """Pulling the site checkout can replace the page there with another one."""
+    monkeypatch.setattr(builder.sys, "exit", lambda code: None)   # the made-up data file is tiny
+    (tmp_path / "site").mkdir()
+    published = tmp_path / "site" / "player_profiles.html"
+    shell = daily_build()
+    published.write_text("a redirect", encoding="utf-8")
+    daily_build()
+    assert published.read_text(encoding="utf-8") == shell.read_text(encoding="utf-8")

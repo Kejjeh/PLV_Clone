@@ -1265,7 +1265,8 @@ def main():
     if not args.payload_only or _shell_changed(html):
         OUT_LOCAL.write_text(html, encoding='utf-8')
         print(f'  wrote {OUT_LOCAL}  ({len(html):,} bytes shell)', flush=True)
-        _publish(OUT_LOCAL, OUT_PUB, 50_000)
+    # Every time: pulling the site checkout can put another page there.
+    _publish(OUT_LOCAL, OUT_PUB, 50_000)
     _publish(data_local, data_pub, 1_000_000)
 
     print('Done.', flush=True)
