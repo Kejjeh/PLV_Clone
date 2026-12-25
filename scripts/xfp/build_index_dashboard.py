@@ -968,6 +968,25 @@ def _commentary(player: dict) -> str:
     return ' '.join(parts) if parts else 'No commentary available.'
 
 
+# Full-season workload assumed for a player with no 2026 sample (an IL stash),
+# scaled down by the share of the season left. In late May they give the 14
+# starts / 30 relief games / 400 PA this page used all year.
+STASH_FULL_SEASON = {'SP': 24, 'RP': 51, 'H': 680}
+
+
+def _season_left(volume: pd.DataFrame) -> dict:
+    """What is left to play, from the SP volume projections.
+
+    ``starts``: {pitcher id: projected starts left}. ``per_played``: team games
+    left per game played, for scaling a season-to-date total. ``share``: part
+    of the season left.
+    """
+    played = float(volume['team_games_to'].median())
+    left = float(volume['team_games_remaining_implied'].median())
+    return {'starts': dict(zip(volume['mlbam_id'].astype(int), volume['proj_ros_starts'].fillna(0))),
+            'per_played': left / played, 'share': left / (left + played)}
+
+
 def build_team_audit() -> dict:
     """Build the full Team Audit payload for the dashboard."""
     try:
@@ -1025,9 +1044,7 @@ def build_team_audit() -> dict:
         rh_dedup = rh.sort_values(['key', 'pa_to'], ascending=[True, False]).drop_duplicates('key', keep='first')
         rh_lookup = {r['key']: r.to_dict() for _, r in rh_dedup.iterrows()}
 
-    # SP remaining-starts factor (matches dashboard SP RoS calc)
-    SP_REM_FACTOR = 1.42
-    RP_REM_FACTOR = 1.42
+    left = _season_left(pd.read_csv(ROOT / 'data/outputs/xfp_sp_volume_projections.csv'))
 
     # Slump precedent merges (already in rh3/rp3)
     def _eval_player(name: str, espn_pos: str) -> dict:
@@ -1051,7 +1068,7 @@ def build_team_audit() -> dict:
                 out['role'] = 'SP'
                 ytd_per = float(r.get('fp_per_start_to') or fp_per)
                 out['ytd_fp'] = ytd_per * gs
-                out['ros_fp'] = fp_per * gs * SP_REM_FACTOR
+                out['ros_fp'] = fp_per * float(left['starts'].get(int(r['pitcher']), 0))
                 if pd.notna(r.get('slump_pct_rank')):
                     out['slump_pct'] = float(r['slump_pct_rank'])
                 if pd.notna(r.get('slump_n_comparable')):
@@ -1070,8 +1087,7 @@ def build_team_audit() -> dict:
                     if m:
                         out.update(m)
                         out['role'] = 'SP'
-                        # IL stash projected over remaining ~14 starts (rough)
-                        out['ros_fp'] = float(m['marcel_3yr']) * 14
+                        out['ros_fp'] = float(m['marcel_3yr']) * STASH_FULL_SEASON['SP'] * left['share']
         elif bucket == 'RP':
             r = rp_lookup.get(k)
             if r:
@@ -1081,7 +1097,7 @@ def build_team_audit() -> dict:
                 out['sample'] = int(r.get('g_to') or 0)
                 out['role'] = 'RP'
                 out['ytd_fp'] = fp_to
-                out['ros_fp'] = fp_to * RP_REM_FACTOR
+                out['ros_fp'] = fp_to * left['per_played']
             else:
                 row = rp_multiyr[rp_multiyr['name'].fillna('').apply(lambda s: _norm_audit(s) == k)]
                 if not row.empty:
@@ -1090,7 +1106,7 @@ def build_team_audit() -> dict:
                     if m:
                         out.update(m)
                         out['role'] = 'RP'
-                        out['ros_fp'] = float(m['marcel_3yr']) * 30
+                        out['ros_fp'] = float(m['marcel_3yr']) * STASH_FULL_SEASON['RP'] * left['share']
         else:
             r = rh_lookup.get(k)
             if r and pd.notna(r.get('xfp_rh3_per_game')):
@@ -1124,7 +1140,7 @@ def build_team_audit() -> dict:
                     if m:
                         out.update(m)
                         out['role'] = 'H'
-                        out['ros_fp'] = float(m['marcel_3yr']) * 400
+                        out['ros_fp'] = float(m['marcel_3yr']) * STASH_FULL_SEASON['H'] * left['share']
         out['commentary'] = _commentary(out)
         return out
 
