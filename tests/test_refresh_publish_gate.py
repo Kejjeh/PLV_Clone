@@ -182,3 +182,13 @@ def test_a_clean_run_clears_the_gate_marker(driver, tmp_path):
     driver()  # nothing fails
 
     assert not marker.exists(), "yesterday's gate marker must not persist"
+
+
+def test_a_failed_rolling_cache_gates_even_when_the_rebuild_succeeds(driver):
+    """Issue #38: rh3 would train on old rolling features, so step 2 passing
+    must not clear the failure recorded before it."""
+    rec = driver("1.7 (was 1b)")
+
+    assert MODEL_REBUILD in [label for label, _ in rec.calls]
+    assert "stage_site.py" not in rec.commands
+    assert R.publish_gated_marker().exists()
