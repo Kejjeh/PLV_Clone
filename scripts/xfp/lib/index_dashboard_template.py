@@ -1650,7 +1650,7 @@ function HittersTab({ hitters, colors, editorialHeat, favorites, toggleFavorite,
                       letterSpacing:1, textAlign:'right' }}>
           ↳ CLICK ANY HEADER TO SORT · ★ TO PIN · COHORT = BLENDED IS MOST RELIABLE
         </div>
-        {h2Meta && (
+        {h2Meta && h2Meta.features && (
           <div style={{ marginTop:14, padding:'8px 12px', background:colors.stripe, borderLeft:`3px solid ${colors.accent}`,
                         fontSize:11, color:colors.dim, fontStyle:'italic', lineHeight:1.5 }}>
             xFP H2 (Ridge, {h2Meta.features.length} features). Cross-year r {h2Meta.crossYearR},
