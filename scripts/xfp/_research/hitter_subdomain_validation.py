@@ -19,8 +19,9 @@ from __future__ import annotations
 import os, json
 import numpy as np
 import pandas as pd
+from pathlib import Path
 
-ROOT = r"c:\Users\Joshua\plv_clone"
+ROOT = str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()))
 HIT_CSV = f"{ROOT}/data/research/xfp_cache/hitters_multiyr_2015_2026.csv"
 OUT_DIR = f"{ROOT}/scripts/xfp/_research"
 

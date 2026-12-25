@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("c:/Users/Joshua/plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PANEL = ROOT / "data/research/_boom_stack_per_start_panel_cache.parquet"
 OUT = ROOT / "data/research/validation_runs/bench_rule_validation_2026-06-06.md"
 

@@ -7,7 +7,7 @@ unusual layouts can override). The ``XFP_DOCS`` GitHub-Pages target honors a
 ``PLV_XFP_DOCS`` override.
 
 Replaces the pattern of ~170 scripts each hardcoding
-``Path('c:/Users/Joshua/plv_clone')`` (and the two inconsistent env-based
+``Path('<drive>:/<home>/plv_clone')`` (and the two inconsistent env-based
 variants that crept in). New code does ``from plv_clone.paths import ROOT, OUTPUTS``.
 """
 from __future__ import annotations

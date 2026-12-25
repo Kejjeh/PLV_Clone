@@ -12,7 +12,7 @@ Then apply stuff_contact_composite signal and flag candidates.
 import sys, duckdb, pandas as pd, unicodedata, re
 from pathlib import Path
 
-REPO = Path(r"c:\Users\Joshua\plv_clone")
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 sys.path.insert(0, str(REPO))
 
 PARQ = (REPO / "data/research/xfp_cache/statcast_2026.parquet").as_posix()

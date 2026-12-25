@@ -9,9 +9,11 @@ import pandas as pd
 from itertools import product
 import sys
 import os
+from pathlib import Path
+_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 
-OUTPUT_FILE = r"C:\Users\Joshua\plv_clone\data\research\mc_signal_a_results.txt"
-DATA_DIR = r"C:\Users\Joshua\plv_clone\data\research\xfp_cache"
+OUTPUT_FILE = str(_ROOT / "data" / "research" / "mc_signal_a_results.txt")
+DATA_DIR = str(_ROOT / "data" / "research" / "xfp_cache")
 FPP_THRESHOLD = -0.0476  # Good-start threshold (existing calibration)
 N_BOOTSTRAP = 10000
 SEED = 42
@@ -416,7 +418,7 @@ def main():
         run_analysis(test_df, "2025 HOLDOUT (full grid)", f)
 
         log("", f)
-        log(f"Results saved to: {OUTPUT_FILE}", f)
+        log(f"Results saved to: data/research/{os.path.basename(OUTPUT_FILE)}", f)
 
     print(f"\nDone. Full results at: {OUTPUT_FILE}", flush=True)
 

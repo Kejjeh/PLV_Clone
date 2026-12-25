@@ -92,7 +92,7 @@ def test_powershell_run_blocks_are_ascii_only(name):
 
 
 @pytest.mark.parametrize("name", SELF_HOSTED)
-def test_runs_on_self_hosted_windows_in_joshs_tree(name):
+def test_runs_on_self_hosted_windows_in_the_owners_tree(name):
     for job, spec in _jobs(_load(name)).items():
         if (name, job) in GITHUB_HOSTED_JOBS:
             continue
@@ -100,10 +100,37 @@ def test_runs_on_self_hosted_windows_in_joshs_tree(name):
             f"{name}[{job}] must target the self-hosted Windows runner")
         run_defaults = spec.get("defaults", {}).get("run", {})
         assert run_defaults.get("shell") == "powershell", f"{name}[{job}] shell"
-        assert run_defaults.get("working-directory") == r"C:\Users\Joshua\plv_clone", (
-            f"{name}[{job}] must run in the owner's real working tree, not a checkout")
+        # A literal folder pins the job to one machine; each step finds its own.
+        assert "working-directory" not in run_defaults, f"{name}[{job}] pins a folder"
         assert isinstance(spec.get("timeout-minutes"), int), (
             f"{name}[{job}] needs an explicit timeout-minutes")
+
+
+#: Every step starts here: the owner's real working tree, not a checkout.
+ENTER_TREE = 'Set-Location -LiteralPath "$env:USERPROFILE\\plv_clone"'
+
+
+@pytest.mark.parametrize("name", SELF_HOSTED)
+def test_every_self_hosted_step_enters_the_working_tree_first(name):
+    """Without this a step runs in the runner's empty checkout folder.
+
+    GitHub prepends ``$ErrorActionPreference = 'stop'``, so a missing folder ends
+    the step at this line instead of running the rest somewhere else.
+    """
+    steps = _powershell_steps(_load(name))
+    assert steps
+    for job, step, run in steps:
+        # The first step also masks the profile folder's name, which needs no folder.
+        lines = [ln.strip() for ln in run.splitlines()
+                 if ln.strip() and not ln.strip().startswith("#")
+                 and "::add-mask::" not in ln]
+        assert lines[0] == ENTER_TREE, f"{name}[{job}/{step}] starts with {lines[0]!r}"
+
+
+@pytest.mark.parametrize("name", SELF_HOSTED)
+def test_the_first_self_hosted_step_masks_the_profile_folder(name):
+    first = _powershell_steps(_load(name))[0][2]
+    assert '"::add-mask::$(Split-Path -Leaf $env:USERPROFILE)"' in first
 
 
 def test_monday_brief_does_not_collide_with_the_daily_refresh():

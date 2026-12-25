@@ -1,14 +1,14 @@
 name: Daily full refresh (self-hosted)
 
 # Runs the FULL pipeline once a day on a self-hosted runner installed on
-# Josh's PC: statcast pull -> rh3/rp3/rprs2 model retrain -> all dashboards
+# the owner's PC: statcast pull -> rh3/rp3/rprs2 model retrain -> all dashboards
 # -> GitHub Pages deploy from THIS repo (since 2026-12-06; the dashboards used
 # to be committed into xfp-model). The refresh stages its pages in .cache/site;
 # the `deploy` job below fills the rest from the live site and deploys. This is the heavy job that keeps the
 # projection NUMBERS fresh; the cloud live-matchup job only refreshes
 # rosters/scores on top of these committed projections.
 #
-# It runs in Josh's real working tree (C:\Users\Joshua\plv_clone), NOT a fresh
+# It runs in the owner's real working tree (%USERPROFILE%\plv_clone), NOT a fresh
 # checkout, so refresh_dashboards.py's existing hardcoded ROOT, the sibling
 # xfp-model repo, the local .env, and saved git credentials all work exactly
 # as they do when run by hand.
@@ -32,13 +32,15 @@ jobs:
     defaults:
       run:
         shell: powershell
-        working-directory: C:\Users\Joshua\plv_clone
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: "utf-8"
     steps:
       - name: Diagnostics (python + git on the runner's PATH)
         run: |
+          # Keep this machine's profile path out of the run log.
+          Write-Host "::add-mask::$(Split-Path -Leaf $env:USERPROFILE)"
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           Write-Host "python: $((Get-Command python).Source)"
           python --version
           git --version
@@ -76,6 +78,7 @@ jobs:
         # (`python scripts/xfp/refresh_dashboards.py`) - that path does not
         # consult this gate - and then fix the test.
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           python scripts/ci/run_summary.py -- python -m pytest -m "not slow" -q --no-cov
           $rc = $LASTEXITCODE
           if ($rc -eq 0) { exit 0 }
@@ -116,6 +119,7 @@ jobs:
         # SUITE_RED withholds only the xfp-model publish; every archival and
         # model step still runs and the data commit below still happens.
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           if ($env:SUITE_RED -eq '1') {
             Write-Host "suite is RED - running refresh with --no-push (archival continues, publish withheld)."
             python scripts/xfp/refresh_dashboards.py --no-push
@@ -131,6 +135,7 @@ jobs:
         id: stage
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           if (Test-Path '.cache/site/*.html') {
             "staged=true" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
           } else {
@@ -144,7 +149,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: staged-site
-          path: C:\Users\Joshua\plv_clone\.cache\site
+          path: ~/plv_clone/.cache/site
           retention-days: 3
 
       - name: Surface a GATED publish (alert only - never gates)
@@ -166,6 +171,7 @@ jobs:
         # ALERT ONLY: terminal `exit 0` on every path.
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           $marker = '.cache/PUBLISH_GATED'
           $sum = $env:GITHUB_STEP_SUMMARY
           if (Test-Path $marker) {
@@ -203,6 +209,7 @@ jobs:
         # CSV; it must never be the reason a refresh loses a day of data.
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           # 'Stop' (GitHub's default for shell: powershell) so a bad CSV becomes a
           # TERMINATING error the catch below actually sees, instead of a warning
           # that lets the step continue with $rows silently empty and report a
@@ -286,7 +293,7 @@ jobs:
 
       - name: Surface playing-time (volume) alerts (alert only — never gates)
         # WHY THIS STEP EXISTS
-        # The volume models already ACCOUNT for role change; nothing TOLD Josh
+        # The volume models already ACCOUNT for role change; nothing TOLD the owner
         # about it. /volume-watch is on-demand, so on 2026-08-01 Matt Chapman
         # sat at ZERO PA over 21 days while rh3's naive expected_pa_remaining
         # still projected him a full-time 3.20 PA/team-game — and no surface
@@ -294,7 +301,7 @@ jobs:
         # this reads it and prepends a marker so a role collapse is legible in
         # `git log` forever.
         #
-        # Only ROLE_LOSS (a player Josh OWNS losing playing time) sets the
+        # Only ROLE_LOSS (a player on the roster losing playing time) sets the
         # marker. ROLE_GAIN is an FA opportunity — worth reporting in the job
         # summary, not worth an alert prefix. IL_ZERO is already visible in
         # ESPN and /roster-audit, so it is summarised but never marks.
@@ -302,6 +309,7 @@ jobs:
         # ALERT ONLY: `if: always()` + terminal `exit 0` on every path.
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           $ErrorActionPreference = 'Stop'
           $csv = 'data/outputs/volume_alerts.csv'
           $sum = $env:GITHUB_STEP_SUMMARY
@@ -354,6 +362,7 @@ jobs:
 
       - name: Commit & push regenerated plv_clone data
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           git add data
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
@@ -369,7 +378,7 @@ jobs:
             # Say so in the commit itself - `git log` is the only place this
             # is still legible weeks later.
             if ($env:PUBLISH_GATED -eq '1') { $alert = "GATED[stale models] " + $alert }
-            # BRANCH-AWARE (root-caused 2026-07-21): this job runs in Josh's
+            # BRANCH-AWARE (root-caused 2026-07-21): this job runs in the owner's
             # live working tree, which usually sits on a FEATURE branch. The
             # old `pull --rebase origin main` + `push origin main` combo (a)
             # rebased the feature branch onto main, re-hashing every already-
@@ -406,6 +415,7 @@ jobs:
         # earlier step failed.
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           $head   = (git rev-parse --short HEAD)
           $branch = (git branch --show-current)
           $remote = (git rev-parse --short "origin/$branch" 2>$null)

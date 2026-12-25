@@ -14,10 +14,11 @@ import pandas as pd
 from scipy.stats import pearsonr
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
+from pathlib import Path
 
 warnings.filterwarnings("ignore")
 
-ROOT = "c:/Users/Joshua/plv_clone"
+ROOT = str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()))
 ROLLING_CSV   = f"{ROOT}/data/research/xfp_cache/rolling_pitchers_2018_2026.csv"
 MULTIYR_CSV   = f"{ROOT}/data/research/xfp_cache/sp_multiyr_2015_2025.csv"
 STATCAST_TMPL = f"{ROOT}/data/research/xfp_cache/statcast_{{yr}}.parquet"

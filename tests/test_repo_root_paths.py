@@ -129,15 +129,14 @@ def test_intentional_non_root_anchors_are_still_accurate():
 # ── absolute machine paths (audit 2026-08-01, item 47) ───────────────────────
 #
 # ASSIGN_RE above only sees the `parents[N]` form. The OTHER way a module pins
-# itself to one machine is a string literal — `ROOT = 'c:/Users/Joshua/plv_clone'`
+# itself to one machine is a string literal — `ROOT = 'c:/Users/someone/plv_clone'`
 # — which the parents[N] guard cannot see at all. Same bug class (a checkout
 # anywhere else silently resolves to a path that does not exist, and the
 # .exists() fallbacks turn that into 0.0 constants rather than an error), caught
 # by a different detector.
 #
-# This is a RATCHET, not a cleanup: the existing offenders are named below so
-# the guard is green today and any NEW one is red. Work the list down by
-# switching each file to the marker form documented in this module's docstring.
+# This began as a RATCHET over 46 known offenders (2026-08-01). The last of them
+# was converted on 2026-12-25, so the allowlist is empty and any hit is a failure.
 
 ABS_LITERAL_RE = re.compile(r"""['"](?:[A-Za-z]:[\\/]|/Users/|/home/)""")
 
@@ -172,65 +171,12 @@ def absolute_path_literals(files) -> dict[str, int]:
     return hits
 
 
-# Measured 2026-08-01 with the detector above: 46 modules, 48 literals. Almost
-# every one is the same `ROOT = Path('c:/Users/Joshua/plv_clone')`; the two
-# exceptions are `scripts/xfp/mc_signal_a_bootstrap.py` (two r-string data paths)
-# and `scripts/xfp/run_whats_new.py` (an Obsidian vault path OUTSIDE the repo).
-# `src/plv_clone/paths.py` is a detector false positive — its only match is the
-# docstring line quoting the bad pattern it exists to replace.
-#
-# SHRINK THIS LIST, never grow it. These are converted in small batches (change
-# ROOT, re-run the owning test file) precisely because a wrong root resolution in
-# a model-adjacent script reproduces the 2026-07-19 b42b561 bug this module
-# guards: rh3 cross-year r 0.6418 -> 0.6050 with no error message.
-ABSOLUTE_PATH_LITERAL_ALLOWLIST: frozenset[str] = frozenset({
-    "scripts/xfp/_ad_hoc_elly_langford_swap.py",
-    "scripts/xfp/_harrison_meyer_scan.py",
-    "scripts/xfp/analyze_catcher_framing_boom.py",
-    "scripts/xfp/analyze_traj_redundancy.py",
-    "scripts/xfp/apply_deep_pitch_shape.py",
-    "scripts/xfp/audit_model_ceiling.py",
-    "scripts/xfp/audit_pl_name_resolution.py",
-    "scripts/xfp/build_historical_panel.py",
-    "scripts/xfp/build_live_tags_retroactive.py",
-    "scripts/xfp/build_recform_hot_retroactive.py",
-    "scripts/xfp/check_xwoba_gap_symmetry.py",
-    "scripts/xfp/closer_persistence.py",
-    "scripts/xfp/compare_to_pitcherlist.py",
-    "scripts/xfp/drift_integration_backtest.py",
-    "scripts/xfp/fit_rp_with_pl_coefs.py",
-    "scripts/xfp/fit_weight_blend.py",
-    "scripts/xfp/fit_weight_blend_cleanup3.py",
-    "scripts/xfp/fit_weight_blend_live_tags.py",
-    "scripts/xfp/fit_weight_blend_recform.py",
-    "scripts/xfp/fit_weight_blend_rp_proxy.py",
-    "scripts/xfp/fit_weight_blend_with_pl.py",
-    "scripts/xfp/fit_weight_blend_within_season.py",
-    "scripts/xfp/hitter_xwoba_residual.py",
-    "scripts/xfp/lose_faith_threshold.py",
-    "scripts/xfp/mc_signal_a_bootstrap.py",
-    "scripts/xfp/missed_breakout_scan.py",
-    "scripts/xfp/per_start_predictor_battle.py",
-    "scripts/xfp/playoff_peak_analysis.py",
-    "scripts/xfp/preseason_only_benchmark.py",
-    "scripts/xfp/recalibrate_sp_rolling_window.py",
-    "scripts/xfp/run_whats_new.py",
-    "scripts/xfp/starts_per_week_analysis.py",
-    "scripts/xfp/temp_player_profile.py",
-    "scripts/xfp/validate_drift_v5_fixes.py",
-    "scripts/xfp/validate_pitch_shape_convergence.py",
-    "scripts/xfp/validate_pitch_shape_deep.py",
-    "scripts/xfp/validate_pitch_shape_early_warning.py",
-    "scripts/xfp/validate_rolling_trend.py",
-    "scripts/xfp/validate_six_pack.py",
-    "scripts/xfp/validate_sustainability.py",
-    "scripts/xfp/verify_top2_picks.py",
-    "src/plv_clone/paths.py",
-})
+# Keep this EMPTY. A wrong root in a model-adjacent script reproduces the
+# 2026-07-19 b42b561 bug this module guards: rh3 cross-year r 0.6418 -> 0.6050
+# with no error message.
+ABSOLUTE_PATH_LITERAL_ALLOWLIST: frozenset[str] = frozenset()
 
-# Literal count at the same measurement. The per-file allowlist catches a NEW
-# file; this catches a new literal inside an already-listed one.
-ABSOLUTE_PATH_LITERAL_BASELINE = 48
+ABSOLUTE_PATH_LITERAL_BASELINE = 0
 
 
 def test_no_module_outside_the_allowlist_embeds_an_absolute_machine_path():
@@ -251,12 +197,11 @@ def test_no_module_outside_the_allowlist_embeds_an_absolute_machine_path():
 
 
 def test_the_absolute_path_ratchet_only_moves_down():
-    """The allowlist is per-FILE, so it would not notice a second literal added
-    to a file already on it. The total does."""
+    """The allowlist is per-FILE; the total catches a literal inside a listed one."""
     total = sum(absolute_path_literals(_scanned_modules()).values())
     assert total <= ABSOLUTE_PATH_LITERAL_BASELINE, (
         f"{total} absolute-path literals, above the {ABSOLUTE_PATH_LITERAL_BASELINE} "
-        "recorded 2026-08-01 — a new one was added inside an allowlisted file")
+        "allowed — a module embeds an absolute machine path")
 
 
 def test_the_absolute_path_allowlist_names_only_files_that_exist():
@@ -275,9 +220,9 @@ def test_the_absolute_path_detector_fires_on_a_hardcoded_root_only(tmp_path):
     root from the marker walk-up before it is trusted repo-wide.
     """
     bad = tmp_path / "hardcoded.py"
-    bad.write_text("ROOT = Path('c:/Users/Joshua/plv_clone')\n", encoding="utf-8")
+    bad.write_text("ROOT = Path('c:/Users/someone/plv_clone')\n", encoding="utf-8")
     bad_posix = tmp_path / "posix_hardcoded.py"
-    bad_posix.write_text('DATA = "/Users/joshua/plv_clone/data"\n', encoding="utf-8")
+    bad_posix.write_text('DATA = "/Users/someone/plv_clone/data"\n', encoding="utf-8")
     good = tmp_path / "portable.py"
     good.write_text(
         "ROOT = next(p for p in Path(__file__).resolve().parents\n"

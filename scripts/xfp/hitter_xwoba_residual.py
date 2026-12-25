@@ -20,7 +20,7 @@ from plv_clone.projections import PROJECTIONS
 from plv_clone.season_calendar import seasons
 import numpy as np
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = ROOT / 'data' / 'outputs'
 

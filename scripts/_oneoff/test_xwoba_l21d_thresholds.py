@@ -28,7 +28,7 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 
-REPO = Path(r"c:/Users/Joshua/plv_clone")
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CACHE = REPO / "data/research/xfp_cache"
 OUT_MD = REPO / "data/research/validation_runs/xwoba_l21d_threshold_backfit_2026-06-06.md"
 

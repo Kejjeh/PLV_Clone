@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-REPO = Path("c:/Users/Joshua/plv_clone")
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PANEL = REPO / "data/research/historical_panel/master_panel.parquet"
 STATCAST_2024 = REPO / "data/research/xfp_cache/statcast_2024.parquet"
 STATCAST_2025 = REPO / "data/research/xfp_cache/statcast_2025.parquet"

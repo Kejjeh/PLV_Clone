@@ -35,7 +35,7 @@ import pandas as pd
 
 warnings.filterwarnings('ignore')
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 sys.path.insert(0, str(ROOT))
 
 from scripts.xfp import xfp_rh3_pipeline as rh3mod

@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from pathlib import Path
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 
 splits = pd.read_csv(ROOT/'data/research/xfp_cache/pitcher_splits.csv')
 team_h = pd.read_csv(ROOT/'data/research/xfp_cache/team_handedness.csv')

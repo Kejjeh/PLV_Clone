@@ -34,7 +34,7 @@ import pandas as pd
 
 from plv_clone.fantasy.scoring import pitcher_fp
 
-ROOT = Path(r"c:/Users/Joshua/plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CACHE = ROOT / "data" / "research" / "xfp_cache"
 RES = ROOT / "data" / "research"
 OUT = RES / "historical_panel"

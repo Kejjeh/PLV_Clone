@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 sys.path.insert(0, str(ROOT / 'scripts/xfp'))
 from xfp_rht1_pipeline import (build_prior_table, build_lineup_lag, compute_pop_means,
                                 apply_shrinkage, SHRINK_SPEC_TO, TRAIN_YEARS,

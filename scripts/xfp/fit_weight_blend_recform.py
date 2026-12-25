@@ -15,10 +15,10 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
 
 import sys
-sys.path.insert(0, str(Path('c:/Users/Joshua/plv_clone/scripts/xfp')))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()) / "scripts" / "xfp"))
 from fit_weight_blend_within_season import load_panel, fit_loyo, drop_test  # noqa
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 RECFORM = ROOT / 'data' / 'research' / 'historical_panel' / 'recform_hot_retroactive.parquet'
 OUT_DIR = ROOT / 'data' / 'research' / 'validation_runs'
 

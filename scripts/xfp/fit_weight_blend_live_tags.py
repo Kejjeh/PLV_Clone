@@ -16,7 +16,7 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PANEL = ROOT / 'data' / 'research' / 'historical_panel' / 'master_panel.parquet'
 TAGS = ROOT / 'data' / 'research' / 'historical_panel' / 'sp_live_tags_retroactive.parquet'
 
