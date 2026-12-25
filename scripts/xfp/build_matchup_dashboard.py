@@ -2007,6 +2007,19 @@ def render_trend_watch(my_lineup):
                 f'<p class="notes muted">unavailable this build — {h(str(e))}</p>')
 
 
+def _sp_ros_totals(rp3, volume):
+    """{name key: rest-of-season FP} for starters: rate x projected starts LEFT.
+
+    This used rp3's ``ros_fixed``, which gives every starter 24 starts whatever
+    the date, so late in the season pitchers were nearly the whole total. An
+    arm with no volume row (out for the year) is left out, not given starts.
+    """
+    rate = rp3.get('xfp_rp3_per_start_sched', rp3['xfp_rp3_per_start'])
+    starts = rp3['pitcher'].map(volume.set_index('mlbam_id')['proj_ros_starts'])
+    ros = (rate * starts).set_axis(rp3['nk']).dropna()
+    return ros.to_dict()
+
+
 def render_power_rankings():
     """League-wide team rankings by total RoS projection."""
     try:
@@ -2018,27 +2031,28 @@ def render_power_rankings():
         from plv_clone.projections import PROJECTIONS as _PROJ
         rp3 = _PROJ.rp3(live_il=True).drop_duplicates('player_name')
         rp3['nk'] = rp3['player_name'].map(_norm)
-        SP_REM = 24
-        rp3_ros = dict(zip(rp3['nk'],
-                            (rp3.get('ros_fixed', rp3.get('xfp_rp3_per_start_sched',
-                                       rp3.get('xfp_rp3_per_start', 0)) * SP_REM)).fillna(0)))
+        rp3_ros = _sp_ros_totals(rp3, pd.read_csv(OUT / 'xfp_sp_volume_projections.csv'))
         rprs2 = pd.read_csv(OUT / 'xfp_rprs2_projections.csv').drop_duplicates('name_api')
         rprs2['nk'] = rprs2['name_api'].map(_norm)
         rprs2_ros = dict(zip(rprs2['nk'], rprs2['xfp_ros'].fillna(0)))
         rows = []
         for t in league.teams:
             total = 0
+            missing = 0
             for p in t.roster:
                 nk = _norm(p.name)
                 slots = set(getattr(p, 'eligibleSlots', []) or [])
                 if slots & {'C','1B','2B','3B','SS','OF','DH','UTIL'}:
+                    missing += nk not in rh3_ros
                     total += rh3_ros.get(nk, 0)
                 else:
+                    missing += nk not in rp3_ros and nk not in rprs2_ros
                     total += rp3_ros.get(nk, 0) + rprs2_ros.get(nk, 0) * 0.5
-            rows.append({'name': t.team_name, 'ros': total})
+            rows.append({'name': t.team_name, 'ros': total, 'missing': missing})
         rows.sort(key=lambda r: -r['ros'])
         out = ['<h2>🏆 League Power Rankings <small class="muted">(by total RoS projection)</small></h2>',
-               '<table><thead><tr><th>#</th><th>Team</th><th>Total RoS</th><th>Δ vs Avg</th></tr></thead><tbody>']
+               '<table><thead><tr><th>#</th><th>Team</th><th>Total RoS</th><th>Δ vs Avg</th>'
+               '<th title="Rostered players with no projection, counted as 0">No proj</th></tr></thead><tbody>']
         avg = sum(r['ros'] for r in rows) / len(rows)
         for i, r in enumerate(rows, 1):
             delta = r['ros'] - avg
@@ -2046,7 +2060,8 @@ def render_power_rankings():
             star = ' ⭐' if 'Ligers' in r['name'] else ''
             out.append(f'<tr><td>{i}</td><td>{h(r["name"])}{star}</td>'
                        f'<td>{r["ros"]:.0f}</td>'
-                       f'<td class="{cls}">{delta:+.0f}</td></tr>')
+                       f'<td class="{cls}">{delta:+.0f}</td>'
+                       f'<td>{r["missing"]}</td></tr>')
         out.append('</tbody></table>')
         return '\n'.join(out)
     except Exception as e:
