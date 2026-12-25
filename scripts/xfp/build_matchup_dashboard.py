@@ -223,7 +223,7 @@ def compute_weekly_momentum(bs_h_week: dict, rh3_map: dict,
 from plv_clone.il_states import (  # issue #28 — canonical IL-state sets
     IL_STATES_STRICT, IL_STATES_WITH_DTD, LONG_IL_STATES, IL_PARTIAL_CREDIT)
 from plv_clone.league_config import SEASON_YEAR
-from plv_clone.season_calendar import season_end
+from plv_clone.season_calendar import require_season_switch, season_end
 IL_INJURY_STATES = IL_STATES_WITH_DTD
 IL_LINEUP_SLOTS = frozenset({'IL', 'IL10', 'IL15', 'IL60'})
 
@@ -3482,6 +3482,7 @@ def render_team_table(label, lineup, wtd_score, projections, capped_fp=0,
 
 
 def main():
+    require_season_switch()
     # MA0-MA7 adjuster gating: default OFF for production builds.
     # Set ADJUSTERS_ON=1 environment variable OR pass --with-adjusters to enable.
     import os, argparse

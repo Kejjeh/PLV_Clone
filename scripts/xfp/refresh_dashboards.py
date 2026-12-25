@@ -43,7 +43,7 @@ from datetime import datetime
 from pathlib import Path
 
 from plv_clone.paths import ROOT
-from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import require_season_switch
 XFP_MODEL = ROOT / 'xfp-model'
 SCRIPTS = ROOT / 'scripts' / 'xfp'
 
@@ -178,6 +178,7 @@ def run(label, cmd, cwd=None, timeout=900, env=None):
 
 
 def main():
+    require_season_switch()
     # ESPN snapshot mode for every child step (audit 2026-07-19 F3): one live
     # free_agents(size=2000) pull + one injury-detail sweep feed the whole
     # refresh via short-TTL disk caches (see plv_clone/espn.py and

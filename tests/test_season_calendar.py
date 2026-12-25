@@ -7,7 +7,9 @@ success.
 """
 from __future__ import annotations
 
+import ast
 import json
+import re
 import subprocess
 import sys
 from datetime import date
@@ -59,6 +61,19 @@ def test_the_all_star_cap_belongs_to_its_own_season():
         assert set(by_season) <= set(cal.OPENING_DAY)
     for year, windows in cap_math._WINDOW_OVERRIDES_BY_SEASON.items():
         assert {d.year for w in windows.values() for d in w} == {year}
+
+
+def test_a_forgotten_switch_stops_the_build_once_spring_starts():
+    cal.require_season_switch(date(NEXT, 2, 28))
+    with pytest.raises(SystemExit, match=f"SEASON_YEAR is still {SEASON_YEAR}"):
+        cal.require_season_switch(date(NEXT, 3, 1))
+
+
+@pytest.mark.parametrize("script", ["refresh_dashboards", "build_matchup_dashboard"])
+def test_the_scheduled_builds_check_the_switch_first(script):
+    tree = ast.parse((ROOT / f"scripts/xfp/{script}.py").read_text(encoding="utf-8"))
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    assert ast.unparse(main.body[0]) == "require_season_switch()"
 
 
 #: script -> an expression whose value must reach next season after a rollover
@@ -143,6 +158,24 @@ def test_no_other_nightly_file_names_the_current_season_as_a_number():
     assert not new, (
         "use SEASON_YEAR, or seasons()/opening_day() from "
         f"plv_clone.season_calendar, instead of a year number: {new}")
+
+
+#: `statcast_2026.parquet` holds one season. `rolling_hitters_2018_2026.csv` is a
+#: fixed name for a file that holds every season, so it does not count.
+ONE_SEASON_FILE = re.compile(r"(?<!\d_)(?<!\d)" + str(SEASON_YEAR)
+                             + r"(_current|_adjustments)?\.(csv|parquet|json|pkl)")
+SEASON_FILES_ALLOWED = {
+    ("src/plv_clone/models/xfp/rp3.py", "xfp_milb_pitcher_priors_2026.csv"):
+        "an id-to-name list for debutants; ids do not change between seasons",
+}
+
+
+def test_no_nightly_file_pins_a_one_season_file_name():
+    pinned = [(f, h.line, h.text)
+              for f, hits in rollover_scan.scan(SEASON_YEAR).items() for h in hits
+              if h.kind == "str" and ONE_SEASON_FILE.search(h.text)
+              and not any(f == file and name in h.text for file, name in SEASON_FILES_ALLOWED)]
+    assert not pinned, f"build the name from SEASON_YEAR: {pinned}"
 
 
 def test_the_allowed_list_has_no_stale_entries():
