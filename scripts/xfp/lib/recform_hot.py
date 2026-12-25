@@ -32,8 +32,10 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 _REPO_ROOT = Path(__file__).resolve().parents[3]
-_STATCAST_2026 = _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet'
+_STATCAST_CUR = _REPO_ROOT / 'data' / 'research' / 'xfp_cache' / f'statcast_{SEASON_YEAR}.parquet'
 
 TRAILING_N = 5
 MIN_TRAILING_STARTS = 3
@@ -54,7 +56,7 @@ def _load_starts_2026() -> pd.DataFrame:
     """
     cols = ['game_date', 'pitcher', 'game_pk', 'events',
             'post_bat_score', 'bat_score']
-    sc = pd.read_parquet(_STATCAST_2026, columns=cols)
+    sc = pd.read_parquet(_STATCAST_CUR, columns=cols)
     sc = sc.dropna(subset=['game_date', 'pitcher', 'game_pk']).copy()
     sc['game_date'] = pd.to_datetime(sc['game_date'], errors='coerce')
     sc = sc[sc['game_date'].notna()]

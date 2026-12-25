@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 sys.path.insert(0, str(ROOT))
 
 import duckdb
@@ -27,7 +28,7 @@ import duckdb
 # Constants
 # ---------------------------------------------------------------------------
 PARQUET_2025 = str(ROOT / "data/research/xfp_cache/statcast_2025.parquet")
-PARQUET_2026 = str(ROOT / "data/research/xfp_cache/statcast_2026.parquet")
+PARQUET_2026 = str(ROOT / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet")
 
 SLUMP_THRESHOLD = 0.320   # rolling-30 first dips below → slump start
 TRAJ_SAMPLE_POINTS = 10   # target number of trajectory points to return

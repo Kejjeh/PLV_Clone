@@ -31,8 +31,10 @@ import pandas as pd
 
 from .bucket_dispatch import _flip_lastfirst as _flip  # shared 'Last, First' flip (audit item 9)
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = Path(__file__).resolve().parents[3]
-STATCAST = ROOT / "data" / "research" / "xfp_cache" / "statcast_2026.parquet"
+STATCAST = ROOT / "data" / "research" / "xfp_cache" / f"statcast_{SEASON_YEAR}.parquet"
 
 # firmed multi-year (2021-2026) forward-FP composite weights; raw % inputs.
 _B0, _W_CSW, _W_SWSTR, _W_WHIFF = -6.12, 0.483, 1.095, -0.368

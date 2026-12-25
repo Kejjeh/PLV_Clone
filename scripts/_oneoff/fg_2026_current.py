@@ -33,6 +33,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "research" / "fg_asof"
 COLS = {
@@ -43,10 +45,10 @@ COLS = {
     'pb_stuff': 'pb_stuff', 'pb_command': 'pb_command',
 }
 API = ('https://www.fangraphs.com/api/leaders/major-league/data?'
-       'pos=all&stats=pit&lg=all&qual=0&season=2026&season1=2026'
-       '&startdate=2026-03-01&enddate=2026-12-31&month=1000&team=0'
+       f'pos=all&stats=pit&lg=all&qual=0&season={SEASON_YEAR}&season1={SEASON_YEAR}'
+       f'&startdate={SEASON_YEAR}-03-01&enddate={SEASON_YEAR}-12-31&month=1000&team=0'
        '&pageitems=1000&pagenum=1&ind=0&type=8')
-WARM = 'https://www.fangraphs.com/leaders/major-league?stats=pit&season=2026&type=8'
+WARM = f'https://www.fangraphs.com/leaders/major-league?stats=pit&season={SEASON_YEAR}&type=8'
 
 
 def _clean(v):
@@ -178,7 +180,7 @@ def main() -> int:
         print("FAIL: could not fetch the FG leaderboard by any path "
               "(Cloudflare blocks browserless; Chrome unavailable/failed here). "
               "Run on a machine with a current Chrome; the existing "
-              "fg_pit_2026_current.csv is UNCHANGED.", flush=True)
+              f"fg_pit_{SEASON_YEAR}_current.csv is UNCHANGED.", flush=True)
         return 1
 
     df = _frame_from_rows(rows)
@@ -189,7 +191,7 @@ def main() -> int:
         return 1
 
     OUT.mkdir(parents=True, exist_ok=True)
-    p = OUT / 'fg_pit_2026_current.csv'
+    p = OUT / f'fg_pit_{SEASON_YEAR}_current.csv'
     df.to_csv(p, index=False)
     print(f"OK {len(df)} rows, stuff+={df['stuff_plus'].notna().sum()} -> {p.name}", flush=True)
     return 0

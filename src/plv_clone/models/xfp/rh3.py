@@ -153,6 +153,7 @@ XWOBA_RESID_CSV = ROOT / 'data' / 'outputs' / 'hitter_xwoba_residual.csv'
 # entries for pre-existing features). Wrap to bypass the sklearn-noise
 # filter above.
 from plv_clone.models.xfp.validated_signals import check_feats_validated as _check_feats_validated
+from plv_clone.league_config import SEASON_YEAR
 with warnings.catch_warnings():
     warnings.simplefilter("default", UserWarning)
     _check_feats_validated(RH3_FEATS, target="rh3", strict=True)
@@ -530,7 +531,7 @@ def main():
     print(f'\nWrote {MODEL_PKL}')
 
     # Slump-precedent merge (rolling-window career comparison vs current 2026)
-    slump_path = ROOT / 'data' / 'outputs' / 'slump_precedent_hitters_2026.csv'
+    slump_path = ROOT / 'data' / 'outputs' / f'slump_precedent_hitters_{SEASON_YEAR}.csv'
     if slump_path.exists():
         sp = pd.read_csv(slump_path)[
             ['batter', 'pct_rank', 'n_comparable', 'bounce_pct',

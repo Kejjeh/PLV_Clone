@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 sys.path.insert(0, str(ROOT))
 
 import duckdb
@@ -27,7 +28,7 @@ import pandas as pd
 # Parquet paths
 # ---------------------------------------------------------------------------
 P2025 = (ROOT / "data/research/xfp_cache/statcast_2025.parquet").as_posix()
-P2026 = (ROOT / "data/research/xfp_cache/statcast_2026.parquet").as_posix()
+P2026 = (ROOT / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet").as_posix()
 
 # ---------------------------------------------------------------------------
 # Description column sets

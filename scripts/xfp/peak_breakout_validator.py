@@ -18,12 +18,14 @@ from typing import Any
 
 import duckdb
 
+from plv_clone.league_config import SEASON_YEAR
+
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 _PARQUET_2025 = os.path.join(_REPO_ROOT, "data", "research", "xfp_cache", "statcast_2025.parquet")
-_PARQUET_2026 = os.path.join(_REPO_ROOT, "data", "research", "xfp_cache", "statcast_2026.parquet")
+_PARQUET_2026 = os.path.join(_REPO_ROOT, "data", "research", "xfp_cache", f"statcast_{SEASON_YEAR}.parquet")
 
 # ---------------------------------------------------------------------------
 # SQL helpers

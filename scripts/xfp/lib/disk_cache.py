@@ -23,9 +23,11 @@ import pickle
 import sys
 from pathlib import Path
 
+from plv_clone.league_config import SEASON_YEAR
+
 _ROOT = Path(__file__).resolve().parents[3]
 _CACHE_DIR = _ROOT / 'data' / 'research' / 'xfp_cache' / '.build_cache'
-STATCAST_2026 = str(_ROOT / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet')
+STATCAST_CUR = str(_ROOT / 'data' / 'research' / 'xfp_cache' / f'statcast_{SEASON_YEAR}.parquet')
 
 
 def _dep_sig(dep_paths) -> str:

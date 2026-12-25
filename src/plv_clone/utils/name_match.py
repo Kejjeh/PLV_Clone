@@ -13,6 +13,8 @@ from typing import Optional
 
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 
 def _normalize(name: str) -> str:
     """Lowercase, strip accents, drop common suffixes, and rewrite
@@ -712,7 +714,7 @@ def resolve_id(
 
 _CACHE_DF: Optional[pd.DataFrame] = None
 _CACHE_PATH: Optional[str] = None
-_DEFAULT_CACHE_PATH = "data/research/xfp_cache/name_resolution_2026.csv"
+_DEFAULT_CACHE_PATH = f"data/research/xfp_cache/name_resolution_{SEASON_YEAR}.csv"
 
 
 def _load_cache(cache_path: Optional[str] = None) -> Optional[pd.DataFrame]:

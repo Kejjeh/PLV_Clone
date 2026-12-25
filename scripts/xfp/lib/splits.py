@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 
 OUT = ROOT / "data" / "outputs"
 CACHE = ROOT / "data" / "research" / "xfp_cache"
@@ -83,7 +84,7 @@ def sp_platoon(pitcher_id: int, statcast_df: pd.DataFrame | None = None,
     by batter stand. Lower allowed-rate is better — read dominant_side as the
     handedness the pitcher suppresses LESS (the side to attack)."""
     if statcast_df is None:
-        p = CACHE / "statcast_2026.parquet"
+        p = CACHE / f"statcast_{SEASON_YEAR}.parquet"
         if not p.exists():
             return None
         statcast_df = pd.read_parquet(p, columns=["pitcher", "stand", "events",

@@ -25,12 +25,13 @@ import numpy as np
 import pandas as pd
 
 from plv_clone.season_calendar import seasons
+from plv_clone.league_config import SEASON_YEAR
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 CACHE_PATH = REPO / "data" / "research" / "xfp_cache" / "historical_comp_snapshots.parquet"
-NAME_RES_PATH = REPO / "data" / "research" / "xfp_cache" / "name_resolution_2026.csv"
+NAME_RES_PATH = REPO / "data" / "research" / "xfp_cache" / f"name_resolution_{SEASON_YEAR}.csv"
 
 # Years used to build the historical snapshot DB (never include 2026 targets)
 HIST_YEARS = list(range(2015, 2026))

@@ -34,6 +34,8 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 # Minimum shadow pitches for a catcher to receive a framing quintile. Named so
 # the docstring and the filter can never drift apart again (they did: doc said
 # 200, code filtered 100 — fixed 2026-07-29). Methodological floor, not one of
@@ -41,7 +43,7 @@ import pandas as pd
 _MIN_SHADOW_PITCHES = 200
 
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-_STATCAST_2026 = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'statcast_2026.parquet')
+_STATCAST_CUR = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', f'statcast_{SEASON_YEAR}.parquet')
 
 # 2026 in-season quintile floor — looser than the 300-pitch full-season threshold.
 _QUINTILE_SHADOW_PITCH_FLOOR = 200
@@ -97,10 +99,10 @@ def _shadow_zone_framing_2026() -> pd.DataFrame:
 
     Returns columns: catcher_mlbam, shadow_pitches, framing_runs_per_100.
     """
-    if not os.path.exists(_STATCAST_2026):
+    if not os.path.exists(_STATCAST_CUR):
         return pd.DataFrame(columns=['catcher_mlbam', 'shadow_pitches', 'framing_runs_per_100'])
     df = pd.read_parquet(
-        _STATCAST_2026,
+        _STATCAST_CUR,
         columns=['fielder_2', 'description', 'plate_x', 'plate_z', 'sz_top', 'sz_bot'],
     )
     df = df[df['description'].isin({'called_strike', 'ball', 'blocked_ball'})].copy()
@@ -149,10 +151,10 @@ def _modal_catcher_per_team() -> dict[str, int]:
     """team_abbr -> modal catcher mlbam id (most pitches received in 2026
     when that team was on defense).
     """
-    if not os.path.exists(_STATCAST_2026):
+    if not os.path.exists(_STATCAST_CUR):
         return {}
     sc = pd.read_parquet(
-        _STATCAST_2026,
+        _STATCAST_CUR,
         columns=['home_team', 'away_team', 'inning_topbot', 'fielder_2'],
     )
     sc = sc[sc['fielder_2'].notna()].copy()

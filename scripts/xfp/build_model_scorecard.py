@@ -62,12 +62,12 @@ OUT = ROOT / 'data' / 'outputs'
 HISTORY_PARQUET = RESEARCH / 'player_projection_history.parquet'
 BOX_H = CACHE / 'boxscore_hitters.parquet'
 BOX_P = CACHE / 'boxscore_pitchers.parquet'
-STATCAST_2026 = CACHE / 'statcast_2026.parquet'
+STATCAST_CUR = CACHE / f'statcast_{SEASON_YEAR}.parquet'
 ROLLING_P_CSV = CACHE / 'rolling_pitchers_2018_2026.csv'
 ROLLING_H_CSV = CACHE / 'rolling_hitters_2018_2026.csv'
 ROLLING_R_CSV = CACHE / 'rolling_relievers_2018_2026.csv'
 IL_CSV = CACHE / 'il_split_features_2018_2026.csv'
-IL_TX_JSON = CACHE / 'il_transactions_2026.json'
+IL_TX_JSON = CACHE / f'il_transactions_{SEASON_YEAR}.json'
 ROS_SCHED_CSV = CACHE / 'ros_schedule_features_2018_2026.csv'
 FG_ASOF_DIR = RESEARCH / 'fg_asof'
 FG_PROJ_CACHE_DIR = RESEARCH / 'fg_proj_cache'
@@ -136,10 +136,10 @@ def _load_boxscores():
 
 def _load_statcast_pa() -> pd.DataFrame | None:
     """Per (batter, game_date, game_pk) PA counts from statcast pitch data."""
-    if not STATCAST_2026.exists():
+    if not STATCAST_CUR.exists():
         return None
     sc = pd.read_parquet(
-        STATCAST_2026,
+        STATCAST_CUR,
         columns=['batter', 'game_date', 'game_pk', 'at_bat_number'])
     sc['game_date'] = pd.to_datetime(sc['game_date']).dt.date
     pa = (sc.drop_duplicates(['game_pk', 'at_bat_number'])
@@ -655,7 +655,7 @@ def check_statcast_lag() -> None:
     def getter(p):
         d = pd.read_parquet(p, columns=['game_date'])['game_date'].max()
         return pd.to_datetime(d).date()
-    _date_lag_check('statcast_max_date_lag_days', STATCAST_2026, getter,
+    _date_lag_check('statcast_max_date_lag_days', STATCAST_CUR, getter,
                     warn=3, fail=5,
                     note='gf bridge should keep this at ~1 day')
 
@@ -680,11 +680,11 @@ def check_fg_snapshot_age() -> None:
     thresholds used for weekly caches. Canonical: 2026-07-20, FG frozen 6d at
     7/14 across daily auto-refreshes while every run logged success.
     """
-    pats = sorted(glob.glob(str(FG_ASOF_DIR / 'fg_*_2026_current.csv')))
+    pats = sorted(glob.glob(str(FG_ASOF_DIR / f'fg_*_{SEASON_YEAR}_current.csv')))
     if not pats:
         # a daily step producing NOTHING is worse than a stale file
         add_row('data_health', 'fg_scrape_silent_fail', 'all', None,
-                'FAIL', 'no fg_*_2026_current.csv in fg_asof — the daily FG '
+                'FAIL', f'no fg_*_{SEASON_YEAR}_current.csv in fg_asof — the daily FG '
                 'scrape (step 0.8) has never succeeded / output is missing')
         return
     for p in pats:

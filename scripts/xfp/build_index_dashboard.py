@@ -1003,7 +1003,7 @@ def build_team_audit() -> dict:
     rp_sp['key'] = rp_sp['player_name'].apply(_norm_audit)
     sp_lookup = {r['key']: r.to_dict() for _, r in rp_sp.iterrows()}
 
-    pcs_path = ROOT / 'data/research/xfp_cache/pitcher_counting_stats_2026.json'
+    pcs_path = ROOT / f'data/research/xfp_cache/pitcher_counting_stats_{SEASON_YEAR}.json'
     if pcs_path.exists():
         with open(pcs_path) as f:
             pcs = pd.DataFrame(json.load(f))[['pitcher', 'name']]

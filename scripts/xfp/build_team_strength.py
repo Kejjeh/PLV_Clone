@@ -23,7 +23,7 @@ warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
-OUT = CACHE / 'team_strength_2026.csv'
+OUT = CACHE / f'team_strength_{SEASON_YEAR}.csv'
 
 NON_PA = {
     'stolen_base_2b', 'stolen_base_3b', 'stolen_base_home',

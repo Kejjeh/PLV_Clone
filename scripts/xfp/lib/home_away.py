@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 from .splits import platoon_split
 from .expected_stats import _xwoba_woba
 
@@ -42,7 +43,7 @@ def _side_value(df: pd.DataFrame) -> dict:
 def hitter_home_away(batter_id: int, statcast_df: pd.DataFrame | None = None,
                      pa_floor: int = 50) -> dict | None:
     if statcast_df is None:
-        p = CACHE / "statcast_2026.parquet"
+        p = CACHE / f"statcast_{SEASON_YEAR}.parquet"
         if not p.exists():
             return None
         statcast_df = pd.read_parquet(p, columns=_COLS)
@@ -58,7 +59,7 @@ def hitter_home_away(batter_id: int, statcast_df: pd.DataFrame | None = None,
 def sp_home_away(pitcher_id: int, statcast_df: pd.DataFrame | None = None,
                  pa_floor: int = 40) -> dict | None:
     if statcast_df is None:
-        p = CACHE / "statcast_2026.parquet"
+        p = CACHE / f"statcast_{SEASON_YEAR}.parquet"
         if not p.exists():
             return None
         statcast_df = pd.read_parquet(p, columns=_COLS)

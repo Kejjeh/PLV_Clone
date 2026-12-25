@@ -55,7 +55,7 @@ from sp_stuff_model import (  # noqa: E402  reuse validated loaders + ownership 
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLLING = ROOT / "data" / "research" / "xfp_cache" / "rolling_pitchers_2018_2026.csv"
-STATCAST_2026 = ROOT / "data" / "research" / "xfp_cache" / "statcast_2026.parquet"
+STATCAST_CUR = ROOT / "data" / "research" / "xfp_cache" / f"statcast_{SEASON_YEAR}.parquet"
 
 # stuff_level weighting per backtest: whiff/K dominate (~0.23 each), velo light (~0.16).
 W_SWSTR, W_K, W_VELO = 0.40, 0.40, 0.20
@@ -195,7 +195,7 @@ def _inseason_velo_trend() -> pd.DataFrame:
         import duckdb
         g = duckdb.connect().execute(
             "SELECT pitcher AS mlb_id, game_date::DATE AS gd, AVG(release_speed) AS v "
-            f"FROM read_parquet('{STATCAST_2026.as_posix()}') "
+            f"FROM read_parquet('{STATCAST_CUR.as_posix()}') "
             # FF/FT/SI = a complete fastball read for the directional TREND. Sibling
             # velo reads (trend_signal._pitcher_season, the rolling cache) use FF/SI;
             # FT (two-seam) was reclassified to SI ~2020 so it is near-empty in 2026 ->

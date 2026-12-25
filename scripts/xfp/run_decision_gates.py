@@ -46,9 +46,10 @@ except Exception:
     pass
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 
 STATE = ROOT / 'data' / 'research' / 'decision_gates.json'
-STATCAST = ROOT / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet'
+STATCAST = ROOT / 'data' / 'research' / 'xfp_cache' / f'statcast_{SEASON_YEAR}.parquet'
 
 _CMPS = {'<': lambda a, b: a < b, '<=': lambda a, b: a <= b,
          '>': lambda a, b: a > b, '>=': lambda a, b: a >= b}

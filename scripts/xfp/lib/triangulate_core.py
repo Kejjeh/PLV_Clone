@@ -36,13 +36,13 @@ from plv_clone.league_config import SEASON_YEAR  # single source of truth for th
 
 _PITCHER_SCHEDULE_PATH = _os.path.join(
     _os.path.dirname(__file__), '..', '..', '..',
-    'data', 'research', 'xfp_cache', 'pitcher_schedule_2026.csv',
+    'data', 'research', 'xfp_cache', f'pitcher_schedule_{SEASON_YEAR}.csv',
 )
 
 
-_STATCAST_2026_PATH = _os.path.join(
+_STATCAST_CUR_PATH = _os.path.join(
     _os.path.dirname(__file__), '..', '..', '..',
-    'data', 'research', 'xfp_cache', 'statcast_2026.parquet',
+    'data', 'research', 'xfp_cache', f'statcast_{SEASON_YEAR}.parquet',
 )
 
 
@@ -63,7 +63,7 @@ def _load_pitcher_team_map() -> dict:
             df = df.drop_duplicates('pitcher', keep='last')
             out = {int(p): str(t) for p, t in zip(df['pitcher'], df['team_abbrev'])}
     # Statcast fallback for pitchers missing from the schedule feed.
-    sc_path = _os.path.abspath(_STATCAST_2026_PATH)
+    sc_path = _os.path.abspath(_STATCAST_CUR_PATH)
     if _os.path.exists(sc_path):
         try:
             sc = pd.read_parquet(
@@ -108,11 +108,11 @@ def _decline_lens_lookup(pid):
             if _xfp_dir not in _sys.path:
                 _sys.path.insert(0, _xfp_dir)
             from sp_decline_model import decline_lens_map
-            from .disk_cache import disk_cached, STATCAST_2026
+            from .disk_cache import disk_cached, STATCAST_CUR
             # disk-cached (statcast_2026 signature): the decline-map build reads statcast
             # and is paid on the first SP of every run; warm load is ~instant.
-            _DECLINE_LENS = disk_cached("decline_lens_2026", decline_lens_map,
-                                        [STATCAST_2026], version=1)
+            _DECLINE_LENS = disk_cached(f"decline_lens_{SEASON_YEAR}", decline_lens_map,
+                                        [STATCAST_CUR], version=1)
         except Exception:
             _DECLINE_LENS = {}
     try:

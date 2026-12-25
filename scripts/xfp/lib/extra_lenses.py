@@ -288,7 +288,7 @@ def _yoy_swstr_lookup():
 def _statcast_2026_pitch():
     try:
         import pandas as pd
-        p = Path(__file__).resolve().parents[3] / 'data' / 'research' / 'xfp_cache' / 'statcast_2026.parquet'
+        p = Path(__file__).resolve().parents[3] / 'data' / 'research' / 'xfp_cache' / f'statcast_{SEASON_YEAR}.parquet'
         if not p.exists():
             return None
         return pd.read_parquet(p, columns=['pitcher', 'game_date', 'pitch_type',
@@ -457,7 +457,7 @@ def park_fp_adj(team_abbr):
 def _opp_bat_map():
     try:
         import pandas as pd
-        p = Path(__file__).resolve().parents[3] / 'data' / 'research' / 'xfp_cache' / 'team_strength_2026.csv'
+        p = Path(__file__).resolve().parents[3] / 'data' / 'research' / 'xfp_cache' / f'team_strength_{SEASON_YEAR}.csv'
         df = pd.read_csv(p)
         return dict(zip(df.team, df.bat_index))
     except Exception as e:

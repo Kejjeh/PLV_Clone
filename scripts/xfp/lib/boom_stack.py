@@ -47,10 +47,12 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-_STATCAST_2026 = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'statcast_2026.parquet')
-_TEAM_STRENGTH = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'team_strength_2026.csv')
-_PITCHER_SCHEDULE = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'pitcher_schedule_2026.csv')
+_STATCAST_CUR = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', f'statcast_{SEASON_YEAR}.parquet')
+_TEAM_STRENGTH = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', f'team_strength_{SEASON_YEAR}.csv')
+_PITCHER_SCHEDULE = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', f'pitcher_schedule_{SEASON_YEAR}.csv')
 _PARK_FACTORS = os.path.join(_REPO_ROOT, 'data', 'research', 'xfp_cache', 'park_factors_2018_2026.csv')
 
 
@@ -244,7 +246,7 @@ def _load_starts_2026() -> pd.DataFrame:
     PA filter >= 5 to exclude reliever stints mislabeled as starts.
     """
     cols = ['game_pk', 'game_date', 'pitcher', 'events']
-    if not os.path.exists(_STATCAST_2026):
+    if not os.path.exists(_STATCAST_CUR):
         # Light builds (the cloud live-matchup job) check out scripts + the
         # committed CSVs only; the large statcast parquet is gitignored and
         # therefore absent. boom_stack is a Rule-13 DISPLAY overlay, so degrade
@@ -252,11 +254,11 @@ def _load_starts_2026() -> pd.DataFrame:
         # instead of raising and tripping the publish-integrity guard. Only a
         # MISSING file is tolerated here; a genuine read error still propagates.
         import sys as _sys
-        print(f'  ⚠ [boom_stack] statcast parquet absent ({_STATCAST_2026}); '
+        print(f'  ⚠ [boom_stack] statcast parquet absent ({_STATCAST_CUR}); '
               'skill_spike component disabled for this build', file=_sys.stderr)
         return pd.DataFrame(
             columns=['pitcher', 'game_pk', 'game_date', 'pa', 'k', 'bb'])
-    sc = pd.read_parquet(_STATCAST_2026, columns=cols)
+    sc = pd.read_parquet(_STATCAST_CUR, columns=cols)
     g = (
         sc.groupby(['pitcher', 'game_pk', 'game_date'])
           .agg(

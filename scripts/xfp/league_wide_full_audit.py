@@ -64,6 +64,7 @@ from scripts.xfp.injury_signals import (                               # noqa
     batch_injury_status, classify_injury_impact, enrich_from_roster_df,
 )
 from plv_clone.league_config import MY_TEAM_NAME
+from plv_clone.league_config import SEASON_YEAR
 
 MY_TEAM = MY_TEAM_NAME
 TODAY = date.today().isoformat()
@@ -121,7 +122,7 @@ def batch_slump_diagnostics(batter_ids: list[int]) -> dict[int, dict]:
         return {}
     ids_csv = ",".join(str(b) for b in batter_ids)
     con = duckdb.connect()
-    parq_26 = (CACHE / "statcast_2026.parquet").as_posix()
+    parq_26 = (CACHE / f"statcast_{SEASON_YEAR}.parquet").as_posix()
     try:
         ev = con.execute(f"""
             SELECT batter, game_date::DATE gd,

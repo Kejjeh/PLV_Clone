@@ -69,5 +69,5 @@ show("TOP DECLINERS — bat speed down vs baseline (physical decline watch)",
 v = out.dropna(subset=['d_xwobacon'])
 agree = ((v['d_bat_speed'] > 0) == (v['d_xwobacon'] > 0)).mean()
 print(f"\nDirectional agreement (Δbat_speed vs ΔxwOBACON, {SEASON_YEAR} so far): {100*agree:.0f}%  (n={len(v)})")
-out.sort_values('d_bat_speed').to_csv(ROOT/'data'/'research'/'bat_speed_trending_2026.csv')
-print("saved -> data/research/bat_speed_trending_2026.csv")
+out.sort_values('d_bat_speed').to_csv(ROOT/'data'/'research'/f'bat_speed_trending_{SEASON_YEAR}.csv')
+print(f"saved -> data/research/bat_speed_trending_{SEASON_YEAR}.csv")

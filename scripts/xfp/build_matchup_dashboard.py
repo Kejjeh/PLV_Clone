@@ -650,7 +650,7 @@ def load_projections():
               f'sigma set to None (consumers use their fallback): '
               f'{", ".join(sorted(_bad_band))}')
 
-    team_strength = pd.read_csv(CACHE / 'team_strength_2026.csv')
+    team_strength = pd.read_csv(CACHE / f'team_strength_{SEASON_YEAR}.csv')
     team_strength['team'] = team_strength['team'].str.upper()
     ts_map = team_strength.set_index('team')[['bat_index', 'pit_index']].to_dict('index')
 
@@ -743,7 +743,7 @@ def load_lineup_map():
     Last 7 games weighted ×2 vs games 8-21d ago (#7). This catches recent
     demotions/promotions faster than flat L21d modal.
     """
-    parq = CACHE / 'hitter_lineup_appearances_2026.parquet'
+    parq = CACHE / f'hitter_lineup_appearances_{SEASON_YEAR}.parquet'
     try:
         df = pd.read_parquet(parq)
     except Exception as e:
@@ -817,7 +817,7 @@ def load_bat_side_map():
     later by checking opposing pitcher hand, but most platoon math uses
     'L'/'R' so we'd treat S→opposite-of-pitcher).
     """
-    parq = CACHE / 'statcast_2026.parquet'
+    parq = CACHE / f'statcast_{SEASON_YEAR}.parquet'
     if not parq.exists(): return {}
     try:
         import duckdb
@@ -2148,7 +2148,7 @@ def render_2start_gems(schedules_by_team=None, today=None, week_end=None,
 
         # Validated multipliers
         pf_path = CACHE / 'park_factors_2018_2026.csv'
-        ts_path = CACHE / 'team_strength_2026.csv'
+        ts_path = CACHE / f'team_strength_{SEASON_YEAR}.csv'
         pf_map = {}
         try:
             # OWNER (audit 2026-07-04): multi-year VENUE_ERAS-aware pf_R replaces
@@ -2703,7 +2703,7 @@ def _fetch_team_leaders(team_id, category, limit=5):
     """One MLB Stats API call for a team's season leader board on a stat
     (e.g. 'saves' or 'holds'). Returns list of dicts with name, value."""
     url = (f'https://statsapi.mlb.com/api/v1/teams/{team_id}/leaders?'
-           f'leaderCategories={category}&season=2026&limit={limit}')
+           f'leaderCategories={category}&season={SEASON_YEAR}&limit={limit}')
     try:
         data = _fetch_json(url)
     except Exception as e:

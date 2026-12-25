@@ -88,10 +88,12 @@ sys.path.insert(0, str(ROOT / "scripts" / "xfp"))
 
 from plv_clone.stabilization import HITTER_MINS          # noqa: E402
 from plv_clone.utils.name_match import resolve_batter_id  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import seasons
 from run_window_split import MISS, SWING, resolve_asg_break  # noqa: E402
 
 MULTIYR = ROOT / "data/research/xfp_cache/hitters_multiyr_2015_2026.csv"
-STATCAST = ROOT / "data/research/xfp_cache/statcast_2026.parquet"
+STATCAST = ROOT / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet"
 
 #: metric -> (+1 if higher is better, prior-year column in the multiyr cache)
 METRICS = {

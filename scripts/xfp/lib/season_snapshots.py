@@ -37,28 +37,28 @@ def sample_trajectory(rows, n: int = 6):
 @functools.lru_cache(maxsize=1)
 def _sp_snaps():
     from build_player_profiles_dashboard import build_sp_start_snapshots
-    from .disk_cache import disk_cached, STATCAST_2026
-    return disk_cached("sp_snaps_2026",
+    from .disk_cache import disk_cached, STATCAST_CUR
+    return disk_cached(f"sp_snaps_{SEASON_YEAR}",
                        lambda: build_sp_start_snapshots(years=(SEASON_YEAR,)),
-                       [STATCAST_2026], version=1)
+                       [STATCAST_CUR], version=1)
 
 
 @functools.lru_cache(maxsize=1)
 def _h_snaps():
     from build_player_profiles_dashboard import build_hitter_snapshots
-    from .disk_cache import disk_cached, STATCAST_2026
-    return disk_cached("h_snaps_2026",
+    from .disk_cache import disk_cached, STATCAST_CUR
+    return disk_cached(f"h_snaps_{SEASON_YEAR}",
                        lambda: [r for r in build_hitter_snapshots() if r.get("year") == SEASON_YEAR],
-                       [STATCAST_2026], version=1)
+                       [STATCAST_CUR], version=1)
 
 
 @functools.lru_cache(maxsize=1)
 def _rp_snaps():
     from build_player_profiles_dashboard import build_rp_snapshots
-    from .disk_cache import disk_cached, STATCAST_2026
-    return disk_cached("rp_snaps_2026",
+    from .disk_cache import disk_cached, STATCAST_CUR
+    return disk_cached(f"rp_snaps_{SEASON_YEAR}",
                        lambda: [r for r in build_rp_snapshots() if r.get("year") == SEASON_YEAR],
-                       [STATCAST_2026], version=1)
+                       [STATCAST_CUR], version=1)
 
 
 def season_trajectory(player_id: int, bucket: str, n: int = 6) -> dict | None:

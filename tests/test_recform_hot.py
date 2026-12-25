@@ -173,7 +173,7 @@ def test_loader_fp_proxy_formula_and_bf_floor(tmp_path, monkeypatch):
                      'events': 'field_out', 'post_bat_score': 0, 'bat_score': 0})
     pq = tmp_path / 'statcast_2026.parquet'
     pd.DataFrame(rows).to_parquet(pq)
-    monkeypatch.setattr(rh, '_STATCAST_2026', pq)
+    monkeypatch.setattr(rh, '_STATCAST_CUR', pq)
 
     g = rh._load_starts_2026()
     assert set(g['pitcher']) == {77, 78}

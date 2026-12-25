@@ -43,6 +43,7 @@ from datetime import datetime
 from pathlib import Path
 
 from plv_clone.paths import ROOT
+from plv_clone.league_config import SEASON_YEAR
 XFP_MODEL = ROOT / 'xfp-model'
 SCRIPTS = ROOT / 'scripts' / 'xfp'
 
@@ -398,7 +399,7 @@ def main():
     run('1.96. Rebuild SP fastball-velocity trend cache (sp_velocity_trend.csv)',
         'python -X utf8 scripts/xfp/sp_velocity_trend.py',
         timeout=300)
-    run('1.97. Rebuild bat-speed trending cache (bat_speed_trending_2026.csv)',
+    run('1.97. Rebuild bat-speed trending cache',
         'python -X utf8 scripts/xfp/research/early_season_trending_2026.py',
         timeout=300)
 
@@ -574,7 +575,7 @@ def main():
     # and the existing CSV remains if this fails (no partial write — atomic
     # temp+rename in the builder).
     ok_sched = run(
-        '2.9. Refresh pitcher_schedule_2026.csv (next 14d probables)',
+        '2.9. Refresh the probable-starter schedule (next 14d)',
         'python -X utf8 scripts/xfp/build_pitcher_schedule.py',
         timeout=180,
     )

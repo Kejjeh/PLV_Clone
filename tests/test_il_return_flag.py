@@ -111,14 +111,14 @@ def test_last_start_loader_pa_filter_and_max(tmp_path, monkeypatch):
         rows.append({'pitcher': 11, 'game_date': '2026-06-05', 'events': 'single'})
     pq = tmp_path / 'statcast_2026.parquet'
     pd.DataFrame(rows).to_parquet(pq)
-    monkeypatch.setattr(irf, '_STATCAST_2026', str(pq))
+    monkeypatch.setattr(irf, '_STATCAST_CUR', str(pq))
     out = irf._load_last_start_per_pitcher_2026()
     assert out == {10: pd.Timestamp('2026-06-10')}
     assert 11 not in out
 
 
 def test_last_start_loader_missing_file(monkeypatch, tmp_path):
-    monkeypatch.setattr(irf, '_STATCAST_2026', str(tmp_path / 'nope.parquet'))
+    monkeypatch.setattr(irf, '_STATCAST_CUR', str(tmp_path / 'nope.parquet'))
     assert irf._load_last_start_per_pitcher_2026() == {}
 
 

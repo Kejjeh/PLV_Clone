@@ -27,6 +27,8 @@ Usage:
 """
 
 import sys
+
+from plv_clone.league_config import SEASON_YEAR
 # Windows cp1252 console guard — signal lines print —/→ etc. (item 23)
 try:
     sys.stdout.reconfigure(encoding='utf-8')
@@ -43,7 +45,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO))
 
-PARQ = (REPO / "data/research/xfp_cache/statcast_2026.parquet").as_posix()
+PARQ = (REPO / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet").as_posix()
 DRAFT_2024 = REPO / "data/reference/league_history/draft_2024.csv"
 DRAFT_2025 = REPO / "data/reference/league_history/draft_2025.csv"
 RP3 = REPO / "data/outputs/xfp_rp3_projections.csv"
