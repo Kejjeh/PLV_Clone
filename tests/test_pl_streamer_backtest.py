@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "xfp"))
 
 from backfill_pl_streamers import iso_date, parse_rank_tables  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR  # noqa: E402
 
 
 # ── date normalization ───────────────────────────────────────────────────────
@@ -26,18 +27,18 @@ from backfill_pl_streamers import iso_date, parse_rank_tables  # noqa: E402
 
 def test_iso_date_accepts_every_observed_token_form():
     assert iso_date("2026-06-27") == "2026-06-27"
-    assert iso_date("6/28") == "2026-06-28"
-    assert iso_date("7-4") == "2026-07-04"
-    assert iso_date("8/6") == "2026-08-06"
-    assert iso_date("12/1") == "2026-12-01"
+    assert iso_date("6/28") == f"{SEASON_YEAR}-06-28"
+    assert iso_date("7-4") == f"{SEASON_YEAR}-07-04"
+    assert iso_date("8/6") == f"{SEASON_YEAR}-08-06"
+    assert iso_date("12/1") == f"{SEASON_YEAR}-12-01"
 
 
 def test_iso_date_pads_single_digits():
-    """'6/2' must become 2026-06-02, not 2026-6-2 — the join is a string
+    """'6/2' must become YYYY-06-02, not YYYY-6-2 — the join is a string
     compare against boxscore dates, so an unpadded month silently matches
     nothing."""
-    assert iso_date("6/2") == "2026-06-02"
-    assert iso_date("4/9") == "2026-04-09"
+    assert iso_date("6/2") == f"{SEASON_YEAR}-06-02"
+    assert iso_date("4/9") == f"{SEASON_YEAR}-04-09"
 
 
 def test_iso_date_refuses_garbage_rather_than_guessing():

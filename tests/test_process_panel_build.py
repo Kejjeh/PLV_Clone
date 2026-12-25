@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from plv_clone.season_calendar import OPENING_DAY
 from scripts.xfp.lib.season_dates import season_start
 from scripts.xfp.lib.process_panel import resolve_hitter_marker
 
@@ -33,7 +34,7 @@ def test_season_start_known_years(yr, expected):
 
 def test_season_start_unknown_raises():
     with pytest.raises(ValueError):
-        season_start(2027)
+        season_start(max(OPENING_DAY) + 1)
 
 
 # ---------------------------------------------------------------------------

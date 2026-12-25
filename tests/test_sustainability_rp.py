@@ -8,7 +8,15 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "xfp"))
 import pandas as pd
+import pytest
+from lib import sustainability_lens
 from lib.sustainability_lens import sustainability_rp, sustainability_sp
+
+
+@pytest.fixture(autouse=True)
+def _season_of_the_data(monkeypatch):
+    """The committed reliever rows are 2026's until the next season's build."""
+    monkeypatch.setattr(sustainability_lens, "SEASON_YEAR", 2026)
 
 
 def _a_2026_rp_id():

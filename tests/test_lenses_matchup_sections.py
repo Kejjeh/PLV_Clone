@@ -34,6 +34,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from plv_clone.league_config import SEASON_YEAR
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_XFP = ROOT / "scripts" / "xfp"
 if str(SCRIPTS_XFP) not in sys.path:
@@ -85,7 +87,7 @@ def _rp_ratings_repo(tmp_path: Path) -> Path:
     """Minimal repo root carrying the rp_ratings_master.csv the tracker reads."""
     research = tmp_path / "data" / "research"
     research.mkdir(parents=True)
-    pd.DataFrame([dict(year=2026, player_name="Test Closer", gmli=1.8,
+    pd.DataFrame([dict(year=SEASON_YEAR, player_name="Test Closer", gmli=1.8,
                        leverage_tier="ELITE")]).to_csv(
         research / "rp_ratings_master.csv", index=False)
     return tmp_path
