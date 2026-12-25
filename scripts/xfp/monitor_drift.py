@@ -1,10 +1,10 @@
-"""monitor_drift.py — production calibration check on 2026 actuals.
+"""monitor_drift.py — production calibration check on this season's actuals.
 
-For each production model (RH3, RP3, RP-RS2), compare its 2026 projections to
-2026 actual fantasy points so far. Outputs:
-  - Cohort-level r and MAE on the 2026 partial-season cohort
+For each production model (RH3, RP3, RP-RS2), compare its projections to
+this season's actual fantasy points so far. Outputs:
+  - Cohort-level r and MAE on the partial-season cohort
   - Per-bucket calibration table (predicted vs actual mean by quartile)
-  - Drift indicator: is 2026 r within ±0.10 of training cross-year r?
+  - Drift indicator: is this season's r within ±0.10 of training cross-year r?
 
 If the drift indicator fires, the production model may need retraining or
 substrate refresh. Run weekly during the season.
@@ -22,6 +22,8 @@ import pandas as pd
 import joblib
 
 from plv_clone.fantasy.scoring import pitcher_fp
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import opening_day, season_end
 from plv_clone.fantasy.scoring import parse_ip as _canon_parse_ip  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,7 +64,7 @@ def check_drift(name, current_r, training_r, current_bias=None,
     parts = []
     if pd.notna(current_r):
         ref = f'training cross-year r={training_r:.3f}' if training_r is not None else ''
-        parts.append(f'  {name} 2026 r={current_r:.3f}  ({ref})')
+        parts.append(f'  {name} {SEASON_YEAR} r={current_r:.3f}  ({ref})')
     flags = []
     if current_bias is not None and not pd.isna(current_bias):
         if abs(current_bias) > bias_threshold:
@@ -88,10 +90,10 @@ def check_rh3(report_lines):
         return
     proj = pd.read_csv(proj_path)
     multiyr = pd.read_csv(multiyr_path)
-    actuals_26 = multiyr[multiyr['year'] == 2026][['batter','fp_per_pa_actual','pa']].rename(
-        columns={'fp_per_pa_actual':'actual_per_pa', 'pa':'pa_2026'})
-    merged = proj.merge(actuals_26, on='batter', how='inner')
-    merged = merged[merged['pa_2026'] >= 80]  # Need decent sample for actual
+    actuals = multiyr[multiyr['year'] == SEASON_YEAR][['batter','fp_per_pa_actual','pa']].rename(
+        columns={'fp_per_pa_actual':'actual_per_pa', 'pa':'pa_season'})
+    merged = proj.merge(actuals, on='batter', how='inner')
+    merged = merged[merged['pa_season'] >= 80]  # Need decent sample for actual
     if merged.empty:
         report_lines.append('RH3: no merged actuals'); return
     res = calibration(merged['xfp_rh3_per_pa'].values, merged['actual_per_pa'].values, 'RH3 (FP/PA)')
@@ -124,11 +126,11 @@ def check_rp3(report_lines):
         report_lines.append('RP3: missing files'); return
     proj = pd.read_csv(proj_path)
     sp = pd.read_csv(sp_path)
-    actuals = sp[sp['year'] == 2026][['pitcher','fp_per_start_actual','gs']]
+    actuals = sp[sp['year'] == SEASON_YEAR][['pitcher','fp_per_start_actual','gs']]
     merged = proj.merge(actuals, on='pitcher', how='inner')
     merged = merged[merged['gs'] >= 5]
     if merged.empty:
-        report_lines.append('RP3: insufficient 2026 data (need GS>=5)')
+        report_lines.append('RP3: insufficient data this season (need GS>=5)')
         return
     res = calibration(merged['xfp_rp3_per_start'].values,
                        merged['fp_per_start_actual'].values, 'RP3 (FP/start)')
@@ -153,7 +155,7 @@ def check_rp3(report_lines):
 
 def check_rprs2(report_lines):
     proj_path = ROOT / 'data/outputs/xfp_rprs2_projections.csv'
-    cnt_path = CACHE / 'pitcher_counting_stats_2026.json'
+    cnt_path = CACHE / f'pitcher_counting_stats_{SEASON_YEAR}.json'
     bundle_path = ROOT / 'data/models/xfp_rprs2_pipeline.pkl'
     if not (proj_path.exists() and cnt_path.exists()):
         report_lines.append('RP-RS2: missing files'); return
@@ -172,14 +174,14 @@ def check_rprs2(report_lines):
         er=cnt_df['earnedRuns'], bb=cnt_df['baseOnBalls'],
         hbp=cnt_df['hitByPitch'], sv=cnt_df['saves'], hld=cnt_df['holds'])
     # We compare projected FULL-YEAR FP vs PROJECTED-OUT actual (linear extrapolation).
-    # Today is ~22% into season; simple extrapolation: full = actual / 0.22
-    elapsed_frac = max((pd.Timestamp(date.today()) - pd.Timestamp('2026-03-26')).days / 185, 0.05)
+    elapsed = (date.today() - opening_day()).days / (season_end() - opening_day()).days
+    elapsed_frac = min(max(elapsed, 0.05), 1.0)
     cnt_df['fp_full_extrapolated'] = cnt_df['fp_actual'] / elapsed_frac
     merged = proj.merge(cnt_df[['pitcher','fp_actual','fp_full_extrapolated','ip']],
                         on='pitcher', how='inner')
     merged = merged[merged['ip'] >= 7]
     if merged.empty:
-        report_lines.append('RP-RS2: insufficient 2026 data')
+        report_lines.append('RP-RS2: insufficient data this season')
         return
     res = calibration(merged['xfp_full_year'].values,
                        merged['fp_full_extrapolated'].values,

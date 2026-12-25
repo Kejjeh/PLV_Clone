@@ -27,6 +27,7 @@ _REPO_ROOT = __import__('pathlib').Path(__file__).resolve().parents[2]  # repo r
 sys.path.insert(0, str(_REPO_ROOT))
 import pandas as pd
 import numpy as np
+from datetime import date
 from pathlib import Path
 from plv_clone.league_state import default_state
 
@@ -56,7 +57,7 @@ from plv_clone.league_config import SEASON_YEAR
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--date', default='2026-06-30')
+    ap.add_argument('--date', default=date.today().isoformat())
     # The triangulate results CSV carries whichever PL edition the nightly last
     # consumed — once the nightly picks up the new List, its pl_rank IS new_pl and
     # every move renders as 0. Point this at the PRIOR edition's json to get the

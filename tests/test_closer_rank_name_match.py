@@ -18,6 +18,8 @@ sys.path.insert(0, str(ROOT / "scripts" / "xfp"))
 
 import closer_rank  # noqa: E402
 
+SEASON_FP = f'fp_actual_{closer_rank.SEASON_YEAR}'
+
 
 def _reliever_row(name, season=2024, **kw):
     base = dict(name=name, season=season, ip=60.0, tbf_api=250, k=70, bb=20,
@@ -39,15 +41,15 @@ def test_no_cross_collision_on_shared_last_name_and_first_prefix(monkeypatch, ca
     ])
     rprs2 = pd.DataFrame([
         dict(name_api='Ryan Helsley', role_lag1='closer', sv_lag1=10, hld_lag1=0,
-             xfp_ros=80.0, xfp_full_year=150.0, fp_actual_2026=70.0),
+             xfp_ros=80.0, xfp_full_year=150.0, **{SEASON_FP: 70.0}),
         dict(name_api='Ryanne Helsley', role_lag1='setup', sv_lag1=0, hld_lag1=20,
-             xfp_ros=9999.0, xfp_full_year=9999.0, fp_actual_2026=9999.0),
+             xfp_ros=9999.0, xfp_full_year=9999.0, **{SEASON_FP: 9999.0}),
         dict(name_api='Pete Fairbanks', role_lag1='closer', sv_lag1=5, hld_lag1=0,
-             xfp_ros=60.0, xfp_full_year=120.0, fp_actual_2026=50.0),
+             xfp_ros=60.0, xfp_full_year=120.0, **{SEASON_FP: 50.0}),
         dict(name_api='Daniel Palencia', role_lag1='closer', sv_lag1=3, hld_lag1=2,
-             xfp_ros=55.0, xfp_full_year=100.0, fp_actual_2026=40.0),
+             xfp_ros=55.0, xfp_full_year=100.0, **{SEASON_FP: 40.0}),
         dict(name_api='Jhoan Duran', role_lag1='closer', sv_lag1=20, hld_lag1=0,
-             xfp_ros=90.0, xfp_full_year=180.0, fp_actual_2026=85.0),
+             xfp_ros=90.0, xfp_full_year=180.0, **{SEASON_FP: 85.0}),
     ])
 
     monkeypatch.setattr(closer_rank.pd, 'read_csv', lambda *a, **k: rel)

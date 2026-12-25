@@ -14,6 +14,7 @@ import unicodedata
 import re
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
 from plv_clone.projections import PROJECTIONS
 from plv_clone.paths import ROOT, CACHE, OUTPUTS as OUT
 sys.path.insert(0, str(ROOT))
@@ -71,7 +72,7 @@ def main():
             print(f'{name}: not found in relievers_multiyr')
             continue
         career = career_summary(sub)
-        recent = career_summary(sub[sub['season'] >= 2023])
+        recent = career_summary(sub[sub['season'] >= SEASON_YEAR - 3])
         # rprs2 row
         rp_row = rprs2[rprs2['name_api'].apply(_norm) == nk]
         proj = rp_row.iloc[0].to_dict() if not rp_row.empty else {}
@@ -85,7 +86,7 @@ def main():
             'rprs2_hld_lag1': proj.get('hld_lag1', 0),
             'rprs2_xfp_ros': proj.get('xfp_ros', 0),
             'rprs2_xfp_full': proj.get('xfp_full_year', 0),
-            'rprs2_fp_actual_2026': proj.get('fp_actual_2026', 0),
+            'fp_season': proj[f'fp_actual_{SEASON_YEAR}'] if proj else 0,
         })
 
     print(f'{"PITCHER":<18s} {"Sn":>3s} {"IP":>4s} {"SV":>4s} {"K%":>6s} {"KBB%":>6s} '
@@ -97,7 +98,7 @@ def main():
               f'{r.get("car_K%", 0):>5.1f}% {r.get("car_KBB%", 0):>5.1f}% '
               f'{r.get("car_xwOBA", 0):>6.3f} {r.get("car_ERA", 0):>5.2f}')
 
-    print(f'\n  --- 2023-2026 RECENT FORM ---')
+    print(f'\n  --- {SEASON_YEAR - 3}-{SEASON_YEAR} RECENT FORM ---')
     for r in rows:
         print(f'  {r["name"]:<18s} {r.get("rec_seasons", 0):>3d} '
               f'{r.get("rec_IP", 0):>4.0f} {r.get("rec_SV", 0):>4.0f} '
@@ -105,12 +106,12 @@ def main():
               f'{r.get("rec_xwOBA", 0):>6.3f} {r.get("rec_ERA", 0):>5.2f}')
 
     print(f'\n  --- rprs2 (validated RP role/save model) ---')
-    print(f'  {"PITCHER":<18s} {"role":<8s} {"SV25":>5s} {"HLD25":>6s} {"xfp_ros":>9s} {"xfp_full":>9s} {"YTD":>6s}')
+    print(f'  {"PITCHER":<18s} {"role":<8s} {"SVpr":>5s} {"HLDpr":>6s} {"xfp_ros":>9s} {"xfp_full":>9s} {"YTD":>6s}')
     for r in rows:
         print(f'  {r["name"]:<18s} {str(r["rprs2_role_lag1"]):<8s} '
               f'{r["rprs2_sv_lag1"]:>5.0f} {r["rprs2_hld_lag1"]:>6.0f} '
               f'{r["rprs2_xfp_ros"]:>9.1f} {r["rprs2_xfp_full"]:>9.1f} '
-              f'{r["rprs2_fp_actual_2026"]:>6.1f}')
+              f'{r["fp_season"]:>6.1f}')
 
     # Rank by projected RoS (rprs2_xfp_ros)
     print(f'\n  --- RANKED BY rprs2 xfp_ros ---')
@@ -158,19 +159,19 @@ def main():
             'role_lag1': match.get('role_lag1', '?'),
             'sv_lag1': match.get('sv_lag1', 0),
             'hld_lag1': match.get('hld_lag1', 0),
-            'sv_2026': match.get('sv_2026', 0),
+            'sv_season': match[f'sv_{SEASON_YEAR}'],
             'xfp_ros': match.get('xfp_ros', 0),
-            'fp_actual_2026': match.get('fp_actual_2026', 0),
+            'fp_season': match[f'fp_actual_{SEASON_YEAR}'],
         })
     fa_rows.sort(key=lambda r: -r['xfp_ros'])
 
-    print(f'  {"NAME":<22s} {"TEAM":<5s} {"%OWN":>5s} {"ROLE25":<8s} {"SV25":>5s} '
-          f'{"SV26":>5s} {"xfp_ros":>9s} {"YTD":>6s}')
+    print(f'  {"NAME":<22s} {"TEAM":<5s} {"%OWN":>5s} {"ROLEpr":<8s} {"SVpr":>5s} '
+          f'{"SV":>5s} {"xfp_ros":>9s} {"YTD":>6s}')
     for r in fa_rows[:15]:
         role = str(r["role_lag1"]) if pd.notna(r["role_lag1"]) else '?'
         print(f'  {r["name"]:<22s} {r["team"]:<5s} {r["pct_owned"]:>4.0f}% '
-              f'{role:<8s} {r["sv_lag1"]:>5.0f} {r["sv_2026"]:>5.0f} '
-              f'{r["xfp_ros"]:>9.1f} {r["fp_actual_2026"]:>6.1f}')
+              f'{role:<8s} {r["sv_lag1"]:>5.0f} {r["sv_season"]:>5.0f} '
+              f'{r["xfp_ros"]:>9.1f} {r["fp_season"]:>6.1f}')
 
     # Compare top FA to Ligers' bottom-ranked closer
     if rows and fa_rows:

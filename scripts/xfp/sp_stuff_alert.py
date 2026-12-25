@@ -6,16 +6,16 @@ ranking (see fg_pitch_modeling_inseason validation) — its value is as a RISK
 monitor: a recent drop in fastball velocity or whiff rate flags fatigue, injury,
 or arsenal trouble that a season-to-date average masks.
 
-Method (per SP in the 2026 FG SP pool):
+Method (per SP in this season's FG SP pool):
   recent  = last RECENT_DAYS of available pitch data
-  baseline= 2026 pitches before that window
+  baseline= this season's pitches before that window
   metrics = fastball velo (FF/SI/FC mean) + whiff% (swinging_strike / pitches)
   flag DECLINE if velo drop >= VELO_DROP mph OR whiff drop >= WHIFF_DROP pp
   flag SURGE   on the symmetric upside (buy-low confirmation)
 
 Velocity-anchored on purpose: that signal needs no stuff MODEL and is the
 best-established injury/fatigue red flag. Data is whatever is in
-data/raw/statcast_2026.parquet — run refresh_xfp_statcast.py first for currency.
+this season's Statcast cache; run refresh_xfp_statcast.py first for currency.
 """
 from __future__ import annotations
 import sys
@@ -25,6 +25,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plv_clone.league_config import SEASON_YEAR  # noqa: E402
 from sp_stuff_model import ownership_map, _norm  # noqa: E402
 
 RECENT_DAYS = 21
@@ -41,7 +42,7 @@ def window_metrics(g):
 
 
 def main():
-    sc = pd.read_parquet(ROOT / "data" / "raw" / "statcast_2026.parquet",
+    sc = pd.read_parquet(ROOT / "data" / "research" / "xfp_cache" / f"statcast_{SEASON_YEAR}.parquet",
                          columns=["game_date", "release_speed", "pitch_type",
                                   "description", "pitcher"])
     sc["game_date"] = pd.to_datetime(sc["game_date"])
@@ -51,10 +52,10 @@ def main():
           f"(>= {cut.date()}) vs season-to-{cut.date()} baseline.")
     if (pd.Timestamp.today() - asof).days > 7:
         print(f"  ** WARNING: statcast is {(pd.Timestamp.today()-asof).days}d stale "
-              f"— run scripts/xfp/refresh_xfp_statcast.py --year 2026 for current form. **")
+              f"— run scripts/xfp/refresh_xfp_statcast.py for current form. **")
 
-    # restrict to the 2026 SP pool (relevance) + names for ownership
-    fg = pd.read_csv(ROOT / "data" / "research" / "fg_asof" / "fg_pit_2026_current.csv")
+    # restrict to this season's SP pool (relevance) + names for ownership
+    fg = pd.read_csv(ROOT / "data" / "research" / "fg_asof" / f"fg_pit_{SEASON_YEAR}_current.csv")
     fg["gs"] = pd.to_numeric(fg["gs"], errors="coerce")
     sp = fg[fg["gs"] >= 5][["mlb_id", "player_name_fg"]].dropna()
     sp_ids = set(sp["mlb_id"].astype(int))

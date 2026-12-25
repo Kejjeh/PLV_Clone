@@ -37,6 +37,7 @@ sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import pandas as pd
 import numpy as np
+from datetime import date
 from pathlib import Path
 from plv_clone.league_state import default_state
 from plv_clone.league_config import MY_TEAM_NAME
@@ -59,11 +60,10 @@ from plv_clone.league_config import SEASON_YEAR
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--date', default='2026-07-28')
+    ap.add_argument('--date', default=date.today().isoformat())
     ap.add_argument('--pl-json', default='data/research/pl_cache/pl_hitters_top150.json')
     ap.add_argument('--old-pl-json', default=None,
                     help='prior-edition hitter Top-150 json for the ▲▼ move column')
-    ap.add_argument('--asb', default='2026-07-16', help='first post-All-Star-break game date')
     a = ap.parse_args()
     d = a.date
 
