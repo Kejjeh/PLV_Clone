@@ -58,3 +58,10 @@ def test_il_player_is_zero_without_the_missing_badge(tmp_path):
 def test_main_writes_three_files(tmp_path):
     assert R.main(["--out", str(tmp_path / "x")]) == 0
     assert sorted(p.name for p in (tmp_path / "x").iterdir()) == ["complete.html", "missing.html", "stale.html"]
+
+
+def test_rendering_leaves_the_dashboard_module_as_it_was(tmp_path):
+    names = ("_resolve_pitcher_mlbam", "detect_pitcher_role", "SEASON_SIM_JSON")
+    before = [getattr(R.BMD, n) for n in names]
+    _all(tmp_path)
+    assert [getattr(R.BMD, n) for n in names] == before
