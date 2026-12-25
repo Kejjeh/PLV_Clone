@@ -78,3 +78,12 @@ PITCHER_FP_WEIGHTS = {
 }
 PA_PER_GAME_LEAGUE = 3.5  # league avg, used for PA → game scaling
 SEASON_GAMES = 162
+SEASON_DAYS = 186  # opening day through the last regular-season day, inclusive
+
+
+def remaining_pa(pa_to, split_day: int):
+    """PA left at the current pace. ``split_day`` is CALENDAR days since opening
+    day, so the season it is measured against is SEASON_DAYS, not SEASON_GAMES:
+    clubs play about 162 games in 186 days."""
+    days = max(split_day, 1)
+    return (pa_to / days * max(SEASON_DAYS - days, 0)).round(0)

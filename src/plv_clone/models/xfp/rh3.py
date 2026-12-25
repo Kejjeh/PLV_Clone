@@ -29,6 +29,7 @@ import joblib
 from plv_clone.models.xfp import engine as _engine
 from plv_clone.models.xfp.engine import lookup_sigma, lookup_sigma_vec  # re-export
 from plv_clone.league_config import HITTER_REPLACEMENT_RANK as REPLACEMENT_RANK
+from plv_clone.league_config import remaining_pa
 from plv_clone.models.xfp.hitter_sigma_hetero import (
     load_calibration as _load_hetero_calib,
     compute_batter_sigma_factors as _compute_hetero_factors,
@@ -462,12 +463,8 @@ def main():
     # file) is the WORST failure and must not be the one silent branch.
     report_position_match_rate(valid)
 
-    # PA projection: actual PA-pace × games-remaining
-    games_played_so_far = max(latest_split, 1)
-    games_remaining = max(SEASON_GAMES - games_played_so_far, 0)
-    pa_pace = valid['pa_to'] / games_played_so_far
     # Simple: assume current pace continues; future enhancement = lineup spot.
-    valid['expected_pa_remaining'] = (pa_pace * games_remaining).round(0)
+    valid['expected_pa_remaining'] = remaining_pa(valid['pa_to'], latest_split)
     valid['expected_total_fp_remaining'] = (
         valid['xfp_rh3_per_pa'] * valid['expected_pa_remaining']
     ).round(1)
