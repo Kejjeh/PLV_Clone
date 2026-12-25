@@ -50,6 +50,8 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
+from plv_clone.season_calendar import seasons
+
 # Make project root importable for the canonical season_start helper.
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
@@ -60,7 +62,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT_CSV = CACHE / 'batter_rolling_features.csv'
 
-YEARS = list(range(2015, 2027))  # statcast_2015.parquet .. statcast_2026.parquet
+YEARS = seasons(2015)
 MIN_CAREER_PA = 300
 
 # PA-defining event set (mirrors build_rolling_hitters.py)

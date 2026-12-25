@@ -52,7 +52,8 @@ volume. Consumers multiply; never hand-multiply by flat constants.
 - **Single-source modules** — never duplicate these concerns:
   `espn.py` (auth + cached `_get_league`), `paths.py` (ROOT/DATA/OUTPUTS,
   `PLV_ROOT` override), `config.py` (pydantic-settings, `PLV_` prefix),
-  `league_config.py` (`SEASON_YEAR`), `cap_math.py` (SP-cap arithmetic,
+  `league_config.py` (`SEASON_YEAR`), `season_calendar.py` (opening days,
+  season end, year lists), `cap_math.py` (SP-cap arithmetic,
   pure over injected data — ADR-0002), `league_state.py` (read-side league
   rules; deliberately has no `injured_players()` — ADR-0004),
   `projections.py` (`PROJECTIONS.rh3()/rp3()/rprs2()` — the only sanctioned

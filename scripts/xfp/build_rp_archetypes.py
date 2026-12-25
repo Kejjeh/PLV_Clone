@@ -55,6 +55,7 @@ import json
 from pathlib import Path
 
 from plv_clone.paths import ROOT as REPO
+from plv_clone.league_config import SEASON_YEAR
 RP_MULTIYR    = REPO / 'data/research/xfp_cache/relievers_multiyr_2018_2026.csv'
 RP_BIP_CSV    = REPO / 'data/research/xfp_cache/rp_damage_gb_2018_2026.csv'
 AGE_CSV       = REPO / 'data/outputs/sp_age_career.csv'
@@ -721,12 +722,12 @@ def main():
     print(f'  wrote {panel_path.name}', flush=True)
 
     # Spot-checks
-    print('\n[spot-check] known elite closers — 2025 / 2026 rows:', flush=True)
+    print(f'\n[spot-check] known elite closers — {SEASON_YEAR - 1} / {SEASON_YEAR} rows:', flush=True)
     spot_names = ['Edwin Díaz', 'Edwin Diaz', 'Félix Bautista', 'Felix Bautista',
                   'Devin Williams', 'Mason Miller', 'Emmanuel Clase', 'Josh Hader',
                   'Ryan Helsley']
     for nm in spot_names:
-        rows = master[(master['player_name'] == nm) & (master['year'].isin([2025, 2026]))]
+        rows = master[(master['player_name'] == nm) & (master['year'].isin([SEASON_YEAR - 1, SEASON_YEAR]))]
         for _, r in rows.iterrows():
             print(f'   {nm:25s} {int(r["year"])}: archetype={r["archetype"]:25s}  '
                   f'STUFF={int(r["STUFF"])}/CTL={int(r["CONTROL"])}/BB={int(r["BATTED_BALL"])}  '

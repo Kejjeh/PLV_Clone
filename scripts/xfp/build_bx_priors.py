@@ -26,6 +26,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plv_clone.season_calendar import seasons
+
 ROOT = Path(__file__).resolve().parents[2]
 BX_DIR = ROOT / "data" / "research" / "boxscore_era"
 sys.path.insert(0, str(BX_DIR))
@@ -34,7 +36,7 @@ from xfp_bx_v0 import (  # noqa: E402
 )
 
 OUT_CSV = ROOT / "data" / "research" / "xfp_cache" / "bx_priors_2018_2026.csv"
-TARGET_YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+TARGET_YEARS = seasons(2018)
 AGE_LO, AGE_HI = 20, 40
 
 

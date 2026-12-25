@@ -22,6 +22,7 @@ import pandas as pd
 import numpy as np
 
 from plv_clone.paths import ROOT
+from plv_clone.season_calendar import seasons
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 
 # (display_name, batter_id)
@@ -51,7 +52,7 @@ PA_EVENTS = {
 def load_player_pa_history(batter_id: int) -> pd.DataFrame:
     """Concatenate per-PA-ending events across all years for a single batter."""
     frames = []
-    for year in range(2015, 2027):
+    for year in seasons(2015):
         path = CACHE / f'statcast_{year}.parquet'
         if not path.exists():
             continue

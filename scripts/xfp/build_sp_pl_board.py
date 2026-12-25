@@ -50,6 +50,7 @@ PA = {'single','double','triple','home_run','strikeout','strikeout_double_play',
 # as a FREE AGENT (2026-07-28). NOT join_key — that one sorts tokens and drops
 # separators, which is a different (order-independent) key.
 from plv_clone.utils.name_match import safe_name_key as _nm  # noqa: E402
+from plv_clone.season_calendar import seasons
 
 
 def main():
@@ -83,7 +84,7 @@ def main():
     sp = bp[bp['gs'] == 1].copy(); sp['game_date'] = pd.to_datetime(sp['game_date'])
     name2id = {_nm(n): i for n, i in zip(sp['player_name'], sp['mlbam_id'])}
     career = {}; cur = {}; kk = {}
-    for y in range(2015, 2027):
+    for y in seasons(2015):
         f = C / f'statcast_{y}.parquet'
         if not f.exists():
             continue

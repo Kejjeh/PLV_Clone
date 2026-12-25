@@ -17,10 +17,12 @@ import warnings
 import numpy as np
 import pandas as pd
 
+from plv_clone.season_calendar import seasons
+
 warnings.filterwarnings('ignore')
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
-YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+YEARS = seasons(2018)
 
 
 def per_game_appearances(p: pd.DataFrame) -> pd.DataFrame:

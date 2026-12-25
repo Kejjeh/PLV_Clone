@@ -27,6 +27,8 @@ import pandas as pd
 
 from plv_clone.fantasy.scoring import pitcher_fp
 from plv_clone.fantasy.scoring import parse_ip as _canon_parse_ip  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import seasons
 
 warnings.filterwarnings('ignore')
 
@@ -34,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT = CACHE / 'relievers_multiyr_2018_2026.csv'
 
-YEARS = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+YEARS = seasons(2017)
 
 SWING_DESC = {'swinging_strike','swinging_strike_blocked','foul','foul_tip',
               'hit_into_play','foul_bunt','missed_bunt'}
@@ -231,20 +233,21 @@ def main():
     print('\n--- Role distribution by year ---')
     print(big.groupby(['year', 'role']).size().unstack(fill_value=0).to_string())
 
-    print('\n--- 2025 top 10 RPs by FP ---')
-    s25 = big[big['year'] == 2025].sort_values('fp', ascending=False).head(10)
-    print(s25[['name','team_abbr','role','g','ip','sv','hld','bs','k','bb','er','fp','fp_per_g']].to_string(index=False))
+    prev, prev2 = SEASON_YEAR - 1, SEASON_YEAR - 2
+    print(f'\n--- {prev} top 10 RPs by FP ---')
+    top = big[big['year'] == prev].sort_values('fp', ascending=False).head(10)
+    print(top[['name','team_abbr','role','g','ip','sv','hld','bs','k','bb','er','fp','fp_per_g']].to_string(index=False))
 
-    print('\n--- 2024 top 10 RPs by FP ---')
-    s24 = big[big['year'] == 2024].sort_values('fp', ascending=False).head(10)
-    print(s24[['name','team_abbr','role','g','ip','sv','hld','bs','k','bb','er','fp','fp_per_g']].to_string(index=False))
+    print(f'\n--- {prev2} top 10 RPs by FP ---')
+    top = big[big['year'] == prev2].sort_values('fp', ascending=False).head(10)
+    print(top[['name','team_abbr','role','g','ip','sv','hld','bs','k','bb','er','fp','fp_per_g']].to_string(index=False))
 
-    print('\n--- Closer Y/Y stability check (2024 closer who is 2025 closer?) ---')
-    c24 = set(big[(big['year']==2024) & (big['role']=='closer')]['pitcher'])
-    c25 = set(big[(big['year']==2025) & (big['role']=='closer')]['pitcher'])
-    overlap = c24 & c25
-    print(f'  2024 closers: {len(c24)},  2025 closers: {len(c25)},  '
-          f'overlap: {len(overlap)} ({100*len(overlap)/max(len(c24),1):.0f}% of 24)')
+    print(f'\n--- Closer Y/Y stability check ({prev2} closer who is {prev} closer?) ---')
+    old = set(big[(big['year']==prev2) & (big['role']=='closer')]['pitcher'])
+    new = set(big[(big['year']==prev) & (big['role']=='closer')]['pitcher'])
+    overlap = old & new
+    print(f'  {prev2} closers: {len(old)},  {prev} closers: {len(new)},  '
+          f'overlap: {len(overlap)} ({100*len(overlap)/max(len(old),1):.0f}% of {prev2})')
 
     print('\n--- Statcast rate coverage in RP rows ---')
     cov = big.groupby('year').agg(

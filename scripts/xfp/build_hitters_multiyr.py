@@ -32,6 +32,8 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 
+from plv_clone.season_calendar import seasons
+
 warnings.filterwarnings('ignore')
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +45,7 @@ OUT_CSV = CACHE / 'hitters_multiyr_2015_2026.csv'
 COUNTING_CACHE = CACHE / 'hitter_counting_stats_{year}.json'  # MLB API season totals
 SPRINT_CACHE = CACHE / 'sprint_speed_{year}.csv'
 
-YEARS = list(range(2015, 2027))  # 2015..2026
+YEARS = seasons(2015)
 
 # ── Statcast description sets (mirror build_sp_multiyr.py) ────────────────────
 SWING_DESC = {'swinging_strike','swinging_strike_blocked','foul','foul_tip','hit_into_play','foul_bunt','missed_bunt'}

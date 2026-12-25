@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 import pandas as pd, numpy as np
 from plv_clone.projections import PROJECTIONS
+from plv_clone.league_config import SEASON_YEAR
 
 # scripts/xfp/lib/talent_prior.py -> parents[3] == repo root (plv_clone)
 ROOT = Path(__file__).resolve().parents[3]
@@ -28,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[3]
 _MU = None
 _CALIB = None          # (intercept a, slope b) for rh3_pg = a + b*raw_pg
 _LGF = None
-W = {2025: 5, 2024: 4, 2023: 3}
+# Marcel weights for the three completed seasons before this one.
+W = {SEASON_YEAR - 1: 5, SEASON_YEAR - 2: 4, SEASON_YEAR - 3: 3}
 PA_PER_G = 4.1
 REG_PA = 200
 
@@ -65,7 +67,7 @@ def _load():
     if _CALIB is not None:
         return
     _MU = pd.read_csv(ROOT / "data/research/xfp_cache/hitters_multiyr_2015_2026.csv")
-    lg = _MU[_MU["year"].between(2023, 2025)]
+    lg = _MU[_MU["year"].isin(W)]
     _LGF = float(np.average(lg["fp_per_pa_actual"], weights=lg["pa"].clip(lower=1)))
     rh3 = PROJECTIONS.rh3()
     xs, ys = [], []

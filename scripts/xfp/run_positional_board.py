@@ -47,9 +47,9 @@ PL_CACHE = ROOT / "data" / "research" / "pl_cache"
 # Settling that belongs in a shared owner (league_config), not in a third fork.
 from datetime import date
 from plv_clone.cap_math import STARTS_PER_SP_PER_WEEK as _SPW  # owner (audit 2026-07-04)
+from plv_clone.season_calendar import fantasy_calendar
 
-SEASON_END = date(2026, 9, 20)
-PLAYOFF_START = date(2026, 8, 17)
+PLAYOFF_START, SEASON_END = fantasy_calendar()
 RATE = _SPW / 7.0              # empirical SP starts per active SP per day
 
 

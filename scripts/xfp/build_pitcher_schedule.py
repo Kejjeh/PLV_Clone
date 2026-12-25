@@ -17,6 +17,8 @@ import requests
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 warnings.filterwarnings('ignore')
 
 import sys as _sys
@@ -143,8 +145,8 @@ def main():
     if splits_path.exists() and team_hand_path.exists():
         splits = pd.read_csv(splits_path)
         team_hand = pd.read_csv(team_hand_path)
-        # Aggregate splits across recent years (2023-2025) for stability
-        recent = splits[splits['year'].isin([2023, 2024, 2025])].copy()
+        # Aggregate splits across recent years (the three completed seasons) for stability
+        recent = splits[splits['year'].between(SEASON_YEAR - 3, SEASON_YEAR - 1)].copy()
         recent['tbf_vs_L'] = recent['tbf_vs_L'].fillna(0)
         recent['tbf_vs_R'] = recent['tbf_vs_R'].fillna(0)
         recent['wv_L'] = recent['xwoba_vs_L'] * recent['tbf_vs_L']
@@ -169,8 +171,10 @@ def main():
         agg.loc[thin_sample & (agg['p_throws']=='R'), 'xwoba_vs_L_agg'] = 0.348
         agg.loc[thin_sample & (agg['p_throws']=='R'), 'xwoba_vs_R_agg'] = 0.332
 
-        # Team handedness — use 2025 mix as best forward-looking estimate
-        team25 = team_hand[team_hand['year']==2025][['team_abbr','pct_lhb','pct_rhb']]
+        # Team handedness: the latest completed season's mix is the best
+        # forward-looking estimate.
+        done = team_hand[team_hand['year'] < SEASON_YEAR]
+        team_mix = done[done['year'] == done['year'].max()][['team_abbr','pct_lhb','pct_rhb']]
 
         df = df.merge(agg[['pitcher','xwoba_vs_L_agg','xwoba_vs_R_agg']],
                       on='pitcher', how='left')
@@ -178,7 +182,7 @@ def main():
         df['xwoba_vs_L_agg'] = df['xwoba_vs_L_agg'].fillna(league_xwoba_L)
         df['xwoba_vs_R_agg'] = df['xwoba_vs_R_agg'].fillna(league_xwoba_R)
 
-        df = df.merge(team25.rename(columns={'team_abbr':'opp_team_abbrev',
+        df = df.merge(team_mix.rename(columns={'team_abbr':'opp_team_abbrev',
                                                'pct_lhb':'opp_pct_lhb',
                                                'pct_rhb':'opp_pct_rhb'}),
                       on='opp_team_abbrev', how='left')

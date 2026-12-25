@@ -46,6 +46,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sp_stuff_model import (  # noqa: E402  reuse validated loaders + ownership two-pass
     load_2026, ownership_map, own_tag, brownu_fp_per_start, MIN_GS, _norm,
@@ -142,7 +144,7 @@ def _load_velo_2026() -> pd.DataFrame:
         r = pd.read_csv(ROLLING, usecols=cols)
     except Exception:
         return pd.DataFrame(columns=out_cols)
-    cur = r[r["year"] == 2026].sort_values("split_day").copy()
+    cur = r[r["year"] == SEASON_YEAR].sort_values("split_day").copy()
     if cur.empty:
         return pd.DataFrame(columns=out_cols)
     # running SEASON-PEAK cumulative velo per pitcher (as-of, no leakage)
@@ -158,11 +160,11 @@ def _load_velo_2026() -> pd.DataFrame:
         return (s.sort_values("split_day").groupby("pitcher").tail(1)
                 .rename(columns={"pitcher": "mlb_id", "avg_velo_to": name})[["mlb_id", name]])
 
-    # --- YoY flag (vs 2025 season-end) ---
-    p25 = _season_end(2025, "velo_2025")
-    if p25 is not None:
-        latest = latest.merge(p25, on="mlb_id", how="left")
-        latest["velo_yoy"] = latest["avg_velo_to"] - latest["velo_2025"]
+    # --- YoY flag (vs last season-end) ---
+    prev = _season_end(SEASON_YEAR - 1, "velo_prev")
+    if prev is not None:
+        latest = latest.merge(prev, on="mlb_id", how="left")
+        latest["velo_yoy"] = latest["avg_velo_to"] - latest["velo_prev"]
     else:
         latest["velo_yoy"] = np.nan
     latest["velo_flag"] = latest["velo_yoy"].map(_velo_flag)
@@ -170,11 +172,11 @@ def _load_velo_2026() -> pd.DataFrame:
     drop = latest["avg_velo_last21"] - latest["peak_velo_to"]
     latest["velo_in"] = np.where(latest["tbf_last21"] >= VELO_IN_BF_GATE, drop, np.nan)
     latest["velo_in_flag"] = latest["velo_in"].map(_velo_in_flag)
-    # --- multi-year fade (vs 2024 season-end) — strongest construct (cutoff K) ---
-    p24 = _season_end(2024, "velo_2024")
-    if p24 is not None:
-        latest = latest.merge(p24, on="mlb_id", how="left")
-        latest["velo_2y"] = latest["avg_velo_to"] - latest["velo_2024"]
+    # --- multi-year fade (vs season-end two years back) — strongest construct (cutoff K) ---
+    prev2 = _season_end(SEASON_YEAR - 2, "velo_prev2")
+    if prev2 is not None:
+        latest = latest.merge(prev2, on="mlb_id", how="left")
+        latest["velo_2y"] = latest["avg_velo_to"] - latest["velo_prev2"]
     else:
         latest["velo_2y"] = np.nan
     latest["velo_2y_flag"] = latest["velo_2y"].map(_velo_2y_flag)
@@ -441,7 +443,7 @@ def main(players: list[str] | None = None):
         if len(mine_2y):
             tags = ", ".join(f"{r.player_name_fg} ({r.velo_2y:+.1f})"
                              for _, r in mine_2y.iterrows())
-            print(f"  MULTI-YEAR VELO DECLINE (vs 2024 season-end): {tags} "
+            print(f"  MULTI-YEAR VELO DECLINE (vs season-end two years back): {tags} "
                   f"— strongest velo construct (partial-r +0.175); sustained erosion, "
                   f"not a blip.")
         mine_sev = mine[mine["velo_double"]]

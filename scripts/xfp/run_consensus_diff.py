@@ -55,6 +55,7 @@ for p in (_ROOT, _ROOT / "src", _ROOT / "scripts" / "xfp"):
 
 from plv_clone.utils.name_match import join_key as _nrm  # noqa: E402
 from plv_clone.league_config import MY_TEAM_NAME
+from plv_clone.season_calendar import fantasy_calendar
 
 MY = MY_TEAM_NAME
 CACHE = _ROOT / "data" / "research" / "fg_proj_cache"
@@ -64,7 +65,7 @@ SYS_LABEL = {"steamerr": "Steamer", "rzips": "ZiPS", "ratcdc": "ATC",
              "rfangraphsdc": "FG-DC"}
 
 # team-games-remaining idiom (mirrors build_xfp_boards.py: days/7 x GPW)
-SEASON_END = date(2026, 9, 20)
+_, SEASON_END = fantasy_calendar()
 GPW = 6.3
 TEAM_GAMES_REMAINING = max(1.0, (SEASON_END - date.today()).days / 7.0 * GPW)
 

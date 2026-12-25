@@ -17,6 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 import pandas as pd
 from plv_clone.projections import PROJECTIONS
+from plv_clone.season_calendar import seasons
 import numpy as np
 
 ROOT = Path('c:/Users/Joshua/plv_clone')
@@ -27,7 +28,7 @@ OUT = ROOT / 'data' / 'outputs'
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     frames = []
-    for year in range(2018, 2027):
+    for year in seasons(2018):
         if year == 2020:
             continue
         path = CACHE / f'statcast_{year}.parquet'

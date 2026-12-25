@@ -33,11 +33,15 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts" / "xfp"))
 
 from build_matchup_dashboard import derive_projection_window  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("all_star_2026")
 
 
 # ── synthetic league carrying only what the resolver reads (no ESPN creds) ────

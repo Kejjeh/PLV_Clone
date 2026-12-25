@@ -27,6 +27,7 @@ import pandas as pd, numpy as np, json
 from pathlib import Path
 
 from plv_clone.paths import ROOT as REPO
+from plv_clone.league_config import SEASON_YEAR
 HIST_CSV = REPO / 'data/research/xfp_cache/hitters_multiyr_2015_2026.csv'
 AGE_CSV  = REPO / 'data/outputs/hitter_age_career.csv'
 PARK_CSV = REPO / 'data/research/xfp_cache/park_factors_2018_2026.csv'
@@ -193,7 +194,7 @@ def derive_sb_per_opp(df):
 # ──────────────────────────────────────────────────────────────────────────────
 # Main panel build
 # ──────────────────────────────────────────────────────────────────────────────
-def build_ratings_panel(current_year=2026):
+def build_ratings_panel(current_year=SEASON_YEAR):
     m = pd.read_csv(HIST_CSV)
 
     # Derived metrics

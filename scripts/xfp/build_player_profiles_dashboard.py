@@ -54,6 +54,7 @@ import numpy as np
 import pandas as pd
 
 from plv_clone.paths import ROOT as REPO  # single source for repo paths
+from plv_clone.season_calendar import seasons
 from lib.archetype_engine import rate_value, label_for_cell, rate_pillars  # shared 20-80 seam
 from lib.bucket_dispatch import _flip_lastfirst  # shared 'Last, First' flip (audit item 9)
 RES = REPO / 'data/research'
@@ -391,7 +392,7 @@ def build_hitter_snapshots():
     return out
 
 
-def build_sp_start_snapshots(years=(2024, 2025, 2026), window=10, min_starts=3):
+def build_sp_start_snapshots(years=tuple(seasons(2024)), window=10, min_starts=3):
     """START-ANCHORED SP snapshots (Option A) — same schema as build_sp_snapshots
     but cadenced per START with an event-weighted trailing last-N-starts window,
     computed directly from statcast (isolated from the shared rolling cache).

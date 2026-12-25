@@ -16,10 +16,11 @@ sys.path.insert(0, str(REPO))
 from plv_clone.league_state import LeagueState
 from plv_clone.projections import PROJECTIONS
 from plv_clone.utils.name_match import lookup_batter_id_cached
+from plv_clone.league_config import SEASON_YEAR
+from plv_clone.season_calendar import opening_day
 from scripts.xfp.lib.bucket_dispatch import _flip_lastfirst, fa_sp_mlbam_ids
 
-PARQ26 = (REPO / "data/research/xfp_cache/statcast_2026.parquet").as_posix()
-PARQ25 = (REPO / "data/research/xfp_cache/statcast_2025.parquet").as_posix()
+PARQ_CUR = (REPO / f"data/research/xfp_cache/statcast_{SEASON_YEAR}.parquet").as_posix()
 rp3 = PROJECTIONS.rp3()
 rh3 = PROJECTIONS.rh3()
 OUT = REPO / "data/outputs/sp_alerts.json"
@@ -51,8 +52,8 @@ def rp3_rank(name):
     return 999
 
 
-# ── Pull 2026 per-start stats for all pitchers ───────────────────────────────
-print("Querying 2026 Statcast per-start stats...", flush=True)
+# ── Pull this season's per-start stats for all pitchers ───────────────────────────────
+print(f"Querying {SEASON_YEAR} Statcast per-start stats...", flush=True)
 con = duckdb.connect()
 
 sp_stats = con.execute(f"""
@@ -63,8 +64,8 @@ WITH starts AS (
     SUM(CASE WHEN events='walk' THEN 1 ELSE 0 END) AS bb,
     SUM(CASE WHEN events IN ('single','double','triple','home_run') THEN 1 ELSE 0 END) AS h,
     SUM(CASE WHEN events='home_run' THEN 1 ELSE 0 END) AS hr
-  FROM read_parquet('{PARQ26}')
-  WHERE game_date >= '2026-03-26'
+  FROM read_parquet('{PARQ_CUR}')
+  WHERE game_date >= '{opening_day()}'
   GROUP BY pitcher, player_name, game_date::DATE
   HAVING COUNT(CASE WHEN events IS NOT NULL AND events!='' THEN 1 END) >= 10
 ),
@@ -91,8 +92,8 @@ SELECT pitcher,
     ) THEN 1 END), 0) AS whiff_pct,
   AVG(CASE WHEN launch_speed IS NOT NULL AND estimated_woba_using_speedangle IS NOT NULL
            THEN estimated_woba_using_speedangle END) AS xwoba_con
-FROM read_parquet('{PARQ26}')
-WHERE game_date >= '2026-03-26'
+FROM read_parquet('{PARQ_CUR}')
+WHERE game_date >= '{opening_day()}'
 GROUP BY pitcher
 """).df()
 
@@ -259,8 +260,8 @@ SELECT batter,
            AND estimated_woba_using_speedangle IS NOT NULL
            THEN estimated_woba_using_speedangle END) AS xwoba_con,
   COUNT(CASE WHEN events IS NOT NULL AND events!='' THEN 1 END) AS pa
-FROM read_parquet('{PARQ26}')
-WHERE batter IN ({my_bids_str}) AND game_date >= '2026-03-26'
+FROM read_parquet('{PARQ_CUR}')
+WHERE batter IN ({my_bids_str}) AND game_date >= '{opening_day()}'
 GROUP BY batter
 """).df() if my_batter_ids else pd.DataFrame(columns=["batter","xwoba_szn","xwoba_con","pa"])
 
@@ -309,8 +310,8 @@ if fa_bid_map:
                AND estimated_woba_using_speedangle IS NOT NULL
                THEN estimated_woba_using_speedangle END) AS xwoba_con,
       COUNT(CASE WHEN events IS NOT NULL AND events!='' THEN 1 END) AS pa
-    FROM read_parquet('{PARQ26}')
-    WHERE batter IN ({fa_bids_str}) AND game_date >= '2026-03-26'
+    FROM read_parquet('{PARQ_CUR}')
+    WHERE batter IN ({fa_bids_str}) AND game_date >= '{opening_day()}'
     GROUP BY batter
     """).df()
 

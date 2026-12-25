@@ -32,11 +32,12 @@ import numpy as np
 from pathlib import Path
 
 from plv_clone.paths import ROOT as REPO
+from plv_clone.season_calendar import seasons
 RP_MULTIYR = REPO / 'data/research/xfp_cache/relievers_multiyr_2018_2026.csv'
 STATCAST_DIR = REPO / 'data/research/xfp_cache'
 OUT_CSV = REPO / 'data/research/xfp_cache/rp_damage_gb_2018_2026.csv'
 
-YEARS = list(range(2017, 2027))
+YEARS = seasons(2017)
 G_FLOOR = 20
 TBF_FLOOR = 50
 BIP_FLOOR = 30

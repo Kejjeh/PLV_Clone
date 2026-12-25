@@ -46,6 +46,22 @@ def test_ip_resid_point_in_time_is_invariant_to_future_seasons():
     assert np.allclose(lag_a.values, lag_b.values, equal_nan=True)
 
 
+def test_ip_resid_point_in_time_leaves_out_the_season_it_scores():
+    """A season's own innings must not reach the model that scores that season."""
+    panel = make_panel()
+    pid, year = 500000, 2022
+    changed = panel.copy()
+    others = (changed['year'] == year) & (changed['pitcher'] != pid)
+    changed.loc[others, 'ip_per_start'] += np.linspace(-1.5, 1.5, int(others.sum()))
+
+    def resid(df):
+        out = v7.add_ip_resid_lag(v7.derive_features(df), mode='point_in_time')
+        return out[(out['pitcher'] == pid) & (out['year'] == year)]['ip_resid'].item()
+
+    assert np.isfinite(resid(panel))
+    assert np.isclose(resid(panel), resid(changed))
+
+
 def test_ip_resid_legacy_loo_mode_reproduces_the_leak():
     """Documents the defect: in 'loo' mode the 2016-2022 residuals move when 2023+ IP changes."""
     a = _prep(make_panel(), 'loo', key='base')

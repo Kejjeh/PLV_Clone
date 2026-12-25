@@ -30,8 +30,9 @@ import numpy as np
 
 from plv_clone.projections import PROJECTIONS
 from plv_clone.paths import ROOT, CACHE, OUTPUTS as OUT
+from plv_clone.season_calendar import seasons
 
-YEARS = [2024, 2025, 2026]
+YEARS = seasons(2024)
 PA_EVENTS = {
     'single', 'double', 'triple', 'home_run', 'walk', 'intent_walk', 'hit_by_pitch',
     'strikeout', 'strikeout_double_play', 'field_out', 'force_out',

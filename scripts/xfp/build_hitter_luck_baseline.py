@@ -48,6 +48,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from plv_clone.paths import ROOT as PKG_ROOT  # noqa: E402
+from plv_clone.league_config import SEASON_YEAR
 
 OUT = PKG_ROOT / "data" / "research" / "xfp_cache" / "hitter_luck_seasons.csv"
 URL = ("https://baseballsavant.mlb.com/leaderboard/expected_statistics"
@@ -77,7 +78,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--start", type=int, default=2015, help="first season (Statcast era)")
-    ap.add_argument("--end", type=int, default=2026)
+    ap.add_argument("--end", type=int, default=SEASON_YEAR)
     ap.add_argument("--min-bip", type=int, default=50,
                     help="Savant leaderboard floor; low so part-timers are kept")
     a = ap.parse_args()

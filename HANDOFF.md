@@ -21,18 +21,17 @@ taken, all reversible:
 
 1. Refresh ESPN cookies in the gitignored `.env` (`ESPN_SWID` / `ESPN_S2`
    expire; harvest per `.env.example`) and confirm the new league year.
-2. Bump `SEASON_YEAR` in `src/plv_clone/league_config.py`. It is NOT the
-   whole rollover: as of 2026-12-06, 379 season literals in 92 nightly-path
-   files still name 2026 (substrate file names `*_2018_2026.csv`,
-   `pitcher_schedule_2026.csv`, `SEASON_END = date(2026, 9, 28)` in
-   `build_matchup_dashboard.py`, `SEASON_STARTS` dicts, the cap_math ASG
-   period). Run `python scripts/ci/rollover_scan.py` for the current list;
-   the 2026 snapshot is `docs/rollover_inventory_2026.md`.
-3. Add the 2027 opening day to `scripts/xfp/lib/season_dates._OPENING_DAY`
-   (and the per-script `SEASON_STARTS` dicts). MLB scheduled 2027-03-24, but
-   the owners locked the players out on 2026-12-01, so confirm the date once
-   a CBA is signed. Re-read the ESPN matchup-period calendar and update
-   `cap_math` period 15 (ASG block) dates.
+2. Bump `SEASON_YEAR` in `src/plv_clone/league_config.py`. Year lists, season
+   dates and "this season" filters follow it (`tests/test_season_calendar.py`).
+   File names and column names that still say 2026 do not: run
+   `python scripts/ci/rollover_scan.py` for the list.
+3. Add the 2027 opening day to `OPENING_DAY` in
+   `src/plv_clone/season_calendar.py`. Everything raises until it is there. MLB
+   scheduled 2027-03-24, but the owners locked the players out on 2026-12-01, so
+   confirm the date once a CBA is signed. Then read two things from ESPN: the
+   playoff dates (`FANTASY_CALENDAR` in the same file, estimated until then) and
+   the All-Star block (`cap_math._CAP_OVERRIDES_BY_SEASON` and
+   `_WINDOW_OVERRIDES_BY_SEASON`).
 4. espn-api: the pin is `>=0.35,<0.47`; PyPI is at 1.0.1 (checked
    2026-12-06). Test 1.0.x against the live 2027 league before raising the
    ceiling. pybaseball is still 2.2.7 (unchanged since 2023): smoke-test a

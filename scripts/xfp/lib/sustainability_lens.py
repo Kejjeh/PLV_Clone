@@ -15,6 +15,8 @@ from __future__ import annotations
 import functools, os
 import pandas as pd
 
+from plv_clone.league_config import SEASON_YEAR
+
 _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
 
@@ -190,10 +192,10 @@ def _sustain_pitcher(df, pitcher_id, bucket):
         except (TypeError, ValueError):
             return None
 
-    k24  = _yr(2024, 'k_pct');     k25  = _yr(2025, 'k_pct');     k26  = _yr(2026, 'k_pct')
-    sw24 = _yr(2024, 'swstr_pct'); sw25 = _yr(2025, 'swstr_pct'); sw26 = _yr(2026, 'swstr_pct')
-    bb24 = _yr(2024, 'bb_pct');    bb25 = _yr(2025, 'bb_pct');    bb26 = _yr(2026, 'bb_pct')
-    v25  = _yr(2025, 'avg_velo');  v26  = _yr(2026, 'avg_velo')
+    k24  = _yr(SEASON_YEAR - 2, 'k_pct');     k25  = _yr(SEASON_YEAR - 1, 'k_pct');     k26  = _yr(SEASON_YEAR, 'k_pct')
+    sw24 = _yr(SEASON_YEAR - 2, 'swstr_pct'); sw25 = _yr(SEASON_YEAR - 1, 'swstr_pct'); sw26 = _yr(SEASON_YEAR, 'swstr_pct')
+    bb24 = _yr(SEASON_YEAR - 2, 'bb_pct');    bb25 = _yr(SEASON_YEAR - 1, 'bb_pct');    bb26 = _yr(SEASON_YEAR, 'bb_pct')
+    v25  = _yr(SEASON_YEAR - 1, 'avg_velo');  v26  = _yr(SEASON_YEAR, 'avg_velo')
 
     dk  = (k26 - k25)   if (k26  is not None and k25  is not None) else \
           (k25 - k24)   if (k25  is not None and k24  is not None) else None
@@ -254,11 +256,11 @@ def sustainability_h(batter_id):
         except (TypeError, ValueError):
             return None
 
-    xw24 = _yr(2024, 'xwoba_on_contact')
-    xw25 = _yr(2025, 'xwoba_on_contact')
-    xw26 = _yr(2026, 'xwoba_on_contact')
-    brl26 = _yr(2026, 'barrel_pct');   hh26  = _yr(2026, 'hard_hit_pct')
-    k26   = _yr(2026, 'k_pct');        bb26  = _yr(2026, 'bb_pct')
+    xw24 = _yr(SEASON_YEAR - 2, 'xwoba_on_contact')
+    xw25 = _yr(SEASON_YEAR - 1, 'xwoba_on_contact')
+    xw26 = _yr(SEASON_YEAR, 'xwoba_on_contact')
+    brl26 = _yr(SEASON_YEAR, 'barrel_pct');   hh26  = _yr(SEASON_YEAR, 'hard_hit_pct')
+    k26   = _yr(SEASON_YEAR, 'k_pct');        bb26  = _yr(SEASON_YEAR, 'bb_pct')
 
     xw_l21  = _l('xwoba_on_contact_l21d')
     brl_l21 = _l('barrel_pct_l21d');   hh_l21 = _l('hard_hit_pct_l21d')

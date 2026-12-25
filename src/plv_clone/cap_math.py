@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 
+from plv_clone.league_config import SEASON_YEAR
+
 SP_CAP = 10
 RP_SLOT_CAP = 4
 IL_SLOT_COUNT = 3
@@ -54,18 +56,22 @@ IL_SLOT_COUNT = 3
 # Regular + playoff periods need NO maintenance (10×weeks is automatic). Only add
 # an override for a period that breaks 10×weeks — i.e. another ASG-style block
 # where the calendar span and the game-day count disagree. Add one entry to EACH
-# dict below, keyed by the ESPN matchup-period number:
-#   PERIOD_CAP_OVERRIDES[<period>]    = <CAP from ESPN "Game Limits (Cur/Max)">
-#   PERIOD_WINDOW_OVERRIDES[<period>] = (date(start), date(end))   # inclusive
+# dict below, under the season and then the ESPN matchup-period number:
+#   _CAP_OVERRIDES_BY_SEASON[<year>][<period>]    = <CAP from ESPN "Game Limits (Cur/Max)">
+#   _WINDOW_OVERRIDES_BY_SEASON[<year>][<period>] = (date(start), date(end))   # inclusive
 # The window end is the last calendar day the period scores (skipped ASG days
 # stay inside the span). If you add a cap but forget the window (or vice-versa),
 # the leverage engine prints a LOUD warning rather than silently using 10.
-PERIOD_CAP_OVERRIDES: dict[int, int] = {
-    15: 16,   # 2026 All-Star two-week block (ESPN UI: P 3/16 for Ligers)
+_CAP_OVERRIDES_BY_SEASON: dict[int, dict[int, int]] = {
+    2026: {15: 16},   # All-Star two-week block (ESPN UI: P 3/16 for Ligers)
 }
-PERIOD_WINDOW_OVERRIDES: dict[int, tuple[date, date]] = {
-    15: (date(2026, 7, 6), date(2026, 7, 19)),   # ASG span (skips Jul 13–15)
+_WINDOW_OVERRIDES_BY_SEASON: dict[int, dict[int, tuple[date, date]]] = {
+    2026: {15: (date(2026, 7, 6), date(2026, 7, 19))},   # ASG span (skips Jul 13–15)
 }
+# Only the current season's entries apply. Period 15 of another year is an
+# ordinary week until its own All-Star block is read from ESPN and added above.
+PERIOD_CAP_OVERRIDES = _CAP_OVERRIDES_BY_SEASON.get(SEASON_YEAR, {})
+PERIOD_WINDOW_OVERRIDES = _WINDOW_OVERRIDES_BY_SEASON.get(SEASON_YEAR, {})
 
 
 def weeks_in_period(matchup_periods: dict | None, matchup_period: int | None) -> int:
