@@ -235,7 +235,8 @@ def pitcher_trend_table(cur: int = SEASON_YEAR, base: int = SEASON_YEAR - 1) -> 
 
 
 def _watch_files() -> list[Path]:
-    return [OUT / f'trend_watch_{kind}.csv' for kind in ('hitters', 'pitchers', 'levels')]
+    """Named by season, so last year's copies can never pass as this year's."""
+    return [OUT / f'trend_watch_{kind}_{SEASON_YEAR}.csv' for kind in ('hitters', 'pitchers', 'levels')]
 
 
 def save_watch_tables() -> None:

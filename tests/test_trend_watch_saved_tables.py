@@ -88,3 +88,10 @@ def test_a_rookie_with_no_prior_year_does_not_need_the_statcast_cache(cache):
 def test_no_cache_and_no_saved_tables_still_says_unavailable(cache):
     cache.drop_statcast()
     assert "unavailable this build" in bmd.render_trend_watch(ROSTER)
+
+
+def test_last_seasons_saved_tables_are_not_shown_as_this_seasons(cache, monkeypatch):
+    ts.save_watch_tables()
+    cache.drop_statcast()
+    monkeypatch.setattr(ts, "SEASON_YEAR", ts.SEASON_YEAR + 1)
+    assert "unavailable this build" in bmd.render_trend_watch(ROSTER)
