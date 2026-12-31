@@ -36,12 +36,15 @@ from plv_clone.paths import ROOT  # single source for the repo root (was a hardc
 OUT = ROOT / 'data' / 'outputs'
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 
-from plv_clone.cap_math import SP_CAP, cap_excess_starts  # single source for the SP-cap rule
+from plv_clone.cap_math import (  # single source for the SP-cap rule
+    SP_CAP, UNRESOLVED_IMPUTE_NOTE, cap_excess_starts, impute_unresolved_fps)
 # Default cap = a standard single week (10). main() resolves the CURRENT period's
 # cap live (16 in the ASG block / 20 in a 2-week playoff round) and passes it to
 # cap_excess_starts; this constant is only the fail-soft fallback when the live
 # league object is unreachable. Period-aware fix 2026-07-11.
 WEEK_CAP_SP_STARTS = SP_CAP
+# League-average start, used only when no start this week has a projection.
+ALL_UNRESOLVED_FP = 10.0
 
 # MLB team_id → tricode mapping
 TEAM_ID_TO_ABBR = {
@@ -87,6 +90,33 @@ def fetch_week_schedule(days_ahead: int = 7) -> pd.DataFrame:
         g[f'{side}_probable_id'] = r['pitcher_id']
         g[f'{side}_probable_name'] = r['pitcher_name']
     return pd.DataFrame(list(games.values()))
+
+
+def place_unresolved_rates(starts: pd.DataFrame) -> pd.DataFrame:
+    """Rank starts with no projection at the week's median (issue #61).
+
+    A pitcher whose rp3 rate did not resolve must not carry a made-up number
+    into the bench ranking: the old flat 10.0 usually read as one of the week's
+    worst starts, so he was benched only for being unknown. He gets the median
+    of the week's resolved starts instead. Adds ``rate_unresolved`` and a
+    ``rate_note`` that every output row shows, apart from ``decision`` so
+    START/BENCH stays machine-readable.
+    """
+    starts = starts.copy()
+    unresolved = starts['xfp_per_start_sched'].isna()
+    if unresolved.any():
+        imputed, med = impute_unresolved_fps(
+            starts['xfp_per_start_sched'].fillna(0.0).tolist(),
+            (~unresolved).tolist())
+        if med is None:      # every start unresolved: no median to use
+            med = ALL_UNRESOLVED_FP
+            imputed = [med] * len(starts)
+        starts['xfp_per_start_sched'] = imputed
+        for name in starts.loc[unresolved, 'pitcher']:
+            print(f'  !! {name}: {UNRESOLVED_IMPUTE_NOTE} ({med:.1f} fp)')
+    starts['rate_unresolved'] = unresolved
+    starts['rate_note'] = unresolved.map({True: UNRESOLVED_IMPUTE_NOTE, False: ''})
+    return starts
 
 
 def main():
@@ -170,9 +200,9 @@ def main():
             })
         starts = pd.DataFrame(rows)
 
-    # Ensure numeric, fall back to base fp if sched-adj missing, or league average (~10) if all missing
+    # Ensure numeric, fall back to base fp if sched-adj missing
     starts['xfp_per_start_sched'] = starts['xfp_per_start_sched'].fillna(starts['xfp_per_start'])
-    starts['xfp_per_start_sched'] = starts['xfp_per_start_sched'].fillna(10.0)
+    starts = place_unresolved_rates(starts)
     starts['xfp_per_start'] = starts['xfp_per_start'].fillna(starts['xfp_per_start_sched'])
 
     # Rank globally by xfp_per_start_sched, descending (display column).
@@ -184,7 +214,6 @@ def main():
     _excess = cap_excess_starts(starts['xfp_per_start_sched'].tolist(), week_cap)
     starts['count_toward_cap'] = [i not in _excess for i in range(len(starts))]
     starts['decision'] = starts['count_toward_cap'].map(lambda x: 'START' if x else 'BENCH (cap)')
-
     total = len(starts)
     capped = starts['count_toward_cap'].sum()
     sum_count = starts.loc[starts['count_toward_cap'], 'xfp_per_start_sched'].sum()
@@ -204,7 +233,8 @@ def main():
 
     print(f'\n=== Per-start ranking ===')
     cols = ['date', 'pitcher', 'team_abbr', 'opp_team_abbr', 'is_home',
-            'xfp_per_start', 'xfp_per_start_sched', 'rank', 'decision']
+            'xfp_per_start', 'xfp_per_start_sched', 'rank', 'decision',
+            'rate_note']
     print(starts[cols].to_string(index=False))
 
     starts.to_csv(OUT / 'lineup_optimizer_weekly.csv', index=False)
@@ -217,6 +247,10 @@ def main():
         'counting_starts': int(capped),
         'expected_counting_fp': round(float(sum_count), 1),
         'bench_loss_if_unoptimized': round(float(benched_total), 1),
+        # issue #61: pitchers whose bench-ranking fp is an imputed week median,
+        # not a resolved rp3 rate — treat their START/BENCH rows with caution.
+        'unresolved_rates': sorted(
+            starts.loc[starts['rate_unresolved'], 'pitcher'].unique().tolist()),
         'starts': starts[cols].to_dict(orient='records'),
     }
     with open(OUT / 'lineup_optimizer.json', 'w', encoding='utf-8') as f:
