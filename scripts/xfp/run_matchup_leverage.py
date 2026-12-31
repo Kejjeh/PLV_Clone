@@ -149,6 +149,7 @@ def sp_bench_scenarios(state, D, base_p, opp_total):
                      'confirmed': e['confirmed'],
                      'model_fp': round(e['model_fp'], 2),
                      'marcel_il': (e.get('data_quality_tag') == 'marcel_il'),
+                     'rate_unresolved': not e.get('per_start'),
                      'dpwin_if_benched': round(dp, 4),
                      'emp_boom_pct': st['boom_pct'], 'emp_bust_pct': st['bust_pct'],
                      'emp_n': st['n'],
@@ -156,6 +157,19 @@ def sp_bench_scenarios(state, D, base_p, opp_total):
                      'floor_bust_prob': (fl or {}).get('bust_prob')})
     rows.sort(key=lambda r: -r['dpwin_if_benched'])
     return rows
+
+
+def bench_moves(rows):
+    """CAP-BENCH moves worth listing. A start with no rp3 rate is never one:
+    its model_fp is the FALLBACK filler, so its gain from sitting measures the
+    missing projection, not the pitcher (issue #61). It stays in the scenario
+    table, tagged."""
+    return [{'move': f"CAP-BENCH {r['name']} {r['date']} vs {r['opp']}",
+             'dpwin': r['dpwin_if_benched'],
+             'why': f"start is net-negative in win-prob space "
+                    f"(bust% {r['emp_bust_pct']}, floor {r['floor_tier']})"}
+            for r in (rows or [])
+            if r['dpwin_if_benched'] > 0 and not r.get('rate_unresolved')]
 
 
 def fa_streamer_adds(state, D, base_p, opp_total, regime, max_candidates=8):
@@ -518,6 +532,8 @@ def main():
                 tag.append(f"floor={r['floor_tier']}")
             if r['marcel_il']:
                 tag.append('marcel_il')
+            if r['rate_unresolved']:
+                tag.append('NO PROJECTION — not a bench call')
             print(f"  {r['name']:<22} {r['date'] or '?'} vs {str(r['opp'] or '?'):<4} "
                   f"{'CONF' if r['confirmed'] else 'pred'} model {r['model_fp']:>5.1f} "
                   f"boom%={r['emp_boom_pct'] if r['emp_boom_pct'] is not None else '-':>3} "
@@ -538,13 +554,7 @@ def main():
         payload['fa_streamer_adds'] = fa[:8]
 
         # synthesized top moves across all three decision families
-        moves = []
-        for r in (sb or []):
-            if r['dpwin_if_benched'] > 0:
-                moves.append({'move': f"CAP-BENCH {r['name']} {r['date']} vs {r['opp']}",
-                              'dpwin': r['dpwin_if_benched'],
-                              'why': f"start is net-negative in win-prob space "
-                                     f"(bust% {r['emp_bust_pct']}, floor {r['floor_tier']})"})
+        moves = bench_moves(sb)
         for r in (fa or [])[:3]:
             if r['dpwin_if_added'] > 0:
                 moves.append({'move': f"ADD {r['name']} (FA) for {r['date']} vs {r['opp']}",

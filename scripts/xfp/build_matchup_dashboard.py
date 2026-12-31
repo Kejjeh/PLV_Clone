@@ -1703,9 +1703,11 @@ def apply_sp_cap(team_projections, cap=MAX_SP_STARTS_PER_WEEK):
         [s['fp'] for s in sp_starts], [s['resolved'] for s in sp_starts])
     for s in sp_starts:
         if not s['resolved']:
-            at = (f'ranked at {imputed_at:.1f} FP' if imputed_at is not None
-                  else 'no resolved start to anchor a median — ranked at its fallback fp')
-            print(f'  !! SP cap ranking: {s["name"]} {UNRESOLVED_IMPUTE_NOTE} ({at})')
+            note = (f'{UNRESOLVED_IMPUTE_NOTE} (ranked at {imputed_at:.1f} FP)'
+                    if imputed_at is not None else
+                    f'UNRESOLVED — no projections this week, ranked at {s["fp"]:.1f} FP')
+            team_projections[s['name']]['breakdown'][s['idx']]['rank_note'] = note
+            print(f'  !! SP cap ranking: {s["name"]} {note}')
     excess = cap_excess_starts(rank_fps, cap)
     if not excess:
         return 0
@@ -3488,12 +3490,12 @@ def render_team_table(label, lineup, wtd_score, projections, capped_fp=0,
                 if b.get('type') == 'start':
                     cap_marker = ' <span class="capped">⚠ CAPPED</span>' if b.get('fp_capped') else ''
                     # issue #61: rate never resolved — the fp shown is the
-                    # conservative fallback and the cap RANKED it at the week
-                    # median. Loud on purpose.
+                    # conservative fallback; rank_note (set by apply_sp_cap)
+                    # says where the cap ranked it. Loud on purpose.
                     unres_marker = (f' <span class="capped" title="rp3 rate did not '
-                                    f'resolve for this pitcher; the SP cap ranked this '
-                                    f'start at the week median of resolved starts '
-                                    f'(issue #61)">⚠ {UNRESOLVED_IMPUTE_NOTE}</span>'
+                                    f'resolve for this pitcher; the points shown are '
+                                    f'a filler (issue #61)">'
+                                    f'⚠ {b.get("rank_note", UNRESOLVED_IMPUTE_NOTE)}</span>'
                                     if b.get('rate_unresolved') else '')
                     # Confirmed probable (✓) vs rotation-gap prediction (~)
                     conf_marker = ('✓' if b.get('confirmed', True) else

@@ -189,6 +189,38 @@ def test_apply_sp_cap_ranks_an_unresolved_start_at_the_week_median(capsys):
     out = capsys.readouterr().out
     assert UNRESOLVED_IMPUTE_NOTE in out
     assert 'Eury Pérez' in out
+    assert proj['Eury Pérez']['breakdown'][0]['rank_note'] == (
+        f'{UNRESOLVED_IMPUTE_NOTE} (ranked at 14.0 FP)')
+
+
+def test_apply_sp_cap_does_not_claim_a_median_when_there_is_none():
+    from scripts.xfp import build_matchup_dashboard as bmd
+    proj = {'Arm': {'fp': 8.0, 'sigma2': 30.25, 'breakdown': [
+        {'type': 'start', 'fp': 8.0, 'rate_unresolved': True}]}}
+    assert bmd.apply_sp_cap(proj, cap=3) == 0
+    assert 'median' not in proj['Arm']['breakdown'][0]['rank_note']
+
+
+# ── consumer: run_matchup_leverage's bench advice ─────────────────────────────
+
+
+def test_leverage_never_lists_a_start_without_a_projection_as_a_bench_move(monkeypatch):
+    from scripts.xfp import run_matchup_leverage as rml
+
+    def event(name, per_start):
+        return {'event': {'name': name, 'mlbam': None, 'date': '2026-06-01',
+                          'opp': 'NYM', 'confirmed': True, 'per_start': per_start,
+                          'model_fp': per_start or 8.0}}
+
+    monkeypatch.setattr(rml, 'assemble', lambda *a, **k: (0.0, None))
+    monkeypatch.setattr(rml, 'pwin', lambda my, opp: 0.55)
+    monkeypatch.setattr(rml, 'emp_series', lambda *a: [])
+    draws = {'my_sp': [event('Unknown Arm', None), event('Known Arm', 9.0)]}
+    rows = rml.sp_bench_scenarios({}, draws, 0.50, 0.0)
+    assert {r['name']: r['rate_unresolved'] for r in rows} == {
+        'Unknown Arm': True, 'Known Arm': False}
+    assert [m['move'] for m in rml.bench_moves(rows)] == [
+        'CAP-BENCH Known Arm 2026-06-01 vs NYM']
 
 
 # ── discovery guard: every cap_excess_starts call site handles resolution ─────
