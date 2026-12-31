@@ -45,6 +45,7 @@ from plv_clone.cap_math import (  # single source for the SP-cap rule
 WEEK_CAP_SP_STARTS = SP_CAP
 # League-average start, used only when no start this week has a projection.
 ALL_UNRESOLVED_FP = 10.0
+ALL_UNRESOLVED_NOTE = 'UNRESOLVED — no projections this week, league average used'
 
 # MLB team_id → tricode mapping
 TEAM_ID_TO_ABBR = {
@@ -98,24 +99,26 @@ def place_unresolved_rates(starts: pd.DataFrame) -> pd.DataFrame:
     A pitcher whose rp3 rate did not resolve must not carry a made-up number
     into the bench ranking: the old flat 10.0 usually read as one of the week's
     worst starts, so he was benched only for being unknown. He gets the median
-    of the week's resolved starts instead. Adds ``rate_unresolved`` and a
+    of the week's resolved starts instead, in the ranking and in the week's
+    expected points. Adds ``rate_unresolved`` and a
     ``rate_note`` that every output row shows, apart from ``decision`` so
     START/BENCH stays machine-readable.
     """
     starts = starts.copy()
     unresolved = starts['xfp_per_start_sched'].isna()
+    note = UNRESOLVED_IMPUTE_NOTE
     if unresolved.any():
         imputed, med = impute_unresolved_fps(
             starts['xfp_per_start_sched'].fillna(0.0).tolist(),
             (~unresolved).tolist())
         if med is None:      # every start unresolved: no median to use
-            med = ALL_UNRESOLVED_FP
+            med, note = ALL_UNRESOLVED_FP, ALL_UNRESOLVED_NOTE
             imputed = [med] * len(starts)
         starts['xfp_per_start_sched'] = imputed
         for name in starts.loc[unresolved, 'pitcher']:
-            print(f'  !! {name}: {UNRESOLVED_IMPUTE_NOTE} ({med:.1f} fp)')
+            print(f'  !! {name}: {note} ({med:.1f} fp)')
     starts['rate_unresolved'] = unresolved
-    starts['rate_note'] = unresolved.map({True: UNRESOLVED_IMPUTE_NOTE, False: ''})
+    starts['rate_note'] = unresolved.map({True: note, False: ''})
     return starts
 
 

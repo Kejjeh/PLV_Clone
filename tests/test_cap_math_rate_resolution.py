@@ -291,3 +291,5 @@ def test_lineup_optimizer_falls_back_when_no_rate_is_known(monkeypatch, tmp_path
     names, out = _run_optimizer(monkeypatch, tmp_path, [None, None])
     assert [r["xfp_per_start_sched"] for r in out["starts"]] == [10.0, 10.0]
     assert out["unresolved_rates"] == names
+    assert {r["rate_note"] for r in out["starts"]} == {
+        "UNRESOLVED — no projections this week, league average used"}
