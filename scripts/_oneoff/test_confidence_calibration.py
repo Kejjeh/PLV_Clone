@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
-REPO = Path(r"c:/Users/Joshua/plv_clone")
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 H_PATH = REPO / "data/research/validation_runs/shrinkage_h_snap_2026-06-06.parquet"
 SP_PATH = REPO / "data/research/validation_runs/shrinkage_sp_snap_2026-06-06.parquet"
 OUT = REPO / "data/research/validation_runs/confidence_label_calibration_2026-06-06.md"

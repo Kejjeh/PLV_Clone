@@ -285,4 +285,4 @@ OPTIMAL THRESHOLDS:
   Best lift:      N=6, T=+0.04, W=0:  lift=+66.4pp [CI: +40.9 to +85.5]  n=12
   Best F1:        N=7, T=-0.02, W=0:  F1=0.603  precision=67.9%  recall=54.3%  n=28
 
-Results saved to: C:\Users\Joshua\plv_clone\data\research\mc_signal_a_results.txt
+Results saved to: data/research/mc_signal_a_results.txt

@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-ROOT = Path("c:/Users/Joshua/plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 OUT_MD = ROOT / "data/research/validation_runs/shrinkage_calibration_2026-06-06.md"
 CACHE_DIR = ROOT / "data/research/_cache_shrinkage_k"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)

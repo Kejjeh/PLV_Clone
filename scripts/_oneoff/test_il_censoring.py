@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-ROOT = Path("c:/Users/Joshua/plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 H_SNAP_PATH = ROOT / "data/research/validation_runs/shrinkage_h_snap_2026-06-06.parquet"
 SP_SNAP_PATH = ROOT / "data/research/validation_runs/shrinkage_sp_snap_2026-06-06.parquet"
 OUT_MD = ROOT / "data/research/validation_runs/il_censoring_impact_2026-06-06.md"

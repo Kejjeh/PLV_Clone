@@ -513,7 +513,7 @@ def sec_fa_standouts(last_seen: datetime, own_map: dict[int, str],
 # main
 # ---------------------------------------------------------------------------
 
-INBOX_MD = Path(r"C:\Users\Joshua\Obsidian\Brain\inbox.md")
+INBOX_MD = Path.home() / "Obsidian" / "Brain" / "inbox.md"
 
 
 def sec_inbox(last_seen) -> None:

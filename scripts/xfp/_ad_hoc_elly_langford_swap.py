@@ -10,7 +10,7 @@ import unicodedata
 import pandas as pd
 from pathlib import Path
 
-ROOT = Path(r"c:/Users/Joshua/plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 sys.path.insert(0, str(ROOT))
 
 from app.espn_connector import (

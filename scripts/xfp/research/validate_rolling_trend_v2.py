@@ -11,7 +11,7 @@ import sys
 import pandas as pd
 import numpy as np
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 sys.path.insert(0, str(ROOT))
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 RES = ROOT / 'data' / 'research'

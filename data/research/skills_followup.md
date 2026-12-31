@@ -6,7 +6,7 @@ Items deferred from the YES_HIGH/YES_LOW skills pass.
 
 - `reference_park_friendly_component.md` — referenced by triangulate,
   stream-the-stack, fa-pickup-deep-dive SKILL.md updates, but no file
-  exists in `~/.claude/projects/c--Users-Joshua-plv-clone/memory/`.
+  exists in `~/.claude/projects/c--Users-<user>-plv-clone/memory/`.
   Need to capture: validation methodology, per-tier lift, park-factor
   source (presumably `data/research/xfp_cache/park_factors_2026.csv`),
   and confirmation that it's the 4th SP boom_stack component (replacing

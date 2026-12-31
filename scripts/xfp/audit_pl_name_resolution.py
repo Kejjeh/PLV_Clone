@@ -20,7 +20,7 @@ from plv_clone.utils.name_match import (
     _normalize, KNOWN_COLLISIONS, KNOWN_PITCHER_COLLISIONS,
 )
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PL_DIR = ROOT / 'data' / 'research' / 'pl_historical'
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 OUT_MD = PL_DIR / 'name_resolution_audit_2026-06-05.md'

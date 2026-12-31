@@ -17,8 +17,9 @@ import os, json
 import numpy as np
 import pandas as pd
 import pyarrow.dataset as ds
+from pathlib import Path
 
-ROOT = r"c:\Users\Joshua\plv_clone"
+ROOT = str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()))
 RP_CSV    = f"{ROOT}/data/research/xfp_cache/relievers_multiyr_2018_2026.csv"
 SPLITS_CSV = f"{ROOT}/data/research/xfp_cache/pitcher_splits.csv"
 STATCAST_GLOB = f"{ROOT}/data/research/xfp_cache/statcast_*.parquet"

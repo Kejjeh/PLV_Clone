@@ -20,8 +20,9 @@ import pandas as pd
 import pyarrow.dataset as ds
 from sklearn.linear_model import LinearRegression
 from scipy.stats import norm, t as student_t
+from pathlib import Path
 
-ROOT = "c:/Users/Joshua/plv_clone"
+ROOT = str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()))
 STATCAST_GLOB = f"{ROOT}/data/research/xfp_cache/statcast_*.parquet"
 HITTER_MASTER = f"{ROOT}/data/research/hitter_ratings_master.csv"
 OUT = f"{ROOT}/scripts/xfp/_research/test_B1_results.json"

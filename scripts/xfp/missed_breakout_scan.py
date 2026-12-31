@@ -1,5 +1,6 @@
 import sys
-sys.path.insert(0, r'c:\Users\Joshua\plv_clone')
+from pathlib import Path
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())))
 import pandas as pd
 from plv_clone.projections import PROJECTIONS
 from difflib import SequenceMatcher

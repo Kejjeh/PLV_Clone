@@ -41,7 +41,7 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 
-ROOT = Path("c:/Users/Joshua/plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 
 from plv_clone.models.xfp import rh3 as rh3_mod
 from plv_clone.models.xfp import rp3 as rp3_mod

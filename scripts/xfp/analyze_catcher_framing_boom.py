@@ -27,7 +27,7 @@ import json
 import pandas as pd
 import numpy as np
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 RESEARCH = ROOT / 'data' / 'research'
 CACHE = RESEARCH / 'xfp_cache'
 OUT_DIR = RESEARCH / 'validation_runs'

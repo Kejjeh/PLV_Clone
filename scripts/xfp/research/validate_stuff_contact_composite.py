@@ -20,15 +20,15 @@ get NaN → filled with 0 / no-flag).
 from __future__ import annotations
 import sys
 import warnings
+from pathlib import Path
 warnings.filterwarnings('ignore')
-sys.path.insert(0, r'c:\Users\Joshua\plv_clone')
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())))
 
 import duckdb
 import pandas as pd
 import numpy as np
-from pathlib import Path
 
-REPO = Path(r'c:\Users\Joshua\plv_clone')
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CACHE = REPO / 'data' / 'research' / 'xfp_cache'
 PARQ_GLOB = str(CACHE / 'statcast_{year}.parquet')
 YEARS = list(range(2018, 2026))  # 2018-2025 (2026 is holdout / current season)

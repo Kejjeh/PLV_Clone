@@ -11,8 +11,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import joblib
+_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 
-CACHE = Path('c:/Users/Joshua/plv_clone/data/research/xfp_cache')
+CACHE = _ROOT / "data" / "research" / "xfp_cache"
 
 # ───────────────────────────────────────────────────────────────────────────
 # 1) Schedule-strength signal validation: opp bat_index -> pitcher FP/start
@@ -118,7 +119,7 @@ def test_ci_calibration():
         ('RH3', 'data/models/xfp_rh3_pipeline.pkl', _ci_calibration_rh3),
         ('RP3', 'data/models/xfp_rp3_pipeline.pkl', _ci_calibration_rp3),
     ]:
-        bundle = joblib.load(Path('c:/Users/Joshua/plv_clone') / model_path)
+        bundle = joblib.load(_ROOT / model_path)
         feats = bundle['features']
         pop_to = bundle['pop_means_to']
         pop_l21 = bundle['pop_means_last21']
@@ -152,7 +153,7 @@ def _build_features_rh3(rolling, prior_table, multiyr, pop_to, pop_l21):
 
 def _ci_calibration_rh3(feats, pop_to, pop_l21, ci_table, pred_buckets, overall_sigma):
     import sys
-    sys.path.insert(0, 'c:/Users/Joshua/plv_clone/scripts/xfp')
+    sys.path.insert(0, str(_ROOT / "scripts" / "xfp"))
     from xfp_rh3_pipeline import build_prior_table, TARGET, EVAL_PA_MIN, ROS_PA_MIN, TRAIN_YEARS
     from sklearn.pipeline import Pipeline
     from sklearn.preprocessing import StandardScaler
@@ -200,7 +201,7 @@ def _ci_calibration_rh3(feats, pop_to, pop_l21, ci_table, pred_buckets, overall_
 
 def _ci_calibration_rp3(feats, pop_to, pop_l21, ci_table, pred_buckets, overall_sigma):
     import sys
-    sys.path.insert(0, 'c:/Users/Joshua/plv_clone/scripts/xfp')
+    sys.path.insert(0, str(_ROOT / "scripts" / "xfp"))
     from xfp_rp3_pipeline import (build_prior_table, TARGET, EVAL_GS_MIN, ROS_GS_MIN,
                                   TRAIN_YEARS, apply_shrinkage,
                                   SHRINK_SPEC_TO, SHRINK_SPEC_LAST21)
@@ -297,8 +298,8 @@ def test_replacement_delta_sanity():
     print('\n' + '=' * 72)
     print('TEST 4: Replacement-delta distribution + position breakdown')
     print('=' * 72)
-    rh3 = pd.read_csv('c:/Users/Joshua/plv_clone/data/outputs/xfp_rh3_projections.csv')
-    rp3 = pd.read_csv('c:/Users/Joshua/plv_clone/data/outputs/xfp_rp3_projections.csv')
+    rh3 = pd.read_csv(str(_ROOT / "data" / "outputs" / "xfp_rh3_projections.csv"))
+    rp3 = pd.read_csv(str(_ROOT / "data" / "outputs" / "xfp_rp3_projections.csv"))
     print('Hitter Δ Repl by signal:')
     print(rh3.groupby('signal')['replacement_delta'].agg(['mean','min','max','count']).round(4).to_string())
     print()

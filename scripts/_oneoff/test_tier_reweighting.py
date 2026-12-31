@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
-ROOT = Path(r"c:/Users/Joshua/plv_clone")
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 SNAP = ROOT / "data/research/validation_runs/lens_weight_backtest_2026-06-06.snapshots.csv"
 OUT = ROOT / "data/research/validation_runs/tier_reweighting_2026-06-06.md"
 

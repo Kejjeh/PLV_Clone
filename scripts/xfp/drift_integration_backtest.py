@@ -30,7 +30,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 sys.path.insert(0, str(ROOT))
 RES = ROOT / 'data' / 'research'
 

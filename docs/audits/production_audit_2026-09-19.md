@@ -222,7 +222,7 @@ Ranked by decision impact. None needs a network to reproduce unless marked.
   `period_meta` 12→11, `matchup_projection` 20→20); all new files are clean.
 - NOT run (needs a live league read, prohibited this pass): `/matchup-audit`
   after the `build_matchup_dashboard.py` change (CLAUDE.md "before you
-  finish" #3). Astra/Josh: run it on the first 2027 build before trusting
+  finish" #3). Astra/the owner: run it on the first 2027 build before trusting
   the page. `golden_run.py` was not applicable — no model/pipeline output
   was refactored behavior-preservingly; every change here is a deliberate
   behaviour change with its own pin.

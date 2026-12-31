@@ -28,7 +28,7 @@ import numpy as np
 import warnings
 warnings.filterwarnings('ignore')
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CACHE = ROOT / 'data' / 'research' / 'xfp_cache'
 RES = ROOT / 'data' / 'research'
 

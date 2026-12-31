@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 HISTORY = ROOT / 'data' / 'research' / 'sustainability_history.csv'
 sys.path.insert(0, str(ROOT / 'scripts' / 'xfp'))
 

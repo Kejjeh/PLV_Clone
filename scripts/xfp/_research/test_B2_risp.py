@@ -11,8 +11,9 @@ import json
 import numpy as np
 import pandas as pd
 import pyarrow.dataset as ds
+from pathlib import Path
 
-ROOT = "c:/Users/Joshua/plv_clone"
+ROOT = str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()))
 STATCAST_GLOB = f"{ROOT}/data/research/xfp_cache/statcast_*.parquet"
 OUT = f"{ROOT}/scripts/xfp/_research/test_B2_results.json"
 

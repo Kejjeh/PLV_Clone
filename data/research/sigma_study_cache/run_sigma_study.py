@@ -11,8 +11,9 @@ import re
 
 import numpy as np
 import pandas as pd
+from pathlib import Path
 
-ROOT = r"C:\Users\Joshua\plv_clone"
+ROOT = str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()))
 CACHE = os.path.join(ROOT, "data", "research", "sigma_study_cache")
 Z25, Z10 = 0.6745, 1.2816
 MAX_GAP_DAYS = 10

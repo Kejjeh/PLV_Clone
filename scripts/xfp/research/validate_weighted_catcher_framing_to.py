@@ -29,7 +29,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 from _rp3_validation_harness import prep_rolling, evaluate_candidate, print_report
 
-CACHE = Path('c:/Users/Joshua/plv_clone/data/research/xfp_cache')
+CACHE = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()) / "data" / "research" / "xfp_cache"
 WEIGHTED_CSV = CACHE / 'sp_weighted_catcher_framing_2018_2025.csv'
 ROS_SCHED_CSV = CACHE / 'ros_schedule_features_2018_2026.csv'
 

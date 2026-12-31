@@ -3,7 +3,7 @@
 It opened with "keep tight; ~200 lines max" and had reached **635** — 3.2x its
 own stated budget, by slow drift rather than one bad commit (issue #46). The
 stated escape hatch, "detail belongs in memory files", pointed at
-`C:\\Users\\Joshua\\.claude\\projects\\...` — a Windows path unreachable from the
+`C:\\Users\\<user>\\.claude\\projects\\...` — a Windows path unreachable from the
 Linux containers these sessions run in, so the repo was the only durable place
 to put anything and everything landed inline.
 

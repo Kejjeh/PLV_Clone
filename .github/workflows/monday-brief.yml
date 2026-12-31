@@ -1,6 +1,6 @@
 name: Monday brief (self-hosted)
 
-# Composes data/outputs/monday_brief.md — the one page Josh reads before touching
+# Composes data/outputs/monday_brief.md — the one page to read before touching
 # the roster on a Monday. It is a pure READ of two kinds of artifact plus the PL
 # cache AGES.
 #
@@ -26,8 +26,8 @@ name: Monday brief (self-hosted)
 # deliberately not a headless scrape, so the brief reports the last cached
 # edition's age and routes the refresh to an interactive session.
 #
-# Like the other jobs here it runs in Josh's real working tree
-# (C:\Users\Joshua\plv_clone), NOT a fresh checkout, so it reads the same files a
+# Like the other jobs here it runs in the owner's real working tree
+# (%USERPROFILE%\plv_clone), NOT a fresh checkout, so it reads the same files a
 # hand-run would.
 #
 # ── WHY 14:30 UTC MONDAY ────────────────────────────────────────────────────
@@ -63,13 +63,15 @@ jobs:
     defaults:
       run:
         shell: powershell
-        working-directory: C:\Users\Joshua\plv_clone
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: "utf-8"
     steps:
       - name: Diagnostics (python + git on the runner's PATH)
         run: |
+          # Keep this machine's profile path out of the run log.
+          Write-Host "::add-mask::$(Split-Path -Leaf $env:USERPROFILE)"
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           Write-Host "python: $((Get-Command python).Source)"
           python --version
           git --version
@@ -80,9 +82,10 @@ jobs:
         #   0 = clean; 2 = brief WRITTEN but >=1 artifact was present-and-malformed
         #   (a truncated file from an upstream writer — a real defect); 1 = the
         #   brief could not be written at all.
-        # Exit 2 must NOT stop the commit: the brief still has to land so Josh
-        # sees the rest of it. It is re-raised as a red job at the end instead.
+        # Exit 2 must NOT stop the commit: the brief still has to land so the
+        # owner sees the rest of it. It is re-raised as a red job at the end instead.
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           python scripts/xfp/build_monday_brief.py
           $rc = $LASTEXITCODE
           "BRIEF_RC=$rc" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
@@ -100,6 +103,7 @@ jobs:
         # hours late, WHEN the brief was actually built is the thing you need to
         # know, and it costs one line of history per week.
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           git add data/outputs/monday_brief.md
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
@@ -107,7 +111,7 @@ jobs:
             $alert = ''
             if ($env:BRIEF_RC -eq '2') { $alert = 'ALERT[malformed artifact] ' }
             # BRANCH-AWARE (root-caused 2026-07-21, same as daily-refresh.yml):
-            # this job runs in Josh's live working tree, which usually sits on a
+            # this job runs in the owner's live working tree, which usually sits on a
             # FEATURE branch. Rebasing onto / pushing `main` re-hashed already-
             # pushed branch commits and pushed a stale ref, so the job's own
             # commit never landed. Always reconcile + push the CURRENT branch.
@@ -139,6 +143,7 @@ jobs:
         # reports even if an earlier step failed.
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           $sum = $env:GITHUB_STEP_SUMMARY
           if (-not $sum) { exit 0 }
           "## Monday brief" | Out-File $sum -Append -Encoding utf8
@@ -176,6 +181,7 @@ jobs:
         # channel: a red run + notification for a truncated upstream artifact.
         if: always()
         run: |
+          Set-Location -LiteralPath "$env:USERPROFILE\plv_clone"
           if ($env:BRIEF_RC -eq '2') {
             Write-Host "FAILING THE JOB AS AN ALERT: the brief was written and committed, but an artifact it reads is malformed. Fix the writer named in data/outputs/monday_brief.md."
             exit 1

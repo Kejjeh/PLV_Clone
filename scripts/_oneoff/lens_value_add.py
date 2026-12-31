@@ -48,7 +48,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-REPO = Path(r"c:/Users/Joshua/plv_clone")
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 VR = REPO / "data/research/validation_runs"
 H_SNAP = VR / "shrinkage_h_snap_2026-06-06.parquet"
 SP_SNAP = VR / "shrinkage_sp_snap_2026-06-06.parquet"

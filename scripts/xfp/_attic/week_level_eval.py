@@ -27,7 +27,7 @@ import numpy as np
 import warnings
 warnings.filterwarnings('ignore')
 
-ROOT = Path('c:/Users/Joshua/plv_clone')
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 RES = ROOT / 'data' / 'research'
 
 TRANSITIONS = [(2018, 2019), (2019, 2021), (2021, 2022),
